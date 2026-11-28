@@ -1,0 +1,671 @@
+{
+  "name": "03 · Saúde dos serviços e alertas (a cada 5 min)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 · Saúde e alertas\nA cada 5 minutos verifica:\n- **API** `/saude` no Cloud Run;\n- **Cloud Run**: serviços (api, limpeza, atlas) prontos;\n- **Cloud Run Jobs**: última execução da gold, do produtor e do Atlas;\n- **Dataflow**: job `ideb-predicao` rodando;\n- **BigQuery**: checagens de integração e qualidade.\n\nGrava tudo em `ops_saude_servicos` e manda alerta se houver falha. Com `AUTO_REMEDIAR=sim`, reinicia o job da gold sozinho.",
+        "width": 540,
+        "height": 340,
+        "color": 6
+      },
+      "id": "a3bfda38-f777-57ec-a56a-68524c92a08f",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "06622602-04ff-50f3-9d8b-4ded72dfda26",
+      "name": "A cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d4422394-527d-5beb-ba70-63db63729f02",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "818ee838-9cd6-5cbc-82f4-1d3030716d9e",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "b7354486-6291-5769-88ed-da609fb624bd",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "e2988b1b-0fbf-5225-a485-d049b6457f14",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "fae7ba12-097c-5ec7-8475-e61de839ac9f",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            },
+            {
+              "id": "9814a041-6c0c-5fe0-b5c3-9e5d79ffd5ac",
+              "name": "url_api",
+              "value": "={{ $env.URL_API }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9bd62adc-9110-541e-8d01-16d1ed12b9e4",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "06742192-4275-574c-8178-2daf163fe0ab",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuração').first().json.url_api }}/saude",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "8b33fda2-41ba-52e6-9e07-a8da3d6605c4",
+      "name": "API /saude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/services",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "7b722c19-cb1a-5141-bcc6-d1d729ce5ffe",
+      "name": "Cloud Run: serviços",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "5de0f464-1716-51c7-af56-8639a5e4ea0d",
+      "name": "Cloud Run: jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/gold-ideb/executions?pageSize=10",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "b491d0e0-aed2-5ef1-8925-e25dad730ede",
+      "name": "Gold: execuções",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://dataflow.googleapis.com/v1b3/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs?filter=ACTIVE",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "9e575c74-40ef-5f0b-86f2-5965ce3cbebe",
+      "name": "Dataflow: jobs ativos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_checagens_qualidade`()\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 60000 }) }}"
+      },
+      "id": "8f4daceb-0516-5504-855a-eb7642f22d47",
+      "name": "BigQuery: checagens",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst janelaDemo = String($env.JANELA_DEMO || 'nao') === 'sim';\nconst linhas = [];\nconst add = (componente, status, detalhe) => linhas.push({ componente, status, detalhe: String(detalhe).slice(0, 1000) });\n\n// 1. API de predição\nconst api = $('API /saude').first().json;\nadd('api-ideb /saude', api.statusCode === 200 ? 'ok' : 'falha', `HTTP ${api.statusCode} ${JSON.stringify(api.body || '').slice(0, 200)}`);\n\n// 2. Serviços do Cloud Run\nconst servicos = (($('Cloud Run: serviços').first().json.body || {}).services) || [];\nfor (const [nome, obrigatorio] of [['api-ideb', true], ['limpeza-ideb', true], ['atlas-ideb', false]]) {\n  const s = servicos.find(x => (x.name || '').endsWith('/services/' + nome));\n  if (!s) { add('cloud run ' + nome, obrigatorio ? 'falha' : 'alerta', 'serviço não encontrado'); continue; }\n  const estado = (s.terminalCondition || {}).state;\n  add('cloud run ' + nome, estado === 'CONDITION_SUCCEEDED' ? 'ok' : 'falha', `${estado} rev ${s.latestReadyRevision || ''}`.trim());\n}\n\n// 3. Jobs do Cloud Run: falha se a última execução falhou; a gold também precisa estar rodando na demonstração\nconst jobs = (($('Cloud Run: jobs').first().json.body || {}).jobs) || [];\nconst execsGold = (($('Gold: execuções').first().json.body || {}).executions) || [];\nconst goldRodando = execsGold.filter(e => !e.completionTime);\nconst goldParada = goldRodando.length === 0;\nfor (const nome of ['gold-ideb', 'produtor-ideb', 'atlas-preparar']) {\n  const j = jobs.find(x => (x.name || '').endsWith('/jobs/' + nome));\n  if (!j) { add('job ' + nome, 'alerta', 'job não encontrado'); continue; }\n  const e = j.latestCreatedExecution || {};\n  const st = e.completionStatus || 'sem execução';\n  if (nome === 'gold-ideb') {\n    const ultimaFalhou = goldParada && execsGold[0] && (execsGold[0].failedCount || 0) > 0;\n    const status = ultimaFalhou ? 'falha' : (goldParada && janelaDemo ? 'alerta' : 'ok');\n    add('job gold-ideb', status, goldParada ? `parada; última execução ${execsGold[0] ? execsGold[0].completionTime : 'nenhuma'}`\n                                            : `rodando desde ${goldRodando[0].startTime || goldRodando[0].createTime}`);\n    continue;\n  }\n  add('job ' + nome, st === 'EXECUTION_FAILED' ? 'falha' : 'ok', `${st} ${e.completionTime || e.createTime || ''}`.trim());\n}\n\n// 4. Dataflow\nconst df = (($('Dataflow: jobs ativos').first().json.body || {}).jobs) || [];\nconst ativo = df.find(j => (j.name || '').startsWith('ideb-predicao') && j.currentState === 'JOB_STATE_RUNNING');\nadd('dataflow ideb-predicao', ativo ? 'ok' : (janelaDemo ? 'falha' : 'alerta'),\n    ativo ? `${ativo.name} desde ${ativo.startTime}` : 'nenhum job ideb-predicao rodando');\n\n// 5. Checagens no BigQuery\nconst bq = $('BigQuery: checagens').first().json;\nif (bq.statusCode !== 200) add('bigquery checagens', 'falha', JSON.stringify(bq.body).slice(0, 300));\nfor (const c of linhasBQ(bq)) {\n  // sem Dataflow ligado, escolas sem predição são esperadas fora da janela de demonstração\n  const st = (c.checagem === 'versoes_gold_sem_predicao' && !ativo && !janelaDemo) ? 'ok' : c.status;\n  add('bigquery ' + c.checagem, st, `${c.valor} (limite ${c.limite})`);\n}\n\nconst falhas = linhas.filter(l => l.status === 'falha');\nconst alertas = linhas.filter(l => l.status === 'alerta');\nconst quando = new Date().toISOString();\nreturn [{ json: {\n  linhas, falhas: falhas.length, alertas: alertas.length, verificado_em: quando,\n  alertar: (falhas.length > 0) && !!$env.ALERTA_WEBHOOK_URL,\n  remediar_gold: String($env.AUTO_REMEDIAR || 'nao') === 'sim' && janelaDemo && goldParada,\n  texto: `[IDEB · saúde] ${falhas.length} falha(s), ${alertas.length} alerta(s) em ${quando}: ` +\n         falhas.concat(alertas).map(l => `${l.componente}: ${l.detalhe}`).join(' | '),\n}}];\n"
+      },
+      "id": "e9bb12cc-ad6a-594f-83b7-ea6718386a92",
+      "name": "Avaliar saúde",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        0
+      ],
+      "notes": "Consolida as verificações em linhas de status",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_saude_servicos/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rows: $json.linhas.map((l, i) => ({ insertId: $execution.id + '-' + i, json: { verificado_em: $json.verificado_em, execucao_n8n: String($execution.id), componente: l.componente, status: l.status, detalhe: l.detalhe } })) }) }}"
+      },
+      "id": "334c8f6e-d2eb-5eeb-b462-92e46ee6e9de",
+      "name": "Registrar no BigQuery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        -160
+      ],
+      "notes": "Histórico em ops_saude_servicos",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1a2cf858-8b0e-509c-a329-16b4e34edb60",
+              "leftValue": "={{ $json.alertar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c101db47-37f2-5247-9726-44a8243e2d1c",
+      "name": "Há falha?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERTA_WEBHOOK_URL }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $('Avaliar saúde').first().json.texto, text: $('Avaliar saúde').first().json.texto }) }}"
+      },
+      "id": "b99d69db-b446-537c-9ae5-67a00c61e439",
+      "name": "Enviar alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -40
+      ],
+      "notes": "Webhook do Discord (campo content) ou do Slack/Google Chat (campo text)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d15c9633-39ab-58fd-abb1-e42ba9c94eb7",
+              "leftValue": "={{ $json.remediar_gold }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "54bef6be-0440-5786-8968-1c0e6459b6c0",
+      "name": "Remediar a gold?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/gold-ideb:run",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      },
+      "id": "45af7552-359c-5e1c-a637-78cf442696c0",
+      "name": "Reiniciar job da gold",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        140
+      ],
+      "notes": "Autorremediação (AUTO_REMEDIAR=sim e JANELA_DEMO=sim)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "A cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "API /saude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API /saude": {
+      "main": [
+        [
+          {
+            "node": "Cloud Run: serviços",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Run: serviços": {
+      "main": [
+        [
+          {
+            "node": "Cloud Run: jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Run: jobs": {
+      "main": [
+        [
+          {
+            "node": "Gold: execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gold: execuções": {
+      "main": [
+        [
+          {
+            "node": "Dataflow: jobs ativos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dataflow: jobs ativos": {
+      "main": [
+        [
+          {
+            "node": "BigQuery: checagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BigQuery: checagens": {
+      "main": [
+        [
+          {
+            "node": "Avaliar saúde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar saúde": {
+      "main": [
+        [
+          {
+            "node": "Registrar no BigQuery",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Há falha?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remediar a gold?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há falha?": {
+      "main": [
+        [
+          {
+            "node": "Enviar alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remediar a gold?": {
+      "main": [
+        [
+          {
+            "node": "Reiniciar job da gold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb03SaudeAlert",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "monitoramento"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Atlas do IDEB previsto: serviço web (app/) e job de preparação (preparar/) usam a mesma imagem.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pandas>=2.2,<4
+numpy>=1.26,<3
+google-cloud-storage>=2.16,<4
+google-cloud-bigquery>=3.20,<4
+db-dtypes>=1.2,<2
+pyarrow>=15

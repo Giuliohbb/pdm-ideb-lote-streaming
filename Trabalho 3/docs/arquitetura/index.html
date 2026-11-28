@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arquitetura do IDEB previsto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Mapa interativo da arquitetura do Trabalho 3 de PDM: cada peça, o que faz, onde está no repositório e qual requisito atende.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Mesma identidade do Atlas: fundo de papel esverdeado, verde-petróleo como acento.
+   Layout: barra de histórias no topo, diagrama ocupando a tela, painel de detalhe à direita (embaixo no celular). */
+[hidden] { display: none !important; }
+:root {
+  --bg: #f2f4f1; --surface: #fcfcfb; --surface-2: #edf0ec; --line: #dde2dc; --grid: #e4e8e3;
+  --ink: #111613; --ink-2: #434c46; --muted: #6c746e;
+  --accent: #1d5b49; --accent-soft: #e1ece6; --on-accent: #ffffff;
+  --neg: #c63b37; --ok: #2f8a55; --alerta: #a8700f; --falha: #c63b37;
+  --warn-bg: #fbf1dc; --warn-ink: #6b4a00;
+  --k-orq: #c4512f; --k-run: #2a6fc9; --k-job: #5a55c8; --k-pubsub: #a86a0e; --k-dataflow: #1d6b52;
+  --k-bq: #8a4fb0; --k-modelo: #b03a70; --k-gcs: #5f6b64;
+  --e-dados: #6b766f; --band: rgba(29, 91, 73, .045); --band-line: #cfd8d1;
+  --glass: rgba(252, 252, 251, .95); --shadow: 0 10px 30px rgba(17, 22, 19, .14);
+  --f-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d110f; --surface: #151a17; --surface-2: #1d2420; --line: #2a322d; --grid: #171d19;
+    --ink: #eef1ec; --ink-2: #c3cbc4; --muted: #8f9891;
+    --accent: #6cc3a5; --accent-soft: #1d3a30; --on-accent: #0b1a14;
+    --neg: #ef6b67; --ok: #5cc98a; --alerta: #e3b05a; --falha: #ef6b67;
+    --warn-bg: #3a2e12; --warn-ink: #f3d692;
+    --k-orq: #f0906f; --k-run: #6aa6f2; --k-job: #9d98f0; --k-pubsub: #e0aa55; --k-dataflow: #6cc3a5;
+    --k-bq: #c39ae0; --k-modelo: #e889b5; --k-gcs: #a3aea7;
+    --e-dados: #8f9a93; --band: rgba(108, 195, 165, .045); --band-line: #2c3630;
+    --glass: rgba(21, 26, 23, .95); --shadow: 0 10px 30px rgba(0, 0, 0, .5); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d110f; --surface: #151a17; --surface-2: #1d2420; --line: #2a322d; --grid: #171d19;
+  --ink: #eef1ec; --ink-2: #c3cbc4; --muted: #8f9891;
+  --accent: #6cc3a5; --accent-soft: #1d3a30; --on-accent: #0b1a14;
+  --neg: #ef6b67; --ok: #5cc98a; --alerta: #e3b05a; --falha: #ef6b67;
+  --warn-bg: #3a2e12; --warn-ink: #f3d692;
+  --k-orq: #f0906f; --k-run: #6aa6f2; --k-job: #9d98f0; --k-pubsub: #e0aa55; --k-dataflow: #6cc3a5;
+  --k-bq: #c39ae0; --k-modelo: #e889b5; --k-gcs: #a3aea7;
+  --e-dados: #8f9a93; --band: rgba(108, 195, 165, .045); --band-line: #2c3630;
+  --glass: rgba(21, 26, 23, .95); --shadow: 0 10px 30px rgba(0, 0, 0, .5); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column;
+}
+button, input { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-weight: 500; }
+
+/* cabeçalho */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; padding-block: 14px 10px; }
+.top h1 { font: 700 1.45rem/1.1 var(--f-display); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.top p { margin: 3px 0 0; color: var(--ink-2); font-size: .95rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--muted); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.vivo { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.vivo i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.vivo b { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* barra de histórias */
+.historias { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.cap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cap .rot { font: 600 .72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+.hist { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--ink-2); }
+.hist[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.passo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.passo[hidden] { display: none; }
+.nav { display: flex; gap: 6px; align-items: center; }
+.nav button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 700; }
+.nav .cont { font: 500 .8rem var(--f-mono); color: var(--muted); min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.legenda-passo { min-width: 0; }
+.legenda-passo strong { display: block; font: 700 1rem/1.25 var(--f-display); }
+.legenda-passo span { color: var(--ink-2); font-size: .94rem; }
+.progresso { height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+.progresso i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+/* palco: diagrama + painel */
+.palco { flex: 1; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 8px 12px; min-height: 560px; }
+.tela { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 540px; touch-action: none; }
+.tela svg { display: block; width: 100%; height: 100%; cursor: grab; user-select: none; }
+.tela svg.arrastando { cursor: grabbing; }
+.ferramentas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-block: 10px 0; }
+.zoom { display: flex; gap: 6px; }
+.zoom button { min-width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 700; }
+.zoom button.largo { padding: 0 10px; font-size: .85rem; }
+.camadas { display: flex; flex-wrap: wrap; gap: 6px; }
+.camadas label { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: .86rem; cursor: pointer; }
+
+.painel { position: absolute; top: 22px; right: 10px; width: min(380px, calc(100% - 20px)); max-height: calc(100% - 44px); z-index: 4;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px; overflow: auto; padding: 16px 18px; min-width: 0; box-shadow: var(--shadow); }
+.painel.vazio { display: none; }
+body.ver-req .painel.vazio { display: block; }
+.fechar { position: sticky; top: 0; float: right; margin: -6px -8px 0 8px; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.1rem; line-height: 1; }
+.painel h2 { font: 700 1.3rem/1.15 var(--f-display); margin: 2px 0 4px; text-wrap: balance; }
+.painel h3 { font: 600 .74rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; }
+.painel p { margin: 0 0 10px; color: var(--ink-2); }
+.painel .tipo { font: 600 .74rem/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
+.painel .sub { color: var(--muted); margin: 0 0 10px; }
+.voltar { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-weight: 600; font-size: .9rem; margin-bottom: 8px; }
+dl.num { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; }
+dl.num dt { color: var(--muted); font-size: .9rem; }
+dl.num dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; font-size: .84rem; cursor: pointer; text-align: left; }
+.chip b { font-family: var(--f-mono); font-weight: 500; margin-right: 4px; color: var(--accent); }
+.conexoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.conexoes button { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 8px; text-align: left; border: 0; background: none; padding: 6px; border-radius: 8px; cursor: pointer; }
+.conexoes button:hover { background: var(--surface-2); }
+.conexoes .dir { font-family: var(--f-mono); color: var(--muted); grid-row: span 2; }
+.conexoes .n { font-weight: 600; }
+.conexoes .r { color: var(--muted); font-size: .86rem; }
+.arquivos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.arquivos a { font: 500 .84rem/1.35 var(--f-mono); word-break: break-all; }
+pre { margin: 0; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: 500 .78rem/1.5 var(--f-mono); color: var(--ink); white-space: pre; }
+.copiar { margin-top: 6px; }
+.estado { display: flex; align-items: center; gap: 8px; font-size: .9rem; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); margin: 4px 0 10px; }
+.estado i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.req { display: grid; gap: 6px; }
+.req button { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.req button:hover { border-color: var(--muted); }
+.req .id { font: 500 .8rem/1.6 var(--f-mono); color: var(--accent); }
+.req .peso { color: var(--muted); font-size: .82rem; }
+.intro p { color: var(--ink-2); }
+kbd { font: 500 .78rem var(--f-mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface-2); }
+
+/* legenda */
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .84rem; color: var(--ink-2); padding-block: 0 14px; align-items: center; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda .sw { width: 14px; height: 10px; border-radius: 3px; border: 2px solid currentColor; }
+.legenda .ln { width: 22px; height: 0; border-top: 2px solid currentColor; }
+.legenda .ln.tr { border-top-style: dashed; }
+
+/* SVG */
+svg text { font-family: var(--f-body); }
+.faixa rect { fill: var(--band); stroke: var(--band-line); stroke-dasharray: 4 4; }
+.faixa text { font: 600 12px var(--f-mono); fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.no { cursor: pointer; }
+.no .caixa { fill: var(--surface); stroke-width: 1.6; transition: stroke-width .15s; }
+.no:hover .caixa, .no:focus-visible .caixa { stroke-width: 3; }
+.no:focus, .no:focus-visible { outline: none; }
+.no .tipo { font: 500 10px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.no .rot { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.no .sub { font-size: 12px; fill: var(--muted); }
+.no .fase rect { stroke-width: 1.2; }
+.no .fase text { font: 600 9.5px var(--f-mono); }
+.no.sel .caixa { stroke-width: 3.2; }
+.no .pulso { fill: none; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.no.view .caixa { stroke-dasharray: 5 3; }
+.aresta path.lin { fill: none; stroke-width: 1.6; }
+.aresta.http path.lin { stroke-width: 2.4; }
+.aresta.orq path.lin, .aresta.erro path.lin { stroke-dasharray: 6 4; }
+.aresta .alvo { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
+.aresta .etq rect { fill: var(--surface); stroke: var(--line); }
+.aresta .etq text { font-size: 11.5px; fill: var(--ink-2); font-weight: 600; }
+.aresta.orq .etq text { fill: var(--k-orq); }
+.aresta.erro .etq text { fill: var(--neg); }
+.dados path.lin { stroke: var(--e-dados); } .http path.lin { stroke: var(--k-dataflow); }
+.erro path.lin { stroke: var(--neg); } .orq path.lin { stroke: var(--k-orq); } .lote path.lin { stroke: var(--k-bq); }
+marker .md { fill: var(--e-dados); } marker .mh { fill: var(--k-dataflow); } marker .me { fill: var(--neg); }
+marker .mo { fill: var(--k-orq); } marker .ml { fill: var(--k-bq); }
+.oculta { display: none; }
+svg.foco .no:not(.on), svg.foco .aresta:not(.on) { opacity: .14; }
+svg.foco .faixa { opacity: .6; }
+.no, .aresta { transition: opacity .25s; }
+.ficha { pointer-events: none; }
+.ficha circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+
+/* apresentação */
+body.apresentando .top, body.apresentando .legenda { display: none; }
+body.apresentando .palco { padding-top: 8px; }
+body.apresentando.em-historia .painel { display: none; }
+body.apresentando .legenda-passo strong { font-size: 1.25rem; }
+body.apresentando .legenda-passo span { font-size: 1.08rem; }
+body.apresentando .historias { order: 3; margin-bottom: 12px; }
+body.apresentando .ferramentas { order: 1; }
+body.apresentando .palco { order: 2; }
+
+@media (max-width: 980px) {
+  .palco { gap: 12px; }
+  .tela { height: 64vh; min-height: 380px; }
+  .painel, .painel.vazio { position: static; display: block; width: auto; max-height: none; box-shadow: none; background: var(--surface); }
+  .fechar { display: none; }
+}
+@media (max-width: 560px) {
+  .passo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>Arquitetura do IDEB previsto</h1>
+    <p>Trabalho 3 de Processamento de Dados Massivos (UFG). Clique numa peça ou ligação para ver o que ela faz, onde está no código e qual requisito atende; arraste para mover e use a roda do mouse para aproximar.</p>
+  </div>
+  <div class="acoes">
+    <span class="vivo" id="vivo" hidden title="Lido do BigQuery a cada 10 s"><i aria-hidden="true"></i><span id="vivoTxt">ao vivo</span></span>
+    <a class="btn" id="lnkAtlas" href="../" hidden>Abrir o Atlas</a>
+    <button type="button" class="btn" id="btnReq" aria-pressed="false" aria-controls="painel" title="Requisitos do enunciado (R)">Requisitos</button>
+    <button type="button" class="btn" id="btnApresentar" aria-pressed="false" title="Modo apresentação (F)">Apresentar</button>
+  </div>
+</header>
+
+<section class="historias" aria-label="Histórias guiadas">
+  <div class="cap" id="capitulos"><span class="rot">Histórias</span></div>
+  <div class="passo" id="passo" hidden>
+    <div class="nav">
+      <button type="button" id="btnAnt" aria-label="Passo anterior" title="Passo anterior (←)">&#8592;</button>
+      <span class="cont" id="contPasso">1 / 1</span>
+      <button type="button" id="btnProx" aria-label="Próximo passo" title="Próximo passo (→)">&#8594;</button>
+    </div>
+    <div class="legenda-passo" aria-live="polite"><strong id="tituloPasso"></strong><span id="textoPasso"></span></div>
+    <div class="nav">
+      <button type="button" id="btnTocar" aria-label="Tocar a história" title="Tocar (P)" style="width:auto;padding:0 12px">&#9654; Tocar</button>
+      <button type="button" id="btnSair" aria-label="Fechar a história" title="Fechar (Esc)">&#215;</button>
+    </div>
+  </div>
+  <div class="progresso" aria-hidden="true"><i id="barra"></i></div>
+</section>
+
+<div class="ferramentas">
+  <div class="camadas" role="group" aria-label="Camadas do diagrama">
+    <label><input type="checkbox" id="chkOrq"> Orquestração (n8n)</label>
+    <label><input type="checkbox" id="chkErro" checked> Erros e reprocessamento</label>
+  </div>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zMenos" aria-label="Afastar" title="Afastar (-)">&#8722;</button>
+    <button type="button" class="largo" id="zAjustar" title="Ver tudo (0)">Ver tudo</button>
+    <button type="button" id="zMais" aria-label="Aproximar" title="Aproximar (+)">+</button>
+  </div>
+</div>
+<main class="palco">
+  <div class="tela" id="tela">
+    <svg id="svg" viewBox="0 0 1860 870" role="img" aria-labelledby="svgTitulo">
+      <title id="svgTitulo">Diagrama da arquitetura: do gerador de eventos ao Atlas, com orquestração pelo n8n</title>
+      <defs>
+        <pattern id="grade" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+        <marker id="m-dados" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="md" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="m-http" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mh" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="m-erro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="me" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="m-orq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mo" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="m-lote" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ml" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <rect x="-2000" y="-2000" width="6000" height="5000" fill="url(#grade)"/>
+      <g id="gFaixas"></g><g id="gArestas"></g><g id="gNos"></g><g id="gEtiquetas"></g><g id="gFichas"></g>
+    </svg>
+  </div>
+  <aside class="painel vazio" id="painel" aria-live="polite"></aside>
+</main>
+
+<footer class="legenda" aria-label="Legenda">
+  <span style="color:var(--k-orq)"><i class="sw"></i>Orquestrador</span>
+  <span style="color:var(--k-run)"><i class="sw"></i>Cloud Run serviço</span>
+  <span style="color:var(--k-job)"><i class="sw"></i>Cloud Run job</span>
+  <span style="color:var(--k-pubsub)"><i class="sw"></i>Pub/Sub</span>
+  <span style="color:var(--k-dataflow)"><i class="sw"></i>Dataflow</span>
+  <span style="color:var(--k-bq)"><i class="sw"></i>BigQuery</span>
+  <span style="color:var(--k-modelo)"><i class="sw"></i>Modelo</span>
+  <span style="color:var(--k-gcs)"><i class="sw"></i>Armazenamento e externos</span>
+  <span style="color:var(--e-dados)"><i class="ln"></i>dados</span>
+  <span style="color:var(--k-dataflow)"><i class="ln"></i>chamada HTTP</span>
+  <span style="color:var(--k-bq)"><i class="ln"></i>lote</span>
+  <span style="color:var(--k-orq)"><i class="ln tr"></i>orquestração</span>
+  <span style="color:var(--neg)"><i class="ln tr"></i>erro</span>
+  <span><b class="mono" style="color:var(--accent)">T3</b> peça nova no Trabalho 3</span>
+</footer>
+
+<script>
+(function () {
+'use strict';
+const REPO = 'https://github.com/Giuliohbb/pdm-ideb-lote-streaming/blob/main/';
+const P = 'platinum-avenue-505512-t5.trabalho_pdm';
+
+// ======================================================================= geometria
+// 8 colunas e 6 linhas. Linha 0: orquestração. Linhas 1 a 3: streaming. Linhas 4 e 5: lote, modelo e consolidação.
+const W = 190, H = 64;
+const X = c => 30 + 230 * c;
+const YC = [80, 225, 360, 495, 655, 790];
+const CX = c => X(c) + 210;                       // corredor vertical entre a coluna c e a c+1
+
+const TIPOS = {
+  orquestrador: { nome: 'Orquestrador', cor: '--k-orq' },
+  servico: { nome: 'Cloud Run · serviço', cor: '--k-run' },
+  job: { nome: 'Cloud Run · job', cor: '--k-job' },
+  topico: { nome: 'Pub/Sub', cor: '--k-pubsub' },
+  dataflow: { nome: 'Dataflow', cor: '--k-dataflow' },
+  tabela: { nome: 'BigQuery · tabela', cor: '--k-bq' },
+  view: { nome: 'BigQuery · view', cor: '--k-bq' },
+  modelo: { nome: 'Modelo', cor: '--k-modelo' },
+  gcs: { nome: 'Cloud Storage', cor: '--k-gcs' },
+  externo: { nome: 'Externo', cor: '--k-gcs' },
+};
+
+const FAIXAS = [
+  { x: 14, y: 30, w: 1832, h: 100, txt: 'Orquestração e operação' },
+  { x: X(0) - 14, y: 160, w: W + 28, h: 385, txt: 'Origem' },
+  { x: X(1) - 14, y: 160, w: W * 2 + 68, h: 385, txt: 'Ingestão e limpeza' },
+  { x: X(3) - 14, y: 160, w: W * 2 + 68, h: 385, txt: 'Gold e eventos' },
+  { x: X(5) - 14, y: 160, w: W * 2 + 68, h: 385, txt: 'Enriquecimento em tempo real' },
+  { x: X(7) - 14, y: 160, w: W + 28, h: 385, txt: 'Produto' },
+  { x: 14, y: 595, w: 1832, h: 255, txt: 'Lote, modelo e consolidação' },
+];
+
+// ======================================================================= peças
+// o: o que acontece aqui · num: números · req: requisitos · arq: arquivos · ver: como conferir · saude: componentes do workflow 03
+const NOS = [
+  { id: 'n8n', c: 1, r: 0, span: 2, tipo: 'orquestrador', fase: 'T3', rot: 'n8n', sub: 'VM e2-small · 6 workflows · acesso por IAP',
+    o: 'Orquestrador do projeto, em Docker numa VM e2-small do Compute Engine. A interface não tem IP público: o acesso é por túnel IAP. Cada workflow pede um token ao metadata server da VM e chama as APIs REST do Google, então não existe chave de conta de serviço guardada em lugar nenhum. São seis workflows: 01 gera eventos, 02 roda o lote diário, 03 verifica a saúde a cada 5 minutos, 04 liga e drena o Dataflow, 05 refaz o lote do Trabalho 1 e 06 reprocessa a dead letter. Toda etapa vira uma linha em ops_execucoes.',
+    num: [['Workflows', '6, sendo 3 agendados'], ['Saúde', 'a cada 5 minutos'], ['Custo da VM', 'US$ 0,017 por hora'], ['Testes', '15 execuções, 49 verificações']],
+    req: ['R7', 'R8', 'R9', 'R10', 'C3'], arq: ['orquestracao/README.md', 'orquestracao/n8n/workflows/', 'infra/t3/50_vm_n8n.sh'],
+    ver: { t: 'bash', c: 'bash infra/t3/50_vm_n8n.sh tunel\n# e abra http://localhost:5678' } },
+  { id: 'discord', c: 6, r: 0, tipo: 'externo', fase: 'T3', rot: 'Discord', sub: 'canal de alertas',
+    o: 'Recebe por webhook os alertas do workflow 03 (serviço, job, Dataflow ou checagem de qualidade com problema) e do 02 (falha no lote diário). Sem webhook configurado, os workflows registram tudo, mas não alertam.',
+    req: ['R10'], arq: ['orquestracao/n8n/vm/.env.exemplo'] },
+  { id: 'ops', c: 7, r: 0, tipo: 'tabela', fase: 'T3', rot: 'ops_saude_servicos', sub: 'ops_execucoes · ops_dlq_reprocessados',
+    o: 'Tabelas de operação gravadas pelo n8n. ops_saude_servicos guarda cada verificação do workflow 03 (componente, status e detalhe), ops_execucoes é a trilha de auditoria de todos os workflows e ops_dlq_reprocessados registra o que o 06 devolveu ao tópico.',
+    req: ['R10'], arq: ['sql/07_tabelas_trabalho3.sql', 'sql/11_consultas_finais.sql'],
+    ver: { t: 'sql', c: "SELECT componente, COUNT(*) AS verificacoes, COUNTIF(status = 'ok') AS ok,\n       COUNTIF(status = 'falha') AS falhas\nFROM `" + P + ".ops_saude_servicos`\nWHERE verificado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)\nGROUP BY componente ORDER BY componente;" } },
+
+  { id: 'gcs_fluxo', c: 0, r: 1, tipo: 'gcs', fase: 'T2', rot: 'dados do fluxo', sub: '5 bronzes · 2.000 escolas',
+    o: 'As cinco bronzes do fluxo (censo escola, docentes, indicadores, INSE e IDEB) de 2.000 escolas. São registros reais de 2019 com ruído e defeitos controlados, gravados como ano 2023 e com código próprio (UF + 99 + sequência).',
+    num: [['Escolas', '2.000'], ['Código', 'UF + 99 + sequência']], arq: ['gerador/gerar_bronzes_fluxo.py', 'infra/salvar_bronzes_fluxo.sh'],
+    ver: { t: 'bash', c: 'gcloud storage ls gs://platinum-avenue-505512-t5-pdm-trabalho2/dados/' } },
+  { id: 'produtor', c: 0, r: 2, tipo: 'job', fase: 'T3', rot: 'produtor-ideb', sub: 'publica as bronzes sujas',
+    o: 'O produtor do Trabalho 2, agora empacotado como Cloud Run Job para o n8n disparar. Lê as bronzes no Cloud Storage e publica no Pub/Sub as mensagens das escolas pedidas, na taxa pedida. O workflow 01 passa os argumentos e descobre sozinho a próxima escola ainda não enviada.',
+    num: [['Escolas por execução', '50 (padrão do 01)'], ['Taxa', '40 mensagens por segundo']], req: ['R8'],
+    arq: ['produtor/produtor.py', 'produtor/Dockerfile'], saude: ['job produtor-ideb'],
+    ver: { t: 'bash', c: 'gcloud run jobs executions list --job produtor-ideb \\\n  --region us-central1 --limit 5' } },
+  { id: 'bronze_stream', c: 1, r: 1, tipo: 'tabela', fase: 'T2', rot: 'bronze_stream_eventos', sub: 'cópia crua das mensagens',
+    o: 'Cada mensagem exatamente como chegou, gravada pela assinatura BigQuery do Pub/Sub, com os metadados. Serve de auditoria e é onde o workflow 01 descobre a próxima escola ainda não enviada (maior escola_seq + 1).',
+    arq: ['sql/01_tabelas_stream.sql'],
+    ver: { t: 'sql', c: "SELECT IFNULL(MAX(SAFE_CAST(JSON_VALUE(attributes, '$.escola_seq') AS INT64)) + 1, 0)\n       AS proxima_escola\nFROM `" + P + ".bronze_stream_eventos`;" } },
+  { id: 'topico_bronze', c: 1, r: 2, tipo: 'topico', fase: 'T2', rot: 'ideb-bronze-eventos', sub: 'entrada do streaming',
+    o: 'Tópico de entrada. Cada mensagem é um registro de uma das cinco bronzes, com os atributos tabela e escola_seq. Tem duas assinaturas: push autenticado (OIDC) para o serviço de limpeza e uma assinatura BigQuery que guarda a cópia crua. O que falha 5 vezes vai para ideb-bronze-dlq.',
+    req: ['R1'], arq: ['infra/implantar.sh'] },
+  { id: 'dlq_t2', c: 1, r: 3, tipo: 'topico', fase: 'T2', rot: 'ideb-bronze-dlq', sub: 'dead letter da limpeza',
+    o: 'Mensagens que o serviço de limpeza recusou 5 vezes seguidas. A assinatura sub-dlq-inspecao permite olhar cada uma. É o tratamento de erro do Trabalho 2, que continua valendo.',
+    req: ['C1'], arq: ['infra/implantar.sh'] },
+  { id: 'limpeza', c: 2, r: 2, tipo: 'servico', fase: 'T2', rot: 'limpeza-ideb', sub: 'valida, limpa e grava',
+    o: 'Recebe cada mensagem por push, valida e limpa (tipos, faixas, nulos e duplicatas) e grava a versão limpa na silver da tabela certa, usando o messageId como chave de idempotência. Toda mensagem, aceita ou recusada, gera uma linha em auditoria_limpeza_stream com o motivo.',
+    num: [['Concorrência', '16 por instância'], ['Instâncias', '0 a 20']], saude: ['cloud run limpeza-ideb'],
+    arq: ['pipeline/servico_limpeza.py', 'pipeline/regras_limpeza.py'] },
+  { id: 'silvers', c: 2, r: 3, tipo: 'tabela', fase: 'T2', rot: 'silver_stream_*', sub: '5 silvers limpas',
+    o: 'Uma silver por fonte: censo escola, censo docente, indicadores, INSE e IDEB. São append-only; duplicatas eventuais são resolvidas pela chave de negócio na leitura.',
+    arq: ['sql/01_tabelas_stream.sql'] },
+  { id: 'gold_job', c: 3, r: 2, tipo: 'job', fase: 'T3', parcial: true, rot: 'gold-ideb', sub: 'MERGE a cada 30 s',
+    o: 'Loop de 55 minutos. A cada 30 segundos junta as cinco silvers por escola, agrega os docentes e faz MERGE na gold de streaming; quando o conteúdo de uma escola muda, a versão sobe. Novo no Trabalho 3: depois de cada ciclo publica um evento escola_pronta por escola que entrou ou mudou de versão, com as 87 colunas da gold no corpo. Também roda ML.PREDICT em micro-lote (predicoes_ideb_stream), a referência usada para conferir a API.',
+    num: [['Ciclo', '30 s'], ['Duração', '55 min por execução'], ['Chave do evento', 'id_escola-ano-vVERSÃO']], req: ['R1', 'R6'],
+    arq: ['pipeline/construir_gold.py', 'pipeline/sql_gold.py', 'testes/teste_publicacao_prontas.py'], saude: ['job gold-ideb'],
+    ver: { t: 'bash', c: 'gcloud run jobs executions list --job gold-ideb \\\n  --region us-central1 --limit 3' } },
+  { id: 'gold_stream', c: 3, r: 3, tipo: 'tabela', fase: 'T2', rot: 'gold_ideb_features_stream', sub: 'escola completa e versionada',
+    o: 'Uma linha por escola e ano, com as 85 features que o modelo usa, a versão e o momento da última atualização. É dela que sai o corpo do evento escola_pronta.',
+    arq: ['sql/01_tabelas_stream.sql'] },
+  { id: 'topico_prontas', c: 4, r: 2, tipo: 'topico', fase: 'T3', rot: 'ideb-escolas-prontas', sub: 'evento escola_pronta',
+    o: 'O tópico novo do Trabalho 3. Recebe um evento por escola pronta ou atualizada na gold. Duas assinaturas: sub-escolas-prontas-dataflow (lida pelo Dataflow) e sub-escolas-prontas-bigquery (cópia crua). O Dataflow lê daqui, e não da bronze crua, porque a API precisa da escola completa, que só existe depois da junção feita na gold.',
+    req: ['R1'], arq: ['infra/t3/10_preparar.sh', 'pipeline/construir_gold.py'],
+    ver: { t: 'bash', c: "# evento quebrado de propósito: deve aparecer na dead letter como json_invalido\ngcloud pubsub topics publish ideb-escolas-prontas --message='{isto nao e json'" } },
+  { id: 'bronze_prontas', c: 4, r: 1, tipo: 'tabela', fase: 'T3', rot: 'bronze_eventos_escolas_prontas', sub: 'cópia crua dos eventos',
+    o: 'Cada evento escola_pronta exatamente como foi publicado, gravado pela assinatura BigQuery do tópico. Serve de auditoria e alimenta o funil da consulta 1.',
+    req: ['R1'], arq: ['sql/07_tabelas_trabalho3.sql'] },
+  { id: 'dataflow', c: 5, r: 2, tipo: 'dataflow', fase: 'T3', rot: 'ideb-predicao', sub: 'Apache Beam 2.77 · streaming',
+    o: 'O coração do Trabalho 3: um job de streaming lançado como Flex Template (1 worker n1-standard-2 com Streaming Engine). Para cada evento, decodifica e valida o contrato (85 features, tipos, id com 8 dígitos); junta até 50 escolas ou espera no máximo 2 s; chama POST /predicao da API; anexa a predição, a versão do modelo, os avisos e as latências ao evento; e grava na silver. Em paralelo, calcula médias por UF em janelas fixas de 60 s.',
+    num: [['Escolas por requisição', 'até 50'], ['Espera máxima do lote', '2 s'], ['Tentativas', '4, para 429 e 5xx'], ['Lotes em paralelo', '4 chaves'], ['Teste local', '21 chamadas para 305 eventos']],
+    req: ['R2', 'R3', 'R4', 'R5', 'C1', 'C2'],
+    arq: ['dataflow/ideb_dataflow/pipeline.py', 'dataflow/ideb_dataflow/transformacoes.py', 'dataflow/ideb_dataflow/cliente_api.py', 'dataflow/ideb_dataflow/contrato.py', 'dataflow/README.md'],
+    saude: ['dataflow ideb-predicao'], ver: { t: 'bash', c: 'bash infra/t3/30_dataflow.sh status' } },
+  { id: 'api', c: 5, r: 3, tipo: 'servico', fase: 'T2', rot: 'api-ideb', sub: 'POST /predicao · FastAPI',
+    o: 'A API de predição do Trabalho 2, sem mudanças. Carrega o modelo v2 (TensorFlow SavedModel exportado do BigQuery ML e registrado no Vertex AI) e responde POST /predicao para 1 a 1.000 escolas por requisição, com as mesmas regras do ML.PREDICT para nulos e categorias novas. O Dataflow a chama durante o processamento de cada lote.',
+    num: [['Instâncias', '0 a 5'], ['Concorrência', '20 por instância'], ['Escolas por requisição', '1 a 1.000'], ['Diferença para o ML.PREDICT', 'até 5e-7']],
+    req: ['R3'], arq: ['api/app/main.py', 'api/app/preditor.py', 'api/Dockerfile'], saude: ['api-ideb /saude', 'cloud run api-ideb'],
+    ver: { t: 'bash', c: 'curl -s https://api-ideb-1071424267162.us-central1.run.app/saude' } },
+  { id: 'dlq_t3', c: 5, r: 1, tipo: 'tabela', fase: 'T3', rot: 'dlq_predicoes_stream', sub: 'dead letter com o motivo',
+    o: 'O que o Dataflow não conseguiu enriquecer, com o motivo e o payload original. json_invalido e contrato nem chegam à API; contrato_api é a escola que a API recusou, isolada por bisseção; api_indisponivel é o lote que falhou mesmo depois das novas tentativas. A tabela nunca é atualizada: o workflow 06 republica os api_indisponivel e registra em ops_dlq_reprocessados.',
+    req: ['C1'], arq: ['sql/07_tabelas_trabalho3.sql', 'sql/09_procedimentos_trabalho3.sql'], saude: ['bigquery taxa_dead_letter_1h', 'bigquery dlq_reprocessavel_pendente'],
+    ver: { t: 'sql', c: "SELECT motivo, COUNT(*) AS eventos\nFROM `" + P + ".dlq_predicoes_stream`\nGROUP BY motivo ORDER BY eventos DESC;" } },
+  { id: 'janelas', c: 6, r: 1, tipo: 'tabela', fase: 'T3', rot: 'gold_metricas_janela_stream', sub: 'por UF · janelas de 60 s',
+    o: 'Agregados calculados dentro do Dataflow: número de escolas, IDEB previsto e real médios, erro e latência média por UF, em janelas fixas de 60 segundos.',
+    req: ['R5', 'R6'], arq: ['dataflow/ideb_dataflow/transformacoes.py', 'sql/07_tabelas_trabalho3.sql'],
+    ver: { t: 'sql', c: "SELECT janela_inicio, sigla_uf, escolas, ideb_previsto_medio, latencia_media_ms\nFROM `" + P + ".gold_metricas_janela_stream`\nORDER BY janela_inicio DESC LIMIT 20;" } },
+  { id: 'silver_pred', c: 6, r: 2, tipo: 'tabela', fase: 'T3', rot: 'silver_predicoes_stream', sub: 'evento + predição anexada',
+    o: 'A silver do enriquecimento. Cada linha é o evento original com a predição anexada (ideb_previsto, modelo_versao, avisos) e as medidas do caminho: tempo de inferência dentro da API, ida e volta HTTP, tamanho do lote e o momento em que a escola ficou pronta na gold. Particionada por dia, agrupada por UF e escola. A gravação é pelo menos uma vez; vw_predicoes_dedup resolve duplicatas pelo evento_id.',
+    req: ['R4', 'R5', 'R6'], arq: ['sql/07_tabelas_trabalho3.sql', 'sql/08_views_trabalho3.sql'], saude: ['bigquery versoes_gold_sem_predicao'],
+    ver: { t: 'sql', c: "SELECT processado_em, id_escola, sigla_uf, ROUND(ideb_previsto, 2) AS previsto,\n       ROUND(latencia_chamada_ms) AS ms_api, tamanho_lote\nFROM `" + P + ".vw_predicoes_ao_vivo`\nORDER BY processado_em DESC LIMIT 20;" } },
+  { id: 'vw_comp', c: 7, r: 1, tipo: 'view', fase: 'T3', rot: 'vw_comparacao_api_bqml', sub: 'API x ML.PREDICT',
+    o: 'Compara, para as mesmas escolas e versões da gold, a predição da API (feita pelo Dataflow) com a do ML.PREDICT que o job da gold grava em predicoes_ideb_stream. A checagem divergencia_api_bqml_24h do workflow 03 alerta se a diferença passar de 0,001.',
+    req: ['R6'], arq: ['sql/08_views_trabalho3.sql'], saude: ['bigquery divergencia_api_bqml_24h'],
+    ver: { t: 'sql', c: "SELECT COUNT(*) AS escolas, COUNTIF(diferenca < 0.001) AS dentro_de_0_001,\n       MAX(diferenca) AS maior_diferenca\nFROM `" + P + ".vw_comparacao_api_bqml`;" } },
+  { id: 'atlas', c: 7, r: 2, tipo: 'servico', fase: 'T3', rot: 'atlas-ideb', sub: 'Atlas do IDEB previsto',
+    o: 'O front-end do projeto: mapa das cerca de 30 mil escolas de 2019 com o IDEB previsto, a explicação do modelo por grupos de características e um plano de melhoria. O botão Ao vivo lê vw_predicoes_ao_vivo a cada 5 segundos e acende as escolas que o Dataflow acabou de enriquecer. Esta página também é servida por ele, em /arquitetura.',
+    req: ['R5'], arq: ['atlas/app/main.py', 'atlas/web/index.html', 'atlas/README.md', 'infra/t3/40_atlas.sh'], saude: ['cloud run atlas-ideb'] },
+  { id: 'atlas_gcs', c: 7, r: 3, tipo: 'gcs', fase: 'T3', rot: 'atlas.json', sub: 'dados do mapa',
+    o: 'Os dados do mapa (atlas.json) e o detalhe de cada escola (atlas_detalhes.json), gravados pelo job atlas-preparar. O serviço confere a cada 5 minutos se há versão nova e recarrega sem novo deploy.',
+    arq: ['atlas/preparar/preparar_atlas.py'] },
+
+  { id: 'lote_bronze', c: 0, r: 5, tipo: 'tabela', fase: 'T1', rot: 'bronzes do lote', sub: 'INEP via Base dos Dados',
+    o: 'Trabalho 1: as bases públicas do INEP (Censo Escolar, docentes, indicadores, INSE e IDEB) no BigQuery. A bronze de docentes tem cerca de 134 milhões de linhas.',
+    arq: ['lote/01_bronze/', 'lote/README.md'] },
+  { id: 'lote_silver', c: 1, r: 5, tipo: 'tabela', fase: 'T1', rot: 'silvers do lote', sub: 'limpeza em SQL',
+    o: 'A limpeza do lote em SQL, uma silver por fonte. O workflow 05 do n8n refaz silvers e gold com CALL sp_lote_silver_gold(), procedimento gerado a partir dos próprios arquivos de lote/.',
+    req: ['R9'], arq: ['lote/02_silver/', 'sql/10_procedimento_lote.sql'] },
+  { id: 'gold_lote', c: 2, r: 5, tipo: 'tabela', fase: 'T1', rot: 'gold_ideb_features', sub: '2013, 2015 e 2019',
+    o: 'A gold histórica: uma linha por escola e ano com as features do modelo. 2013 e 2015 treinam o modelo; 2019, com 29.638 escolas, é a avaliação e a base do Atlas.',
+    num: [['Escolas em 2019', '29.638']], req: ['R9'], arq: ['lote/03_gold/gold_ideb_features.sql'] },
+  { id: 'modelo', c: 3, r: 5, tipo: 'modelo', fase: 'T1', rot: 'modelo_ideb', sub: 'BigQuery ML · regressão linear',
+    o: 'Regressão linear treinada em 2013 e 2015. É usada de dois jeitos: em lote, por ML.PREDICT dentro do BigQuery, e exportada para o Vertex AI, de onde a API carrega o modelo.',
+    num: [['MAE em 2019', '0,558'], ['R² em 2019', '0,376'], ['Features', '85']], arq: ['lote/04_modelo/'] },
+  { id: 'registry', c: 4, r: 4, tipo: 'modelo', fase: 'T2', rot: 'Vertex AI Registry', sub: 'modelo-ideb v2',
+    o: 'O modelo exportado com EXPORT MODEL (TensorFlow SavedModel) e registrado como modelo-ideb. A v1 tinha dois blocos de pesos trocados; a v2 corrige isso e bate com o ML.PREDICT em 10.000 de 10.000 registros. A API carrega o artefato da v2.',
+    arq: ['infra/registrar_modelo.sh', 'docs/NOTAS_DA_IMPLANTACAO.md'] },
+  { id: 'gold_pred', c: 6, r: 4, tipo: 'tabela', fase: 'T3', rot: 'gold_predicoes_ideb', sub: 'streaming_api + lote_bqml',
+    o: 'A gold de predições: uma linha por escola e ano com a predição mais recente, venha do streaming (Dataflow e API) ou do lote (ML.PREDICT). É mantida por MERGE em dois procedimentos chamados pelo n8n: sp_merge_gold_predicoes e sp_predicoes_lote.',
+    req: ['R6', 'R9', 'C3'], arq: ['sql/09_procedimentos_trabalho3.sql', 'sql/07_tabelas_trabalho3.sql'], saude: ['bigquery gold_predicoes_sem_valor'],
+    ver: { t: 'sql', c: "SELECT origem, ano, COUNT(*) AS escolas, ROUND(AVG(ideb_previsto), 3) AS previsto_medio\nFROM `" + P + ".gold_predicoes_ideb`\nGROUP BY origem, ano ORDER BY origem, ano;" } },
+  { id: 'atlas_prep', c: 7, r: 4, tipo: 'job', fase: 'T3', rot: 'atlas-preparar', sub: 'gera os dados do mapa',
+    o: 'Lê os pesos do modelo (ML.WEIGHTS), a gold de 2019 e a predição em lote. Recalcula a predição com os pesos e aborta se ela divergir do ML.PREDICT em mais de 0,001. Depois calcula as contribuições por família de características e as ações candidatas do plano de melhoria. É disparado pelo workflow 02.',
+    req: ['R9'], arq: ['atlas/preparar/preparar_atlas.py', 'atlas/testes/teste_atlas_local.py'], saude: ['job atlas-preparar'] },
+];
+
+// ======================================================================= ligações
+// k: dados | http | erro | orq | lote · de/para: [id, lado, deslocamento] · pts: rota explícita (opcional)
+const ARESTAS = [
+  { id: 'a_gcs', de: ['gcs_fluxo', 'b'], para: ['produtor', 't'], k: 'dados', rot: 'lê as bronzes' },
+  { id: 'a_pub', de: ['produtor', 'r'], para: ['topico_bronze', 'l'], k: 'dados', rot: 'publica',
+    d: 'Uma mensagem por registro das cinco bronzes, com os atributos tabela e escola_seq. Parte delas vem suja de propósito (tipos errados, duplicatas, JSON quebrado), para o tratamento de erros da limpeza aparecer.' },
+  { id: 'a_bqsub', de: ['topico_bronze', 't'], para: ['bronze_stream', 'b'], k: 'dados', rot: 'assinatura BigQuery' },
+  { id: 'a_push', de: ['topico_bronze', 'r'], para: ['limpeza', 'l'], k: 'dados', rot: 'push OIDC',
+    d: 'Assinatura push autenticada com token OIDC da conta sa-pubsub-push. Só ela pode chamar o serviço de limpeza.' },
+  { id: 'a_dlq2', de: ['topico_bronze', 'b'], para: ['dlq_t2', 't'], k: 'erro', rot: '5 falhas' },
+  { id: 'a_silver', de: ['limpeza', 'b'], para: ['silvers', 't'], k: 'dados', rot: 'insertAll' },
+  { id: 'a_merge', de: ['silvers', 'r'], para: ['gold_job', 'l'], k: 'dados', rot: 'lê a cada 30 s' },
+  { id: 'a_gold', de: ['gold_job', 'b'], para: ['gold_stream', 't'], k: 'dados', rot: 'MERGE' },
+  { id: 'a_pronta', de: ['gold_job', 'r'], para: ['topico_prontas', 'l'], k: 'dados', rot: 'escola_pronta', t3: true,
+    d: 'Novo no Trabalho 3. Um evento por escola que entrou na gold ou mudou de versão: {"tipo": "escola_pronta", "evento_id": "35990001-2023-v1", "versao_gold": 1, "escola": { 87 colunas }}. A chave evento_id torna o reprocessamento idempotente.' },
+  { id: 'a_bqprontas', de: ['topico_prontas', 't'], para: ['bronze_prontas', 'b'], k: 'dados', rot: 'assinatura BigQuery' },
+  { id: 'a_le', de: ['topico_prontas', 'r'], para: ['dataflow', 'l'], k: 'dados', rot: 'assinatura pull', t3: true },
+  { id: 'a_api', de: ['dataflow', 'b'], para: ['api', 't'], k: 'http', rot: 'POST /predicao · até 50', duplo: true, t3: true,
+    d: 'Uma requisição por lote de até 50 escolas, com sessão HTTP reaproveitada (keep-alive), tempo limite de 10 s e até 4 tentativas com espera exponencial para 429 e 5xx, respeitando Retry-After. Se a API recusar o lote com 4xx, ele é dividido ao meio até isolar a escola com problema, e as outras seguem.' },
+  { id: 'a_dlq3', de: ['dataflow', 't'], para: ['dlq_t3', 'b'], k: 'erro', rot: 'motivo', t3: true },
+  { id: 'a_silverpred', de: ['dataflow', 'r'], para: ['silver_pred', 'l'], k: 'dados', rot: 'evento + predição', t3: true,
+    d: 'Streaming inserts no BigQuery. A linha é o evento original com ideb_previsto, modelo_versao, avisos, latência dentro da API, latência da chamada e tamanho do lote anexados.' },
+  { id: 'a_janela', de: ['dataflow', 'r', -18], para: ['janelas', 'l'], k: 'dados', rot: 'janelas de 60 s', t3: true },
+  { id: 'a_aovivo', de: ['silver_pred', 'r'], para: ['atlas', 'l'], k: 'dados', rot: 'a cada 5 s', t3: true,
+    d: 'O Atlas consulta vw_predicoes_ao_vivo (última hora, com posição) e reaproveita a resposta por 5 s entre visitantes, para não gerar uma consulta por pessoa.' },
+  { id: 'a_comp', de: ['silver_pred', 'r', -18], para: ['vw_comp', 'l'], k: 'dados', rot: 'confere', t3: true },
+  { id: 'a_mergepred', de: ['silver_pred', 'b'], para: ['gold_pred', 't'], k: 'dados', rot: 'sp_merge_gold_predicoes', t3: true },
+  { id: 'a_prep', de: ['gold_pred', 'r'], para: ['atlas_prep', 'l'], k: 'dados', rot: '2019' },
+  { id: 'a_grava', de: ['atlas_prep', 't'], para: ['atlas_gcs', 'b'], k: 'dados', rot: 'grava' },
+  { id: 'a_recarrega', de: ['atlas_gcs', 't'], para: ['atlas', 'b'], k: 'dados', rot: 'recarrega' },
+  { id: 'a_l1', de: ['lote_bronze', 'r'], para: ['lote_silver', 'l'], k: 'lote', rot: 'SQL' },
+  { id: 'a_l2', de: ['lote_silver', 'r'], para: ['gold_lote', 'l'], k: 'lote', rot: 'SQL' },
+  { id: 'a_treino', de: ['gold_lote', 'r'], para: ['modelo', 'l'], k: 'lote', rot: 'treino 2013 e 2015' },
+  { id: 'a_export', de: ['modelo', 'r', -14], para: ['registry', 'l'], k: 'lote', rot: 'EXPORT MODEL' },
+  { id: 'a_carrega', de: ['registry', 'r'], para: ['api', 'l'], k: 'lote', rot: 'carrega a v2' },
+  { id: 'a_predlote', de: ['modelo', 'r', 14], para: ['gold_pred', 'b'], k: 'lote', rot: 'ML.PREDICT · sp_predicoes_lote', t3: true,
+    d: 'Inferência em lote dentro do BigQuery, para as cerca de 30 mil escolas de 2019 de uma vez: mais barato e sem tráfego HTTP. O resultado entra em gold_predicoes_ideb com origem lote_bqml.' },
+
+  // orquestração (camada n8n)
+  { id: 'o_produtor', de: ['n8n', 'l'], para: ['produtor', 'l'], k: 'orq', rot: '01', pts: [[260, 80], [12, 80], [12, 360], [30, 360]], lp: .82,
+    d: 'Workflow 01: executa o Cloud Run Job produtor-ideb com --escolas, --pular-escolas e --taxa. Antes, confere a gold e o Dataflow e calcula a próxima escola ainda não enviada.' },
+  { id: 'o_gold', de: ['n8n', 'b'], para: ['gold_job', 't'], k: 'orq', rot: '01', pts: [[640, 112], [640, 140], [815, 140], [815, 328]], lp: .8,
+    d: 'Workflow 01: se nenhuma execução da gold estiver rodando, inicia uma (jobs.run).' },
+  { id: 'o_dataflow', de: ['n8n', 'b'], para: ['dataflow', 'l'], k: 'orq', rot: '04', pts: [[655, 112], [655, 128], [CX(4) + 4, 128], [CX(4) + 4, 342], [1180, 342]], lp: .78,
+    d: 'Workflow 04: lança o Flex Template ideb-predicao se não houver job ativo, ou pede drain de todos os jobs ativos.' },
+  { id: 'o_goldpred', de: ['n8n', 'b'], para: ['gold_pred', 't'], k: 'orq', rot: '02', pts: [[625, 112], [625, 152], [CX(5) + 6, 152], [CX(5) + 6, 575], [1475, 575], [1475, 623]], lp: .9,
+    d: 'Workflow 02, todo dia às 3 h: CALL sp_predicoes_lote(2019), CALL sp_merge_gold_predicoes() e CALL sp_checagens_qualidade().' },
+  { id: 'o_atlasprep', de: ['n8n', 'b'], para: ['atlas_prep', 'r'], k: 'orq', rot: '02', pts: [[610, 112], [610, 164], [1846, 164], [1846, 655], [1830, 655]], lp: .93,
+    d: 'Workflow 02: executa o job atlas-preparar depois das predições do lote.' },
+  { id: 'o_lote', de: ['n8n', 'b'], para: ['gold_lote', 't'], k: 'orq', rot: '05', pts: [[300, 112], [300, 176], [CX(0) + 4, 176], [CX(0) + 4, 722], [585, 722], [585, 758]], lp: .9,
+    d: 'Workflow 05, sob demanda: jobs.insert de CALL sp_lote_silver_gold() e um laço de espera até o job do BigQuery terminar; depois refaz as predições do lote.' },
+  { id: 'o_limpeza', de: ['n8n', 'b'], para: ['limpeza', 't'], k: 'orq', rot: '03', pts: [[585, 112], [585, 328]], lp: .6,
+    d: 'Workflow 03, a cada 5 minutos: confere se os serviços do Cloud Run estão prontos (limpeza, API e Atlas), a última execução de cada job, se a gold e o Dataflow estão rodando e as checagens de qualidade no BigQuery.' },
+  { id: 'o_api', de: ['n8n', 'b'], para: ['api', 'r'], k: 'orq', rot: '03', pts: [[595, 112], [595, 146], [CX(5) - 6, 146], [CX(5) - 6, 495], [1370, 495]], lp: .9,
+    d: 'Workflow 03: chama /saude da API e confere o serviço no Cloud Run.' },
+  { id: 'o_atlas', de: ['n8n', 'b'], para: ['atlas', 'r'], k: 'orq', rot: '03', pts: [[570, 112], [570, 158], [1838, 158], [1838, 360], [1830, 360]], lp: .93,
+    d: 'Workflow 03: confere o serviço atlas-ideb.' },
+  { id: 'o_discord', de: ['n8n', 'r', -12], para: ['discord', 'l', -12], k: 'orq', rot: 'alerta', lp: .7 },
+  { id: 'o_ops', de: ['n8n', 't'], para: ['ops', 't'], k: 'orq', rot: 'grava a trilha', pts: [[470, 48], [470, 36], [1735, 36], [1735, 48]], lp: .55 },
+  { id: 'x_le', de: ['dlq_t3', 't'], para: ['n8n', 'r'], k: 'erro', rot: '06 lê', pts: [[1260, 193], [1260, 100], [680, 100]], lp: .3, camada: 'erro',
+    d: 'Workflow 06, a cada 30 minutos: CALL sp_dlq_para_reprocessar(500) traz os eventos com motivo api_indisponivel que ainda não foram reprocessados, já em base64.' },
+  { id: 'x_republica', de: ['n8n', 'b'], para: ['topico_prontas', 'l'], k: 'erro', rot: '06 republica', pts: [[670, 112], [670, 120], [CX(3) + 4, 120], [CX(3) + 4, 342], [950, 342]], lp: .86, camada: 'erro',
+    d: 'Workflow 06: publica os eventos de volta em ideb-escolas-prontas e registra os ids em ops_dlq_reprocessados (CALL com parâmetros nomeados).' },
+];
+
+// ======================================================================= histórias
+const HISTORIAS = [
+  { id: 'caminho', nome: 'O caminho de uma escola', passos: [
+    { n: ['n8n', 'produtor', 'gcs_fluxo'], a: ['o_produtor', 'a_gcs'], t: 'O orquestrador dispara o gerador', x: 'O workflow 01 do n8n executa o job produtor-ideb com as próximas 50 escolas do fluxo. O produtor lê as bronzes no Cloud Storage.' },
+    { n: ['produtor', 'topico_bronze', 'bronze_stream'], a: ['a_pub', 'a_bqsub'], t: 'Eventos no Pub/Sub', x: 'Cada registro vira uma mensagem no tópico ideb-bronze-eventos. Uma assinatura BigQuery guarda a cópia crua.' },
+    { n: ['topico_bronze', 'limpeza', 'silvers'], a: ['a_push', 'a_silver'], t: 'Limpeza no Cloud Run', x: 'O serviço de limpeza recebe cada mensagem por push autenticado, valida, limpa e grava na silver certa.' },
+    { n: ['silvers', 'gold_job', 'gold_stream'], a: ['a_merge', 'a_gold'], t: 'A escola fica completa na gold', x: 'A cada 30 s o job da gold junta as cinco fontes de cada escola e faz MERGE. Se a escola mudou, a versão sobe.' },
+    { n: ['gold_job', 'topico_prontas', 'bronze_prontas'], a: ['a_pronta', 'a_bqprontas'], t: 'Novo: o evento escola_pronta', x: 'A gold publica um evento por escola pronta, com as 87 colunas no corpo. É o ponto de partida do Trabalho 3.' },
+    { n: ['topico_prontas', 'dataflow'], a: ['a_le'], t: 'Dataflow lê e valida', x: 'O Dataflow lê a assinatura, confere o contrato (85 features, tipos, id) e junta até 50 escolas, esperando no máximo 2 s.' },
+    { n: ['dataflow', 'api'], a: ['a_api'], t: 'Chamada HTTP à API no Cloud Run', x: 'Uma requisição POST /predicao para o lote inteiro, com sessão reaproveitada, tempo limite e novas tentativas.' },
+    { n: ['dataflow', 'silver_pred', 'janelas'], a: ['a_silverpred', 'a_janela'], t: 'A predição é anexada ao evento', x: 'O evento ganha ideb_previsto, versão do modelo, avisos e latências, e vai para a silver. As médias por UF saem em janelas de 60 s.' },
+    { n: ['silver_pred', 'atlas'], a: ['a_aovivo'], t: 'A escola aparece no produto', x: 'O Atlas lê a última hora a cada 5 s: a escola acende no mapa poucos segundos depois de ficar pronta na gold.' },
+  ] },
+  { id: 'erros', nome: 'Quando algo dá errado', passos: [
+    { n: ['topico_bronze', 'limpeza', 'dlq_t2'], a: ['a_push', 'a_dlq2'], t: 'Na limpeza', x: 'Mensagem que a limpeza recusa 5 vezes vai para ideb-bronze-dlq; a auditoria registra o motivo de cada recusa.' },
+    { n: ['dataflow', 'dlq_t3'], a: ['a_dlq3'], t: 'Evento quebrado nem chega à API', x: 'JSON inválido ou fora do contrato vai direto para a dead letter (json_invalido ou contrato). Economiza chamada e não polui a API.' },
+    { n: ['dataflow', 'api'], a: ['a_api'], t: 'API lenta ou sobrecarregada', x: '429 e 5xx recebem até 4 tentativas com espera exponencial, respeitando Retry-After.' },
+    { n: ['dataflow', 'api', 'dlq_t3'], a: ['a_api', 'a_dlq3'], t: 'Uma escola recusada não derruba o lote', x: 'Com 4xx, o lote é dividido ao meio até isolar a escola (contrato_api). As outras seguem. Cerca de 2·log2(n) chamadas.' },
+    { n: ['dlq_t3', 'n8n', 'topico_prontas', 'ops'], a: ['x_le', 'x_republica', 'o_ops'], t: 'A API ficou fora do ar', x: 'O lote vai para a dead letter como api_indisponivel. A cada 30 minutos o workflow 06 republica esses eventos e registra o que fez.' },
+    { n: ['n8n', 'discord', 'ops'], a: ['o_discord', 'o_ops'], t: 'Alguém fica sabendo', x: 'O workflow 03 percebe a falha em até 5 minutos, grava o histórico e avisa no Discord. Com AUTO_REMEDIAR=sim, reinicia a gold sozinho.' },
+  ] },
+  { id: 'orquestracao', nome: 'Quem orquestra', passos: [
+    { n: ['n8n'], a: [], t: 'n8n numa VM, sem chave', x: 'Docker numa e2-small, acesso só por túnel IAP. O token vem do metadata server da VM: não há chave de conta de serviço.' },
+    { n: ['n8n', 'produtor', 'gold_job'], a: ['o_produtor', 'o_gold'], t: '01 · Gerar eventos', x: 'Confere a gold e o Dataflow, descobre a próxima escola, executa o produtor e, 90 s depois, conta as predições que chegaram.' },
+    { n: ['n8n', 'dataflow'], a: ['o_dataflow'], t: '04 · Ligar ou drenar o Dataflow', x: 'O streaming cobra enquanto está ligado. O 04 lança o Flex Template ou pede drain.' },
+    { n: ['n8n', 'gold_pred', 'atlas_prep'], a: ['o_goldpred', 'o_atlasprep'], t: '02 · Lote diário', x: 'Às 3 h: ML.PREDICT em lote, MERGE do streaming, checagens de qualidade e o job que atualiza o Atlas.' },
+    { n: ['n8n', 'limpeza', 'api', 'atlas', 'ops', 'discord'], a: ['o_limpeza', 'o_api', 'o_atlas', 'o_ops', 'o_discord'], t: '03 · Saúde a cada 5 minutos', x: 'Serviços, jobs, Dataflow e checagens no BigQuery. Grava em ops_saude_servicos e alerta no Discord.' },
+    { n: ['n8n', 'gold_lote', 'lote_silver'], a: ['o_lote'], t: '05 · Lote do Trabalho 1', x: 'CALL sp_lote_silver_gold() como job assíncrono, com um laço de espera até terminar.' },
+    { n: ['n8n', 'dlq_t3', 'topico_prontas'], a: ['x_le', 'x_republica'], t: '06 · Reprocessar a dead letter', x: 'Os eventos que falharam por indisponibilidade da API voltam ao tópico.' },
+  ] },
+  { id: 'modelo', nome: 'Lote e streaming, o mesmo modelo', passos: [
+    { n: ['lote_bronze', 'lote_silver', 'gold_lote'], a: ['a_l1', 'a_l2'], t: 'O lote do Trabalho 1', x: 'Bases do INEP no BigQuery, limpas em SQL até a gold histórica.' },
+    { n: ['gold_lote', 'modelo'], a: ['a_treino'], t: 'O modelo', x: 'Regressão linear no BigQuery ML, treinada em 2013 e 2015 e avaliada em 2019.' },
+    { n: ['modelo', 'registry', 'api'], a: ['a_export', 'a_carrega'], t: 'O mesmo modelo fora do BigQuery', x: 'EXPORT MODEL, registro no Vertex AI como v2, e a API carrega esse artefato.' },
+    { n: ['modelo', 'gold_pred'], a: ['a_predlote'], t: 'Inferência em lote', x: 'ML.PREDICT para as escolas de 2019 de uma vez, gravado com origem lote_bqml.' },
+    { n: ['silver_pred', 'gold_pred'], a: ['a_mergepred'], t: 'Inferência em streaming', x: 'A predição da API entra na mesma gold, com origem streaming_api.' },
+    { n: ['silver_pred', 'vw_comp'], a: ['a_comp'], t: 'Os dois caminhos concordam', x: 'Para as mesmas escolas e versões, a diferença entre API e ML.PREDICT fica abaixo de 0,001; o workflow 03 alerta se passar.' },
+  ] },
+  { id: 'produto', nome: 'Do dado ao produto', passos: [
+    { n: ['gold_pred', 'atlas_prep'], a: ['a_prep'], t: 'Preparar o mapa', x: 'O job lê a predição em lote e os pesos do modelo e calcula explicação e plano de melhoria por escola.' },
+    { n: ['atlas_prep', 'atlas_gcs', 'atlas'], a: ['a_grava', 'a_recarrega'], t: 'Publicar sem novo deploy', x: 'Grava atlas.json no Cloud Storage; o serviço confere a cada 5 minutos e recarrega.' },
+    { n: ['silver_pred', 'atlas'], a: ['a_aovivo'], t: 'Ao vivo', x: 'O painel Ao vivo mostra as escolas que o Dataflow acabou de enriquecer.' },
+  ] },
+];
+
+// ======================================================================= requisitos do enunciado
+const REQS = [
+  { id: 'R1', nome: 'Eventos chegam pelo Pub/Sub', peso: 'fluxo, 35%', n: ['gold_job', 'topico_prontas', 'bronze_prontas', 'topico_bronze'], a: ['a_pronta', 'a_bqprontas', 'a_le'],
+    como: 'O job da gold publica um evento escola_pronta no tópico ideb-escolas-prontas para cada escola pronta ou atualizada; o tópico de bronze do Trabalho 2 continua sendo a entrada do streaming.' },
+  { id: 'R2', nome: 'Processamento no Dataflow', peso: 'fluxo, 35%', n: ['dataflow', 'topico_prontas'], a: ['a_le'],
+    como: 'Job de streaming ideb-predicao em Apache Beam 2.77 (Python), lançado como Flex Template.' },
+  { id: 'R3', nome: 'Chamada HTTP à API no Cloud Run durante o processamento', peso: 'fluxo, 35%', n: ['dataflow', 'api'], a: ['a_api'],
+    como: 'ChamarApiEmLote faz POST /predicao na api-ideb com até 50 escolas por requisição, sessão reaproveitada e novas tentativas.' },
+  { id: 'R4', nome: 'Resultado anexado ao payload', peso: 'fluxo, 35%', n: ['dataflow', 'silver_pred'], a: ['a_silverpred'],
+    como: 'Cada linha gravada é o evento original mais ideb_previsto, modelo_versao, avisos e latências.' },
+  { id: 'R5', nome: 'Salvar no BigQuery ou disponibilizar para um front-end', peso: 'fluxo, 35%', n: ['silver_pred', 'janelas', 'dlq_t3', 'atlas'], a: ['a_silverpred', 'a_janela', 'a_dlq3', 'a_aovivo'],
+    como: 'As duas coisas: três tabelas no BigQuery e o painel Ao vivo do Atlas.' },
+  { id: 'R6', nome: 'Integração com as camadas Silver e Gold', peso: 'fluxo, 35%', n: ['silver_pred', 'gold_pred', 'vw_comp', 'modelo', 'janelas'], a: ['a_mergepred', 'a_predlote', 'a_comp'],
+    como: 'A silver de predições alimenta a gold_predicoes_ideb por MERGE, junto com a predição em lote; uma view confere os dois caminhos.' },
+  { id: 'R7', nome: 'Orquestrador (n8n ou Airflow)', peso: 'orquestração, 25%', n: ['n8n'], a: [],
+    como: 'n8n 2.46.4 numa VM e2-small, acesso por IAP e sem chave de conta de serviço.' },
+  { id: 'R8', nome: 'Workflows que disparam os geradores', peso: 'orquestração, 25%', n: ['n8n', 'produtor', 'gold_job'], a: ['o_produtor', 'o_gold'],
+    como: 'O workflow 01 executa o produtor como Cloud Run Job e garante a gold rodando.' },
+  { id: 'R9', nome: 'Workflows que disparam jobs em lote', peso: 'orquestração, 25%', n: ['n8n', 'gold_pred', 'atlas_prep', 'gold_lote', 'lote_silver'], a: ['o_goldpred', 'o_atlasprep', 'o_lote'],
+    como: 'O 02 roda o lote diário (ML.PREDICT, MERGE, checagens, Atlas) e o 05 refaz o pipeline do Trabalho 1.' },
+  { id: 'R10', nome: 'Monitorar a saúde dos serviços e jobs do Cloud Run', peso: 'orquestração, 25%', n: ['n8n', 'limpeza', 'api', 'atlas', 'gold_job', 'dataflow', 'ops', 'discord'], a: ['o_limpeza', 'o_api', 'o_atlas', 'o_ops', 'o_discord'],
+    como: 'O 03 verifica tudo a cada 5 minutos, grava o histórico e alerta no Discord.' },
+  { id: 'C1', nome: 'Tratamento de erros', peso: 'código, 30%', n: ['dlq_t2', 'dlq_t3', 'dataflow', 'n8n'], a: ['a_dlq2', 'a_dlq3', 'x_le', 'x_republica'],
+    como: 'Dead letter com o motivo, validação do contrato antes da API, isolamento por bisseção e reprocessamento pelo workflow 06.' },
+  { id: 'C2', nome: 'Eficiência das requisições', peso: 'código, 30%', n: ['dataflow', 'api'], a: ['a_api'],
+    como: 'Lotes de até 50 escolas, keep-alive, espera exponencial e cache nas consultas do Atlas.' },
+  { id: 'C3', nome: 'Legibilidade dos workflows e do SQL', peso: 'código, 30%', n: ['n8n', 'gold_pred'], a: ['o_goldpred'],
+    como: 'Cada workflow tem uma nota explicativa; o SQL dos workflows é um CALL de procedimento versionado em sql/09.' },
+];
+
+// ======================================================================= montagem do SVG
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const el = (tag, attrs, pai) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const N = {};
+NOS.forEach(n => { n.x = X(n.c); n.w = W + (n.span ? (n.span - 1) * 230 : 0); n.y = YC[n.r] - H / 2; n.h = H; N[n.id] = n; });
+const A = {}; ARESTAS.forEach(a => { A[a.id] = a; a.camada = a.camada || (a.k === 'orq' ? 'orq' : 'base'); });
+
+function ponto(id, lado, off) {
+  const n = N[id]; off = off || 0;
+  if (lado === 'r') return [n.x + n.w, n.y + n.h / 2 + off];
+  if (lado === 'l') return [n.x, n.y + n.h / 2 + off];
+  if (lado === 't') return [n.x + n.w / 2 + off, n.y];
+  return [n.x + n.w / 2 + off, n.y + n.h];
+}
+function rota(a) {
+  if (a.pts) return a.pts;
+  const [s, ls] = [ponto(a.de[0], a.de[1], a.de[2]), a.de[1]], [t, lt] = [ponto(a.para[0], a.para[1], a.para[2]), a.para[1]];
+  const hor = l => l === 'r' || l === 'l';
+  if (hor(ls) && hor(lt)) { if (Math.abs(s[1] - t[1]) < 1) return [s, t]; const mx = (s[0] + t[0]) / 2; return [s, [mx, s[1]], [mx, t[1]], t]; }
+  if (!hor(ls) && !hor(lt)) { if (Math.abs(s[0] - t[0]) < 1) return [s, t]; const my = (s[1] + t[1]) / 2; return [s, [s[0], my], [t[0], my], t]; }
+  if (hor(ls)) return [s, [t[0], s[1]], t];
+  return [s, [s[0], t[1]], t];
+}
+function caminho(pts) {   // cantos arredondados
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p0, p1, p2] = [pts[i - 1], pts[i], pts[i + 1]];
+    const r = Math.min(10, Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2);
+    const a = [p1[0] - Math.sign(p1[0] - p0[0]) * r, p1[1] - Math.sign(p1[1] - p0[1]) * r];
+    const b = [p1[0] + Math.sign(p2[0] - p1[0]) * r, p1[1] + Math.sign(p2[1] - p1[1]) * r];
+    d += ` L${a[0]} ${a[1]} Q${p1[0]} ${p1[1]} ${b[0]} ${b[1]}`;
+  }
+  const u = pts[pts.length - 1];
+  return d + ` L${u[0]} ${u[1]}`;
+}
+
+const svg = $('#svg');
+FAIXAS.forEach(f => {
+  const g = el('g', { class: 'faixa' }, $('#gFaixas'));
+  el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 12 }, g);
+  el('text', { x: f.x + 12, y: f.y + 18 }, g).textContent = f.txt;
+});
+
+ARESTAS.forEach(a => {
+  const g = el('g', { class: `aresta ${a.k}`, 'data-id': a.id, 'data-camada': a.camada }, $('#gArestas'));
+  a.pontos = rota(a);
+  const d = caminho(a.pontos);
+  el('path', { class: 'alvo', d }, g);
+  const p = el('path', { class: 'lin', d, 'marker-end': `url(#m-${a.k})` }, g);
+  if (a.duplo) p.setAttribute('marker-start', `url(#m-${a.k})`);
+  a.g = g; a.path = p;
+  g.addEventListener('click', ev => { ev.stopPropagation(); if (!acabouDeArrastar()) mostrarAresta(a.id); });
+});
+NOS.forEach(n => {
+  const cor = `var(${TIPOS[n.tipo].cor})`;
+  const g = el('g', { class: 'no' + (n.tipo === 'view' ? ' view' : ''), 'data-id': n.id, tabindex: 0, role: 'button',
+    'aria-label': `${n.rot}, ${TIPOS[n.tipo].nome}. ${n.sub}` }, $('#gNos'));
+  el('rect', { class: 'pulso', x: n.x - 4, y: n.y - 4, width: n.w + 8, height: n.h + 8, rx: 12, stroke: cor }, g);
+  el('rect', { class: 'caixa', x: n.x, y: n.y, width: n.w, height: n.h, rx: 9, stroke: cor }, g);
+  n.tTipo = el('text', { class: 'tipo', x: n.x + 10, y: n.y + 15, fill: cor }, g); n.tTipo.textContent = TIPOS[n.tipo].nome;
+  n.tRot = el('text', { class: 'rot', x: n.x + 10, y: n.y + 36 }, g); n.tRot.textContent = n.rot;
+  n.tSub = el('text', { class: 'sub', x: n.x + 10, y: n.y + 54 }, g); n.tSub.textContent = n.sub;
+  const novo = n.fase === 'T3';
+  const fg = el('g', { class: 'fase' }, g);
+  el('rect', { x: n.x + n.w - 30, y: n.y + 6, width: 24, height: 14, rx: 4,
+    fill: novo ? 'var(--accent)' : 'var(--surface)', stroke: novo ? 'var(--accent)' : 'var(--line)' }, fg);
+  el('text', { x: n.x + n.w - 18, y: n.y + 16.5, 'text-anchor': 'middle', fill: novo ? 'var(--on-accent)' : 'var(--muted)' }, fg).textContent = n.fase;
+  n.dot = el('circle', { cx: n.x + n.w - 40, cy: n.y + 13, r: 5, fill: 'transparent' }, g);
+  n.dotTitle = el('title', {}, n.dot);
+  n.g = g;
+  g.addEventListener('click', ev => { ev.stopPropagation(); if (!acabouDeArrastar()) selecionarNo(n.id); });
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selecionarNo(n.id); } });
+});
+// etiquetas depois dos nós, para ficarem por cima das linhas
+ARESTAS.forEach(a => {
+  const L = a.path.getTotalLength();
+  let pt;
+  if (a.lp) pt = a.path.getPointAtLength(L * a.lp);
+  else {   // meio do segmento mais longo
+    let best = 0, bi = 0;
+    for (let i = 1; i < a.pontos.length; i++) { const d = Math.hypot(a.pontos[i][0] - a.pontos[i - 1][0], a.pontos[i][1] - a.pontos[i - 1][1]); if (d > best) { best = d; bi = i; } }
+    pt = { x: (a.pontos[bi][0] + a.pontos[bi - 1][0]) / 2, y: (a.pontos[bi][1] + a.pontos[bi - 1][1]) / 2 };
+    // ligação horizontal curta entre colunas vizinhas: a etiqueta sobe para não cobrir o nome das peças
+    const [p0, p1] = [a.pontos[bi - 1], a.pontos[bi]];
+    if (Math.abs(p0[1] - p1[1]) < 1 && best < 150) pt = { x: pt.x, y: pt.y - 46 };
+  }
+  const g = el('g', { class: `aresta etq-g ${a.k}`, 'data-id': a.id, 'data-camada': a.camada }, $('#gEtiquetas'));
+  const e = el('g', { class: 'etq' }, g);
+  a.eRect = el('rect', { rx: 5, height: 18, y: pt.y - 9 }, e);
+  a.eTxt = el('text', { x: pt.x, y: pt.y + 4, 'text-anchor': 'middle' }, e);
+  a.eTxt.textContent = a.rot; a.ex = pt.x;
+  a.etq = g;
+  g.style.cursor = 'pointer';
+  g.addEventListener('click', ev => { ev.stopPropagation(); if (!acabouDeArrastar()) mostrarAresta(a.id); });
+});
+
+// medidas que dependem da fonte: refeitas quando a fonte da web termina de carregar
+function caber(t, largura, base) {
+  t.style.fontSize = base + 'px';
+  const l = t.getComputedTextLength();
+  if (l > largura) t.style.fontSize = Math.max(8.5, base * largura / l) + 'px';
+}
+function medir() {
+  NOS.forEach(n => { caber(n.tTipo, n.w - 64, 10); caber(n.tRot, n.w - 20, 15); caber(n.tSub, n.w - 20, 12); });
+  ARESTAS.forEach(a => { const w = Math.max(24, a.eTxt.getComputedTextLength() + 12); a.eRect.setAttribute('x', a.ex - w / 2); a.eRect.setAttribute('width', w); });
+}
+medir();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+
+// ======================================================================= camadas
+const camadas = { orq: false, erro: true };
+function aplicarCamadas(forcar) {
+  const vis = new Set(forcar || []);
+  ARESTAS.forEach(a => {
+    const ok = a.camada === 'base' || camadas[a.camada] || vis.has(a.id);
+    a.g.classList.toggle('oculta', !ok); a.etq.classList.toggle('oculta', !ok);
+  });
+}
+$('#chkOrq').addEventListener('change', e => { camadas.orq = e.target.checked; aplicarCamadas(forcadas); });
+$('#chkErro').addEventListener('change', e => { camadas.erro = e.target.checked; aplicarCamadas(forcadas); });
+let forcadas = [];
+
+// ======================================================================= foco
+function focar(nos, arestas) {
+  const sn = new Set(nos), sa = new Set(arestas);
+  svg.classList.toggle('foco', sn.size + sa.size > 0);
+  NOS.forEach(n => n.g.classList.toggle('on', sn.has(n.id)));
+  ARESTAS.forEach(a => { const on = sa.has(a.id); a.g.classList.toggle('on', on); a.etq.classList.toggle('on', on); });
+  forcadas = [...sa];
+  aplicarCamadas(forcadas);
+}
+function limparFoco() { focar([], []); NOS.forEach(n => n.g.classList.remove('sel')); }
+
+// ======================================================================= câmera (zoom e arrasto)
+const VB0 = { x: 0, y: 0, w: 1860, h: 870 };
+let vb = { ...VB0 }, animId = 0;
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function aplicarVB() { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+function irPara(alvo) {
+  cancelAnimationFrame(animId);
+  if (reduzido) { vb = alvo; aplicarVB(); return; }
+  const ini = { ...vb }, t0 = performance.now(), dur = 520;
+  const passo = t => {
+    const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    vb = { x: ini.x + (alvo.x - ini.x) * e, y: ini.y + (alvo.y - ini.y) * e, w: ini.w + (alvo.w - ini.w) * e, h: ini.h + (alvo.h - ini.h) * e };
+    aplicarVB(); if (k < 1) animId = requestAnimationFrame(passo);
+  };
+  animId = requestAnimationFrame(passo);
+}
+function enquadrar(nos, arestas, minW, minH) {
+  minW = minW || 1000; minH = minH || 470;
+  const xs = [], ys = [];
+  nos.forEach(id => { const n = N[id]; xs.push(n.x, n.x + n.w); ys.push(n.y, n.y + n.h); });
+  arestas.forEach(id => A[id].pontos.forEach(p => { xs.push(p[0]); ys.push(p[1]); }));
+  if (!xs.length) return irPara({ ...VB0 });
+  const x0 = Math.min(...xs) - 70, x1 = Math.max(...xs) + 70, y0 = Math.min(...ys) - 60, y1 = Math.max(...ys) + 60;
+  const r = $('#tela').getBoundingClientRect();
+  const pr = painel.getBoundingClientRect();
+  const cobre = getComputedStyle(painel).position === 'absolute' && pr.width > 0 ? pr.width + 20 : 0;
+  const wv = Math.max(200, r.width - cobre);                 // largura útil, sem o painel
+  const s = Math.max(Math.max(x1 - x0, minW) / wv, Math.max(y1 - y0, minH) / r.height);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  irPara({ x: cx - (wv / 2) * s, y: cy - (r.height / 2) * s, w: r.width * s, h: r.height * s });
+}
+function zoom(f, cx, cy) {
+  const w = Math.min(VB0.w * 1.6, Math.max(260, vb.w * f)), k = w / vb.w;
+  cx = cx ?? vb.x + vb.w / 2; cy = cy ?? vb.y + vb.h / 2;
+  vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w, h: vb.h * k }; aplicarVB();
+}
+function ptSvg(ev) { const r = svg.getBoundingClientRect(); const s = Math.max(vb.w / r.width, vb.h / r.height);
+  const ox = (r.width * s - vb.w) / 2, oy = (r.height * s - vb.h) / 2;
+  return [vb.x + (ev.clientX - r.left) * s - ox, vb.y + (ev.clientY - r.top) * s - oy]; }
+svg.addEventListener('wheel', ev => { ev.preventDefault(); cancelAnimationFrame(animId); const [x, y] = ptSvg(ev); zoom(Math.exp(ev.deltaY * .0015), x, y); }, { passive: false });
+let arr = null;
+const toques = new Map();
+svg.addEventListener('pointerdown', ev => {
+  toques.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (toques.size > 1) { arr = null; return; }
+  if (ev.button !== 0) return; arr = { x: ev.clientX, y: ev.clientY, vb: { ...vb }, moveu: false };
+});
+const soltar = ev => toques.delete(ev.pointerId);
+window.addEventListener('pointercancel', soltar);
+window.addEventListener('pointermove', ev => {
+  if (toques.has(ev.pointerId) && toques.size === 2) {   // pinça: aproxima em torno do ponto médio
+    const [a, b] = [...toques.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    toques.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    const [c, d] = [...toques.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+    if (d0 > 0 && d1 > 0) { const [x, y] = ptSvg({ clientX: (c[0] + d[0]) / 2, clientY: (c[1] + d[1]) / 2 }); cancelAnimationFrame(animId); zoom(d0 / d1, x, y); ultimoArrasto = performance.now(); }
+    return;
+  }
+  if (!arr) return;
+  const dx = ev.clientX - arr.x, dy = ev.clientY - arr.y;
+  if (!arr.moveu && Math.hypot(dx, dy) < 4) return;
+  if (!arr.moveu) { arr.moveu = true; svg.classList.add('arrastando'); try { svg.setPointerCapture(ev.pointerId); } catch (_) {} }
+  const r = svg.getBoundingClientRect(), s = Math.max(vb.w / r.width, vb.h / r.height);
+  cancelAnimationFrame(animId);
+  vb = { ...vb, x: arr.vb.x - dx * s, y: arr.vb.y - dy * s }; aplicarVB();
+});
+let ultimoArrasto = 0;
+const acabouDeArrastar = () => performance.now() - ultimoArrasto < 250;
+window.addEventListener('pointerup', ev => { soltar(ev); if (arr && arr.moveu) { svg.classList.remove('arrastando'); ultimoArrasto = performance.now(); } arr = null; });
+svg.addEventListener('click', () => { if (acabouDeArrastar()) return; if (!historia) { limparFoco(); painelInicial(); definirHash(''); } });
+$('#zMais').addEventListener('click', () => zoom(.8));
+$('#zMenos').addEventListener('click', () => zoom(1.25));
+$('#zAjustar').addEventListener('click', () => irPara({ ...VB0 }));
+
+// ======================================================================= fichas animadas ao longo das ligações
+function animarFichas(ids, atraso) {
+  if (reduzido) return;
+  ids.forEach((id, i) => {
+    const a = A[id]; if (!a || a.g.classList.contains('oculta')) return;
+    const c = el('g', { class: 'ficha' }, $('#gFichas')); el('circle', { r: 6 }, c);
+    const L = a.path.getTotalLength(), t0 = performance.now() + (atraso || 0) + i * 260, dur = 1100;
+    const passo = t => {
+      const k = (t - t0) / dur;
+      if (k < 0) { c.setAttribute('opacity', 0); return requestAnimationFrame(passo); }
+      if (k > 1) { c.remove(); return; }
+      const p = a.path.getPointAtLength(L * k); c.setAttribute('opacity', 1); c.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+    if (a.duplo) setTimeout(() => {   // a resposta volta pela mesma ligação
+      const c2 = el('g', { class: 'ficha' }, $('#gFichas')); el('circle', { r: 6 }, c2);
+      const t1 = performance.now();
+      const volta = t => { const k = (t - t1) / dur; if (k > 1) { c2.remove(); return; }
+        const p = a.path.getPointAtLength(L * (1 - k)); c2.setAttribute('transform', `translate(${p.x} ${p.y})`); requestAnimationFrame(volta); };
+      requestAnimationFrame(volta);
+    }, (atraso || 0) + i * 260 + dur + 120);
+  });
+}
+
+// ======================================================================= painel
+const painel = $('#painel');
+function linkArq(p) { return `<li><a href="${REPO}${p}" target="_blank" rel="noopener">${esc(p)}</a></li>`; }
+function painelInicial() {
+  painel.classList.add('vazio');
+  painel.innerHTML = `<div class="intro">
+    <button type="button" class="fechar" data-fechar-req aria-label="Fechar" title="Fechar">&#215;</button>
+    <h2>Como ler este diagrama</h2>
+    <p>Da esquerda para a direita, o caminho de uma escola: o gerador publica eventos, a limpeza grava as silvers, a gold monta a escola completa e publica o evento <span class="mono">escola_pronta</span>, o Dataflow chama a API de predição e o Atlas mostra o resultado. Embaixo, o lote e o modelo do Trabalho 1; em cima, o n8n, que orquestra tudo.</p>
+    <p>Clique numa peça ou numa ligação para ver os detalhes. Arraste para mover, use a roda do mouse para aproximar e <kbd>F</kbd> para apresentar.</p>
+    ${estadoGeralHTML()}
+    <h3>Requisitos do enunciado</h3>
+    <div class="req">${REQS.map(r => `<button type="button" data-req="${r.id}"><span class="id">${r.id}</span><span><b>${esc(r.nome)}</b><br><span class="peso">${esc(r.peso)}</span></span></button>`).join('')}</div>
+  </div>`;
+}
+function estadoGeralHTML() {
+  if (!vivo.dados) return '';
+  const f = vivo.dados.fluxo || {};
+  const fmt = v => v == null ? 'sem dado' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return `<h3>Agora, no GCP${vivo.dados.fonte === 'simulado' ? ' (simulado)' : ''}</h3>
+    <dl class="num">
+      <dt>Escolas enriquecidas na última hora</dt><dd>${fmt(f.predicoes_1h)}</dd>
+      <dt>No último minuto</dt><dd>${fmt(f.predicoes_1min)}</dd>
+      <dt>Chamada à API (mediana)</dt><dd>${f.ms_api_p50 == null ? 'sem dado' : fmt(f.ms_api_p50) + ' ms'}</dd>
+      <dt>Escolas por requisição</dt><dd>${fmt(f.escolas_por_requisicao)}</dd>
+      <dt>Dead letter na última hora</dt><dd>${fmt(f.dlq_1h)}</dd>
+      <dt>Última verificação do n8n</dt><dd>${vivo.dados.saude_verificada_em ? new Date(vivo.dados.saude_verificada_em).toLocaleTimeString('pt-BR') : 'nenhuma recente'}</dd>
+    </dl>`;
+}
+function conexoesHTML(id) {
+  const lin = ARESTAS.filter(a => a.de[0] === id || a.para[0] === id).map(a => {
+    const sai = a.de[0] === id, outro = N[sai ? a.para[0] : a.de[0]];
+    return `<li><button type="button" data-aresta="${a.id}"><span class="dir">${sai ? '→' : '←'}</span><span class="n">${esc(outro.rot)}</span><span class="r">${esc(a.rot)}${a.camada !== 'base' ? (a.camada === 'orq' ? ' · orquestração' : ' · erro') : ''}</span></button></li>`;
+  });
+  return lin.length ? `<h3>Ligações</h3><ul class="conexoes">${lin.join('')}</ul>` : '';
+}
+function estadoNoHTML(n) {
+  if (!n.estado) return '';
+  const cor = { ok: 'var(--ok)', alerta: 'var(--alerta)', falha: 'var(--falha)' }[n.estado.status] || 'var(--muted)';
+  return `<div class="estado"><i style="background:${cor}"></i><span><b>${n.estado.status}</b> na última verificação do n8n · ${esc(n.estado.detalhe || '')}</span></div>`;
+}
+function selecionarNo(id, semCamera) {
+  const n = N[id]; if (!n) return;
+  if (historia) fecharHistoria(true);
+  const lig = ARESTAS.filter(a => a.de[0] === id || a.para[0] === id);
+  focar([id, ...lig.map(a => a.de[0] === id ? a.para[0] : a.de[0])], lig.map(a => a.id));
+  NOS.forEach(x => x.g.classList.toggle('sel', x.id === id));
+  painel.classList.remove('vazio');
+  {   // desloca para a peça e as vizinhas ficarem fora do painel, sem aproximar além do zoom atual
+    const r = $("#tela").getBoundingClientRect(), escala = Math.max(vb.w / r.width, vb.h / r.height);
+    const estreita = r.width < 700;
+    requestAnimationFrame(() => enquadrar([id, ...lig.filter(a => !a.g.classList.contains('oculta')).map(a => a.de[0] === id ? a.para[0] : a.de[0])],
+      [], estreita ? 520 : Math.max(900, r.width * escala * .55), estreita ? 300 : 0));
+  }
+  painel.innerHTML = `<button type="button" class="fechar" data-fechar aria-label="Fechar" title="Fechar (Esc)">&#215;</button><button type="button" class="voltar" data-voltar>&#8592; Requisitos e visão geral</button>
+    <div class="tipo" style="color:var(${TIPOS[n.tipo].cor})">${esc(TIPOS[n.tipo].nome)} · ${n.fase}${n.fase === 'T3' ? (n.parcial ? ' · alterado no Trabalho 3' : ' · novo no Trabalho 3') : ''}</div>
+    <h2>${esc(n.rot)}</h2><p class="sub">${esc(n.sub)}</p>
+    ${estadoNoHTML(n)}
+    <p>${esc(n.o)}</p>
+    ${n.num ? `<h3>Números</h3><dl class="num">${n.num.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+    ${n.req ? `<h3>Atende</h3><div class="chips">${n.req.map(r => `<button type="button" class="chip" data-req="${r}"><b>${r}</b>${esc(REQS.find(q => q.id === r).nome)}</button>`).join('')}</div>` : ''}
+    ${conexoesHTML(id)}
+    ${n.arq ? `<h3>No repositório</h3><ul class="arquivos">${n.arq.map(linkArq).join('')}</ul>` : ''}
+    ${n.ver ? `<h3>Como conferir</h3><pre id="codigo">${esc(n.ver.c)}</pre><button type="button" class="btn copiar" data-copiar>Copiar</button>` : ''}`;
+  painel.scrollTop = 0;
+  if (!semCamera && painel.getBoundingClientRect().top > innerHeight * .8) painel.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'start' });
+  definirHash(id);
+}
+function mostrarAresta(id) {
+  const a = A[id]; if (!a) return;
+  if (historia) fecharHistoria(true);
+  focar([a.de[0], a.para[0]], [id]);
+  painel.classList.remove('vazio');
+  const tipoNome = { dados: 'Dados', http: 'Chamada HTTP', erro: 'Erro e reprocessamento', orq: 'Orquestração', lote: 'Lote' }[a.k];
+  painel.innerHTML = `<button type="button" class="fechar" data-fechar aria-label="Fechar" title="Fechar (Esc)">&#215;</button><button type="button" class="voltar" data-voltar>&#8592; Requisitos e visão geral</button>
+    <div class="tipo" style="color:var(--muted)">Ligação · ${tipoNome}</div>
+    <h2>${esc(N[a.de[0]].rot)} → ${esc(N[a.para[0]].rot)}</h2><p class="sub">${esc(a.rot)}</p>
+    ${a.d ? `<p>${esc(a.d)}</p>` : ''}
+    <div class="chips"><button type="button" class="chip" data-no="${a.de[0]}">${esc(N[a.de[0]].rot)}</button><button type="button" class="chip" data-no="${a.para[0]}">${esc(N[a.para[0]].rot)}</button></div>`;
+  animarFichas([id]);
+}
+function mostrarReq(id) {
+  const r = REQS.find(q => q.id === id); if (!r) return;
+  if (historia) fecharHistoria(true);
+  focar(r.n, r.a);
+  painel.classList.remove('vazio');
+  painel.innerHTML = `<button type="button" class="fechar" data-fechar aria-label="Fechar" title="Fechar (Esc)">&#215;</button><button type="button" class="voltar" data-voltar>&#8592; Requisitos e visão geral</button>
+    <div class="tipo" style="color:var(--accent)">Requisito ${r.id} · ${esc(r.peso)}</div>
+    <h2>${esc(r.nome)}</h2>
+    <p>${esc(r.como)}</p>
+    <h3>Onde está</h3><div class="chips">${r.n.map(x => `<button type="button" class="chip" data-no="${x}">${esc(N[x].rot)}</button>`).join('')}</div>`;
+  enquadrar(r.n, r.a.filter(x => !['o_atlasprep', 'o_atlas', 'o_ops'].includes(x)));
+  animarFichas(r.a, 300);
+  definirHash('r-' + id);
+}
+painel.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.voltar !== undefined) { verReq(true); }
+  else if (b.dataset.fechar !== undefined) { limparFoco(); painelInicial(); definirHash(''); }
+  else if (b.dataset.fecharReq !== undefined) { verReq(false); }
+  else if (b.dataset.fecharHistoria !== undefined) { fecharHistoria(); }
+  else if (b.dataset.req) mostrarReq(b.dataset.req);
+  else if (b.dataset.no) selecionarNo(b.dataset.no);
+  else if (b.dataset.aresta) mostrarAresta(b.dataset.aresta);
+  else if (b.dataset.copiar !== undefined) {
+    const txt = $('#codigo').textContent;
+    const feito = () => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600); };
+    try { navigator.clipboard.writeText(txt).then(feito, () => selecionar()); } catch (_) { selecionar(); }
+    function selecionar() { const s = getSelection(), r = document.createRange(); r.selectNodeContents($('#codigo')); s.removeAllRanges(); s.addRange(r); b.textContent = 'Texto selecionado'; }
+  }
+});
+
+function verReq(on) {
+  document.body.classList.toggle('ver-req', on);
+  $('#btnReq').setAttribute('aria-pressed', String(on));
+  if (on) { if (historia) fecharHistoria(true); limparFoco(); painelInicial(); definirHash(''); }
+}
+$('#btnReq').addEventListener('click', () => verReq(!document.body.classList.contains('ver-req')));
+
+// ======================================================================= histórias
+let historia = null, passo = 0, tocando = null;
+const cap = $('#capitulos');
+HISTORIAS.forEach(h => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'hist'; b.dataset.h = h.id; b.textContent = h.nome; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => historia && historia.id === h.id ? fecharHistoria() : abrirHistoria(h.id));
+  cap.appendChild(b);
+});
+function abrirHistoria(id, p) {
+  historia = HISTORIAS.find(h => h.id === id); if (!historia) return;
+  passo = p || 0;
+  cap.querySelectorAll('.hist').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === id)));
+  $('#passo').hidden = false;
+  document.body.classList.add('em-historia');
+  NOS.forEach(n => n.g.classList.remove('sel'));
+  mostrarPasso();
+}
+function fecharHistoria(manterFoco) {
+  pararTocar();
+  historia = null;
+  cap.querySelectorAll('.hist').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('#passo').hidden = true; $('#barra').style.width = '0';
+  document.body.classList.remove('em-historia');
+  if (!manterFoco) { limparFoco(); painelInicial(); irPara({ ...VB0 }); definirHash(''); }
+}
+function mostrarPasso() {
+  const s = historia.passos[passo];
+  $('#contPasso').textContent = `${passo + 1} / ${historia.passos.length}`;
+  $('#tituloPasso').textContent = s.t; $('#textoPasso').textContent = ' ' + s.x;
+  $('#barra').style.width = `${(passo + 1) / historia.passos.length * 100}%`;
+  focar(s.n, s.a);
+  enquadrar(s.n, s.a);
+  animarFichas(s.a, reduzido ? 0 : 450);
+  // o painel mostra a peça principal do passo
+  const n = N[s.n[s.n.length > 1 ? 1 : 0]];
+  painel.classList.remove('vazio');
+  painel.innerHTML = `<button type="button" class="fechar" data-fechar-historia aria-label="Fechar a história" title="Fechar (Esc)">&#215;</button><div class="tipo" style="color:var(--accent)">${esc(historia.nome)} · passo ${passo + 1} de ${historia.passos.length}</div>
+    <h2>${esc(s.t)}</h2><p>${esc(s.x)}</p>
+    <h3>Peças neste passo</h3><div class="chips">${s.n.map(x => `<button type="button" class="chip" data-no="${x}">${esc(N[x].rot)}</button>`).join('')}</div>
+    ${n ? `<h3>${esc(n.rot)}</h3><p>${esc(n.o)}</p>` : ''}`;
+  definirHash('h-' + historia.id);
+}
+function irPasso(d) { if (!historia) return; const np = passo + d; if (np < 0 || np >= historia.passos.length) return; passo = np; mostrarPasso(); }
+function pararTocar() { clearInterval(tocando); tocando = null; $('#btnTocar').innerHTML = '&#9654; Tocar'; }
+function tocar() {
+  if (tocando) return pararTocar();
+  if (!historia) abrirHistoria(HISTORIAS[0].id);
+  else if (passo === historia.passos.length - 1) { passo = 0; mostrarPasso(); }
+  $('#btnTocar').innerHTML = '&#10073;&#10073; Pausar';
+  tocando = setInterval(() => { if (passo >= historia.passos.length - 1) return pararTocar(); irPasso(1); }, 4200);
+}
+$('#btnAnt').addEventListener('click', () => { pararTocar(); irPasso(-1); });
+$('#btnProx').addEventListener('click', () => { pararTocar(); irPasso(1); });
+$('#btnTocar').addEventListener('click', tocar);
+$('#btnSair').addEventListener('click', () => fecharHistoria());
+
+// ======================================================================= apresentação e teclado
+function apresentar(on) {
+  document.body.classList.toggle('apresentando', on);
+  $('#btnApresentar').setAttribute('aria-pressed', String(on));
+  try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {}
+  setTimeout(() => historia ? enquadrar(historia.passos[passo].n, historia.passos[passo].a) : irPara({ ...VB0 }), 120);
+}
+$('#btnApresentar').addEventListener('click', () => apresentar(!document.body.classList.contains('apresentando')));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('apresentando')) apresentar(false); });
+document.addEventListener('keydown', ev => {
+  if (ev.target.closest('input, textarea') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.key === 'ArrowRight' || ev.key === ']') { if (!historia) abrirHistoria(HISTORIAS[0].id); else { pararTocar(); irPasso(1); } ev.preventDefault(); }
+  else if (ev.key === 'ArrowLeft' || ev.key === '[') { pararTocar(); irPasso(-1); ev.preventDefault(); }
+  else if (ev.key === 'f' || ev.key === 'F') apresentar(!document.body.classList.contains('apresentando'));
+  else if (ev.key === 'p' || ev.key === 'P') tocar();
+  else if (ev.key === 'r' || ev.key === 'R') verReq(!document.body.classList.contains('ver-req'));
+  else if (ev.key === '+' || ev.key === '=') zoom(.8);
+  else if (ev.key === '-') zoom(1.25);
+  else if (ev.key === '0') irPara({ ...VB0 });
+  else if (ev.key === 'Escape') { if (historia) fecharHistoria(); else if (document.body.classList.contains('apresentando')) apresentar(false); else { limparFoco(); painelInicial(); } }
+  else if (/^[1-5]$/.test(ev.key)) abrirHistoria(HISTORIAS[Number(ev.key) - 1].id);
+});
+
+// ======================================================================= endereço (#peça, #h-historia, #r-requisito)
+function definirHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
+function lerHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return;
+  if (h.startsWith('h-')) abrirHistoria(h.slice(2));
+  else if (h.startsWith('r-')) mostrarReq(h.slice(2));
+  else if (N[h]) selecionarNo(h, true);
+}
+window.addEventListener('hashchange', lerHash);
+
+// ======================================================================= ao vivo (quando servida pelo Atlas)
+// Lê ../api/estado: saúde de cada peça na última verificação do workflow 03 e o volume do fluxo.
+const vivo = { dados: null, ultima: null };
+const COMPONENTES = {
+  'api-ideb /saude': 'api', 'cloud run api-ideb': 'api', 'cloud run limpeza-ideb': 'limpeza', 'cloud run atlas-ideb': 'atlas',
+  'job gold-ideb': 'gold_job', 'job produtor-ideb': 'produtor', 'job atlas-preparar': 'atlas_prep', 'dataflow ideb-predicao': 'dataflow',
+  'bigquery versoes_gold_sem_predicao': 'silver_pred', 'bigquery taxa_dead_letter_1h': 'dlq_t3', 'bigquery dlq_reprocessavel_pendente': 'dlq_t3',
+  'bigquery divergencia_api_bqml_24h': 'vw_comp', 'bigquery gold_predicoes_sem_valor': 'gold_pred',
+};
+const ORDEM = { ok: 0, alerta: 1, falha: 2 };
+async function lerEstado() {
+  if (!/^https?:/.test(location.protocol)) return;
+  try {
+    const r = await fetch(new URL('../api/estado', location.href), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (!d || !d.fluxo) throw new Error('formato');
+    const anterior = vivo.dados && vivo.dados.fluxo.ultima_predicao;
+    vivo.dados = d;
+    NOS.forEach(n => { n.estado = null; });
+    (d.saude || []).forEach(s => {
+      const id = COMPONENTES[s.componente]; if (!id) return;
+      const n = N[id];
+      if (!n.estado || ORDEM[s.status] > ORDEM[n.estado.status]) n.estado = { status: s.status, detalhe: `${s.componente}: ${s.detalhe || ''}` };
+    });
+    const idade = d.saude_verificada_em ? (Date.now() - new Date(d.saude_verificada_em)) / 60000 : null;
+    N.n8n.estado = idade == null ? null : { status: idade < 11 ? 'ok' : 'alerta', detalhe: `workflow 03 rodou há ${Math.round(idade)} min` };
+    NOS.forEach(n => {
+      const cor = n.estado ? { ok: 'var(--ok)', alerta: 'var(--alerta)', falha: 'var(--falha)' }[n.estado.status] : 'transparent';
+      n.dot.setAttribute('fill', cor); n.dotTitle.textContent = n.estado ? `${n.estado.status}: ${n.estado.detalhe}` : '';
+    });
+    $('#vivo').hidden = false; $('#lnkAtlas').hidden = false;
+    const f = d.fluxo;
+    $('#vivoTxt').innerHTML = `<b>${Number(f.predicoes_1h || 0).toLocaleString('pt-BR')}</b> escolas na última hora${d.fonte === 'simulado' ? ' (simulado)' : ''}`;
+    if (f.ultima_predicao && f.ultima_predicao !== anterior && anterior !== undefined && !historia) {
+      animarFichas(['a_pronta', 'a_le', 'a_api', 'a_silverpred', 'a_aovivo']);
+      ['dataflow', 'api', 'silver_pred'].forEach(id => pulsar(id));
+    }
+    if (painel.classList.contains('vazio')) painelInicial();
+    setTimeout(lerEstado, 10000);
+  } catch (_) { /* fora do Atlas (arquivo local, GitHub, artifact): fica só a documentação */ }
+}
+function pulsar(id) {
+  if (reduzido) return;
+  const r = N[id].g.querySelector('.pulso');
+  r.animate([{ opacity: .9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 1200, easing: 'ease-out' });
+}
+
+// ======================================================================= início
+painelInicial();
+aplicarCamadas([]);
+lerHash();
+lerEstado();
+})();
+</script>
+</body>
+</html>

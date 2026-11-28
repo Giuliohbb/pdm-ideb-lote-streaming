@@ -1,0 +1,527 @@
+{
+  "name": "04 · Ligar ou drenar o Dataflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 04 · Ciclo do Dataflow\nO job de streaming cobra enquanto está ligado. Este workflow:\n- **iniciar**: lança o Flex Template `ideb-predicao` se nenhum estiver rodando;\n- **drenar**: pede *drain* (termina o que está em voo e para) em todos os jobs `ideb-predicao`.\n\nEscolha a ação em **Ação**.",
+        "width": 520,
+        "height": 280,
+        "color": 3
+      },
+      "id": "4d6536ca-304c-5f3b-a1bb-0aadcd46d359",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "20379bb8-c5ca-5710-8143-09cb2c5e2e40",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "917c0da8-2c98-5496-9b47-0e5f07db4359",
+              "name": "acao",
+              "value": "iniciar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1b885030-38db-5c90-8e66-a0844b9b9ef5",
+      "name": "Ação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ],
+      "notes": "iniciar | drenar",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6dfa8385-a333-5e3f-8512-f16b657a77ea",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "4e71b264-2f8b-5a73-9b10-29871f87389f",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "a88c4c69-df60-5509-bbf6-df66a796546a",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "7e284ae2-bd9c-5e34-81fe-c420d57f383b",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            },
+            {
+              "id": "987a2d7d-e27d-5a34-8e92-79fe37aed13b",
+              "name": "url_api",
+              "value": "={{ $env.URL_API }}",
+              "type": "string"
+            },
+            {
+              "id": "8185ed32-7354-56c2-81b3-3a579de5bdcf",
+              "name": "bucket",
+              "value": "={{ $env.BUCKET_DATAFLOW }}",
+              "type": "string"
+            },
+            {
+              "id": "a1aa12c6-929d-5d8d-a794-63f39cce481f",
+              "name": "imagem",
+              "value": "={{ $env.IMAGEM_DATAFLOW }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d47cd1e8-b3e6-5a47-8fcb-ade35e0ece73",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "546aa866-38a3-56f2-a3d4-b5cce7a360d3",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://dataflow.googleapis.com/v1b3/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs?filter=ACTIVE",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "a637abff-c388-5736-894c-c1e8285e64b8",
+      "name": "Dataflow: jobs ativos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst acao = $('Ação').first().json.acao;\nconst ativos = (($('Dataflow: jobs ativos').first().json.body || {}).jobs || [])\n  .filter(j => (j.name || '').startsWith('ideb-predicao') && ['JOB_STATE_RUNNING', 'JOB_STATE_PENDING', 'JOB_STATE_QUEUED'].includes(j.currentState));\nif (acao === 'drenar') return ativos.map(j => ({ json: { acao, job_id: j.id, nome: j.name } }));\nif (acao === 'iniciar' && ativos.length === 0) return [{ json: { acao, nome: 'ideb-predicao-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') } }];\nreturn [{ json: { acao: 'nada', motivo: ativos.length ? 'já existe um job rodando: ' + ativos[0].name : 'nenhum job para drenar' } }];\n"
+      },
+      "id": "52c993f9-3984-57ea-a76b-d48ea88dc95d",
+      "name": "Planejar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1ea17166-a1f2-528f-89ef-7672fd8b6b60",
+              "leftValue": "={{ $json.acao === 'iniciar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "12ab01b1-fd2d-5a4a-818b-a545fffa3aa6",
+      "name": "Iniciar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://dataflow.googleapis.com/v1b3/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/flexTemplates:launch",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ launchParameter: { jobName: $json.nome, containerSpecGcsPath: 'gs://' + $('Configuração').first().json.bucket + '/templates/ideb-predicao.json', parameters: { assinatura: 'projects/' + $('Configuração').first().json.projeto + '/subscriptions/sub-escolas-prontas-dataflow', url_api: $('Configuração').first().json.url_api, tabela_predicoes: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.silver_predicoes_stream', tabela_dlq: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.dlq_predicoes_stream', tabela_janelas: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.gold_metricas_janela_stream', rotulo_execucao: $json.nome, sdk_container_image: $('Configuração').first().json.imagem }, environment: { serviceAccountEmail: 'sa-dataflow-ideb@' + $('Configuração').first().json.projeto + '.iam.gserviceaccount.com', maxWorkers: 1, numWorkers: 1, machineType: 'n1-standard-2', enableStreamingEngine: true, tempLocation: 'gs://' + $('Configuração').first().json.bucket + '/tmp', additionalUserLabels: { projeto: 'pdm-ideb', trabalho: 't3' } } } }) }}"
+      },
+      "id": "239f3339-7554-5c59-bf89-7c7c7bdadd21",
+      "name": "Lançar Flex Template",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        -160
+      ],
+      "notes": "Flex Template gs://BUCKET/templates/ideb-predicao.json",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "94094cc9-c474-568b-9c2d-4d851129d497",
+              "leftValue": "={{ $json.acao === 'drenar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a74c72eb-7dcb-5716-b991-69b16d3d1a4b",
+      "name": "Drenar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://dataflow.googleapis.com/v1b3/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/{{ $json.job_id }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ requestedState: 'JOB_STATE_DRAINING' }) }}"
+      },
+      "id": "29766e8e-fa0a-5423-a0d3-c165d850aa5e",
+      "name": "Drenar job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        120
+      ],
+      "notes": "Drain: processa o que já entrou e encerra",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst itens = $input.all();\nreturn [{ json: { etapas: itens.map(i => ({ etapa: 'dataflow ' + ($('Planejar').first().json.acao),\n  status: i.json.statusCode === 200 ? 'ok' : 'falha', detalhe: JSON.stringify(i.json.body || i.json).slice(0, 500) })) } }];\n"
+      },
+      "id": "7016769b-b97e-517b-b2d2-de82c5fb0d1c",
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_execucoes/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skipInvalidRows: false, rows: ($json.etapas).map((r, i) => ({ insertId: $execution.id + '-' + i, json: { registrado_em: new Date().toISOString(), workflow: $workflow.name, execucao_n8n: String($execution.id), etapa: r.etapa, status: r.status, detalhe: String(r.detalhe).slice(0, 2000) } })) }) }}"
+      },
+      "id": "b8269293-be09-510b-920b-63d2c402fd23",
+      "name": "Registrar execução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        0
+      ],
+      "notes": "Trilha da execução no BigQuery (ops_execucoes)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ação": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "Dataflow: jobs ativos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dataflow: jobs ativos": {
+      "main": [
+        [
+          {
+            "node": "Planejar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planejar": {
+      "main": [
+        [
+          {
+            "node": "Iniciar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Drenar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar?": {
+      "main": [
+        [
+          {
+            "node": "Lançar Flex Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drenar?": {
+      "main": [
+        [
+          {
+            "node": "Drenar job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lançar Flex Template": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drenar job": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo": {
+      "main": [
+        [
+          {
+            "node": "Registrar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb04CicloDataf",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "dataflow"
+    }
+  ]
+}

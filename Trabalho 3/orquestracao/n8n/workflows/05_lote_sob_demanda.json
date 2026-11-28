@@ -1,0 +1,429 @@
+{
+  "name": "05 · Pipeline em lote do Trabalho 1 (sob demanda)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 05 · Reprocessamento em lote\nRefaz silver e gold do lote (Trabalho 1) com `CALL sp_lote_silver_gold()` como **job assíncrono** do BigQuery e acompanha até terminar (laço de espera). Em seguida refaz as predições do lote.\n\n**Sob demanda:** lê tabelas grandes (a bronze de docentes tem ~134 milhões de linhas). Não faz parte da demonstração.",
+        "width": 520,
+        "height": 280,
+        "color": 2
+      },
+      "id": "aa257c6d-1299-54b2-9ccd-cbda0ac09fb7",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d297db6d-6f9c-5828-a2c4-b6349a1d5c36",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a05d27ad-8d86-500b-a3fd-939f735a4018",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "443cd6e3-37bb-555e-b8d9-3343ad3a10da",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "204eb428-761b-5aee-9f4a-67fa2f379510",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "cc26cd88-82d3-571f-b25a-3dca43c2300d",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ae417a2f-20ec-56ac-84d2-4434daa6ecd4",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "3cf60d75-4a25-56d1-90ea-4c2543982ecb",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/jobs",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ configuration: { query: { query: 'CALL `' + $('Configuração').first().json.projeto + '.' + $('Configuração').first().json.dataset + '.sp_lote_silver_gold`()', useLegacySql: false } }, jobReference: { location: $('Configuração').first().json.local_bq } }) }}"
+      },
+      "id": "9cfdac5f-9d53-50fc-9cf0-d3213b140a42",
+      "name": "Iniciar job no BigQuery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ],
+      "notes": "jobs.insert: não espera terminar",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "758cfb88-67a5-5b14-aa02-b6732bd07265",
+      "name": "Aguardar 30 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/jobs/{{ $('Iniciar job no BigQuery').first().json.body.jobReference.jobId }}?location={{ $('Configuração').first().json.local_bq }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "77af3191-bc23-5703-bced-ac8f0f8d499f",
+      "name": "Consultar job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "958315dc-5207-5c9d-9132-051bd22cf0f9",
+              "leftValue": "={{ $json.body.status && $json.body.status.state === 'DONE' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e909699-30bf-5635-9426-babf0b9b5fdf",
+      "name": "Terminou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_predicoes_lote`(2019)\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "f297663c-77b8-5588-aabd-6e704c87f287",
+      "name": "Predições do lote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst job = $('Consultar job').first().json.body;\nconst erro = job.status && job.status.errorResult;\nconst pred = $('Predições do lote').first().json;\nreturn [{ json: { etapas: [\n  { etapa: 'sp_lote_silver_gold', status: erro ? 'falha' : 'ok',\n    detalhe: erro ? JSON.stringify(erro) : `${(job.statistics || {}).totalBytesProcessed || '?'} bytes processados` },\n  { etapa: 'sp_predicoes_lote', status: pred.statusCode === 200 ? 'ok' : 'falha', detalhe: `HTTP ${pred.statusCode}` },\n] } }];\n"
+      },
+      "id": "d765dea5-88c8-5d3b-95c0-9c2c4a2c66b2",
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_execucoes/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skipInvalidRows: false, rows: ($json.etapas).map((r, i) => ({ insertId: $execution.id + '-' + i, json: { registrado_em: new Date().toISOString(), workflow: $workflow.name, execucao_n8n: String($execution.id), etapa: r.etapa, status: r.status, detalhe: String(r.detalhe).slice(0, 2000) } })) }) }}"
+      },
+      "id": "69a88759-e806-54f0-8b8f-263e3a45c601",
+      "name": "Registrar execução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        -100
+      ],
+      "notes": "Trilha da execução no BigQuery (ops_execucoes)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "Iniciar job no BigQuery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar job no BigQuery": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 30 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 30 s": {
+      "main": [
+        [
+          {
+            "node": "Consultar job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar job": {
+      "main": [
+        [
+          {
+            "node": "Terminou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou?": {
+      "main": [
+        [
+          {
+            "node": "Predições do lote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aguardar 30 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predições do lote": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo": {
+      "main": [
+        [
+          {
+            "node": "Registrar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb05LoteComple",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "lote"
+    }
+  ]
+}

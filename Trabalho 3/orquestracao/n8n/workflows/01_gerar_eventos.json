@@ -1,0 +1,650 @@
+{
+  "name": "01 · Gerar eventos e acompanhar o fluxo (demonstração)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 · Gerar eventos\nDispara o **produtor** (Cloud Run Job) que publica as bronzes do fluxo no Pub/Sub.\n\nAntes, garante que o **job da gold** está rodando (ele monta as escolas e publica as prontas) e avisa se o **Dataflow** não estiver ativo. Depois de 90 s, mostra quantas escolas o Dataflow já enriqueceu com a API.\n\nEm **Parâmetros**: quantas escolas enviar e a taxa. Com `pular_escolas = -1` o workflow continua de onde o último envio parou (consulta a bronze), para cada execução mandar escolas novas.",
+        "width": 540,
+        "height": 320,
+        "color": 5
+      },
+      "id": "4580dfb7-c286-5a73-959b-9981a36e9e9b",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "02c8cb7d-515e-5f92-bec6-2a9b5faf2866",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aadfd340-f339-54de-b2cb-3d2c312e0477",
+              "name": "escolas",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "926f6526-8b89-5628-bf89-245e0b2f4d1b",
+              "name": "pular_escolas",
+              "value": -1,
+              "type": "number"
+            },
+            {
+              "id": "a28cf6ce-cccc-5095-afb8-ba9899facbca",
+              "name": "total_escolas_fluxo",
+              "value": 2000,
+              "type": "number"
+            },
+            {
+              "id": "241d3653-dd9e-5bf7-b335-15e0f09f4275",
+              "name": "taxa",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cc4b2bad-9c70-5de6-a527-99ed7f1c0944",
+      "name": "Parâmetros",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93f93cee-6c76-51ad-9927-9d7657b5a75f",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "f272b0d3-9201-53a1-a524-c3041e44c5b2",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "a25db215-f735-5fc4-b2eb-126e25172350",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "5446bd09-8c05-506e-956c-5d3b075dd01c",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            },
+            {
+              "id": "943d59bc-6a1b-5bbf-80b7-3e4fd769b808",
+              "name": "dados_gcs",
+              "value": "={{ $env.PRODUTOR_DADOS_GCS }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8063e7bb-f075-511f-a09e-2d40068b34b3",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a9a34cb2-9e65-5269-9849-b6faddf2c2d1",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/gold-ideb/executions?pageSize=10",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "bf7fcf80-5105-5d8e-ac0f-0d39b32d43f4",
+      "name": "Execuções da gold",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "notes": "Execução sem completionTime = gold rodando (vale mesmo com uma republicação em paralelo)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://dataflow.googleapis.com/v1b3/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs?filter=ACTIVE",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "c42e6d1d-eac0-56ad-9d9f-8b0a888204c5",
+      "name": "Dataflow ativo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"SELECT IFNULL(MAX(SAFE_CAST(JSON_VALUE(attributes, '$.escola_seq') AS INT64)) + 1, 0) AS proxima FROM `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".bronze_stream_eventos`\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 60000 }) }}"
+      },
+      "id": "000ae176-83db-56e9-9f6f-416192b5fefd",
+      "name": "Próxima escola do fluxo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        160
+      ],
+      "notes": "Maior escola_seq já publicada + 1 (a bronze guarda os atributos de cada mensagem)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst P = $('Parâmetros').first().json;\nconst proxima = Number((linhasBQ($('Próxima escola do fluxo').first().json)[0] || {}).proxima || 0);\nconst pular = Number(P.pular_escolas) >= 0 ? Number(P.pular_escolas) : proxima;\nif (pular >= Number(P.total_escolas_fluxo)) {\n  throw new Error(`As ${P.total_escolas_fluxo} escolas do fluxo já foram publicadas. Antes do próximo ensaio rode ` +\n                  'infra/limpar_ambiente.sh zerar e infra/t3/90_desligar.sh zerar (ou informe pular_escolas).');\n}\nconst execs = ($('Execuções da gold').first().json.body || {}).executions || [];\nconst df = ($('Dataflow ativo').first().json.body || {}).jobs || [];\nconst rodando = execs.filter(e => !e.completionTime);\nconst goldRodando = rodando.length > 0;\nconst dataflow = df.filter(j => (j.name || '').startsWith('ideb-predicao') && j.currentState === 'JOB_STATE_RUNNING');\nreturn [{ json: {\n  iniciar_gold: !goldRodando,\n  gold_status: goldRodando ? 'rodando desde ' + (rodando[0].startTime || rodando[0].createTime)\n             : (execs[0] ? 'parada; a última terminou em ' + execs[0].completionTime : 'nunca executada'),\n  dataflow_ativo: dataflow.length > 0,\n  dataflow_job: dataflow.map(j => j.name).join(', ') || 'nenhum',\n  pular, escolas: Math.min(Number(P.escolas), Number(P.total_escolas_fluxo) - pular),\n}}];\n"
+      },
+      "id": "19983754-944d-5a42-9494-1b9372e00cba",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "012198ba-a634-558a-9baa-9d00bc4ee8fc",
+              "leftValue": "={{ $json.iniciar_gold }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00c6db9a-b486-5e72-ac8a-480946028535",
+      "name": "Gold parada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/gold-ideb:run",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      },
+      "id": "84c8396f-f440-55a7-8d83-bcb02e0d5c12",
+      "name": "Iniciar job da gold",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/produtor-ideb:run",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ overrides: { containerOverrides: [{ args: ['produtor.py', '--projeto', $('Configuração').first().json.projeto, '--topico', 'ideb-bronze-eventos', '--dados', $('Configuração').first().json.dados_gcs, '--escolas', String($('Decidir').first().json.escolas), '--pular-escolas', String($('Decidir').first().json.pular), '--taxa', String($('Parâmetros').first().json.taxa)] }] } }) }}"
+      },
+      "id": "78f14b2b-ee57-57aa-b368-2caccfde98a1",
+      "name": "Publicar eventos (produtor)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        0
+      ],
+      "notes": "Cloud Run Job produtor-ideb com os argumentos de Parâmetros",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 90,
+        "unit": "seconds"
+      },
+      "id": "878e6cc3-8265-5358-ac38-22a23982a738",
+      "name": "Aguardar 90 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"SELECT COUNT(*) AS predicoes, ROUND(AVG(ideb_previsto), 3) AS ideb_previsto_medio, APPROX_QUANTILES(latencia_chamada_ms, 100)[OFFSET(50)] AS ms_api_p50, MAX(processado_em) AS ultima FROM `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".vw_predicoes_ao_vivo` WHERE processado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 5 MINUTE)\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "9331f31e-8625-5ba5-babb-195f9ddd5b62",
+      "name": "Conferir predições",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst d = $('Decidir').first().json;\nconst prod = $('Publicar eventos (produtor)').first().json;\nconst r = linhasBQ($('Conferir predições').first().json)[0] || {};\nconst etapas = [\n  { etapa: 'job da gold', status: d.iniciar_gold ? 'iniciado' : 'ja_rodando', detalhe: d.gold_status },\n  { etapa: 'dataflow', status: d.dataflow_ativo ? 'ok' : 'alerta', detalhe: d.dataflow_job },\n  { etapa: 'produtor', status: prod.statusCode === 200 ? 'ok' : 'falha',\n    detalhe: `HTTP ${prod.statusCode}: escolas ${d.pular} a ${d.pular + d.escolas - 1} do fluxo` },\n  { etapa: 'predicoes em 5 min', status: Number(r.predicoes) > 0 ? 'ok' : 'alerta',\n    detalhe: `${r.predicoes || 0} predicoes, media ${r.ideb_previsto_medio}, API p50 ${r.ms_api_p50} ms` },\n];\nreturn [{ json: { etapas, predicoes: Number(r.predicoes || 0) } }];\n"
+      },
+      "id": "9a267d4f-d913-5906-b89c-4a2b46a0adf9",
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_execucoes/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skipInvalidRows: false, rows: ($json.etapas).map((r, i) => ({ insertId: $execution.id + '-' + i, json: { registrado_em: new Date().toISOString(), workflow: $workflow.name, execucao_n8n: String($execution.id), etapa: r.etapa, status: r.status, detalhe: String(r.detalhe).slice(0, 2000) } })) }) }}"
+      },
+      "id": "c305776d-6fc6-589e-a5af-63186da9b22b",
+      "name": "Registrar execução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2300,
+        0
+      ],
+      "notes": "Trilha da execução no BigQuery (ops_execucoes)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Parâmetros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parâmetros": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "Execuções da gold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execuções da gold": {
+      "main": [
+        [
+          {
+            "node": "Dataflow ativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dataflow ativo": {
+      "main": [
+        [
+          {
+            "node": "Próxima escola do fluxo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Próxima escola do fluxo": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "Gold parada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gold parada?": {
+      "main": [
+        [
+          {
+            "node": "Iniciar job da gold",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Publicar eventos (produtor)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar job da gold": {
+      "main": [
+        [
+          {
+            "node": "Publicar eventos (produtor)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar eventos (produtor)": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 90 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 90 s": {
+      "main": [
+        [
+          {
+            "node": "Conferir predições",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir predições": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo": {
+      "main": [
+        [
+          {
+            "node": "Registrar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb01GerarEvent",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "streaming"
+    }
+  ]
+}

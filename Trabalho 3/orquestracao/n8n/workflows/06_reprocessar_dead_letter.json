@@ -1,0 +1,408 @@
+{
+  "name": "06 · Reprocessar a dead letter do Dataflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 06 · Reprocessar dead letter\nA cada 30 minutos pega os eventos que falharam porque a **API estava fora do ar** (`motivo = api_indisponivel`), republica no tópico `ideb-escolas-prontas` e registra em `ops_dlq_reprocessados`.\n\nEventos com problema de contrato **não** são reenviados: precisam de correção no produtor.",
+        "width": 520,
+        "height": 260,
+        "color": 5
+      },
+      "id": "05f323c8-0bf4-5257-a30c-d49aead16b78",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "dd9f2421-d400-5331-80a6-3249f4c2a6b2",
+      "name": "A cada 30 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "557a9efe-e142-5671-906e-574d7af3fc9f",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "687b385a-128c-5f3b-bb89-85e05014f84b",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "35699716-3c36-50fb-b2fb-178a488dc952",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "d477ef9c-7ccc-537d-9dc3-837269a2004a",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "19469217-085b-52c0-82a8-3eba030f7d0c",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1d70215d-a23c-5827-8e88-7834e6eaf127",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "80c34087-6c2a-5da2-b131-800ad9ae9e31",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_dlq_para_reprocessar`(500)\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "3099f3ef-edcc-5473-9b38-23ac6f396f03",
+      "name": "Buscar eventos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst linhas = linhasBQ($input.first().json);\nif (!linhas.length) return [];   // nada para reprocessar: o workflow termina aqui\nreturn [{ json: {\n  ids: linhas.map(l => l.evento_id),\n  mensagens: linhas.map(l => ({ data: l.data_b64, attributes: { tipo: 'escola_pronta', id_escola: String(l.id_escola || ''), reprocessado: 'sim' } })),\n} }];\n"
+      },
+      "id": "53ed65df-d6b5-5516-aca0-333e9cda2d66",
+      "name": "Montar mensagens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://pubsub.googleapis.com/v1/projects/{{ $('Configuração').first().json.projeto }}/topics/ideb-escolas-prontas:publish",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messages: $json.mensagens }) }}"
+      },
+      "id": "3339a8df-575c-5db7-a487-8d043a7aaeba",
+      "name": "Publicar no Pub/Sub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_registrar_dlq_reprocessados`(@ids, @execucao)\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 60000, parameterMode: 'NAMED', queryParameters: [{ name: 'ids', parameterType: { type: 'ARRAY', arrayType: { type: 'STRING' } }, parameterValue: { arrayValues: $('Montar mensagens').first().json.ids.map(v => ({ value: v })) } }, { name: 'execucao', parameterType: { type: 'STRING' }, parameterValue: { value: String($execution.id) } }] }) }}"
+      },
+      "id": "2ad6b349-6e75-5e46-95c2-579e3a1376f9",
+      "name": "Registrar reprocessados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst pub = $('Publicar no Pub/Sub').first().json;\nconst n = $('Montar mensagens').first().json.ids.length;\nreturn [{ json: { etapas: [{ etapa: 'republicar dead letter', status: pub.statusCode === 200 ? 'ok' : 'falha',\n  detalhe: pub.statusCode === 200 ? `${n} eventos republicados` : JSON.stringify(pub.body).slice(0, 300) }] } }];\n"
+      },
+      "id": "82d52033-5453-5e40-8f0d-e878e373937e",
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_execucoes/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skipInvalidRows: false, rows: ($json.etapas).map((r, i) => ({ insertId: $execution.id + '-' + i, json: { registrado_em: new Date().toISOString(), workflow: $workflow.name, execucao_n8n: String($execution.id), etapa: r.etapa, status: r.status, detalhe: String(r.detalhe).slice(0, 2000) } })) }) }}"
+      },
+      "id": "318eb724-446f-565b-99d6-b9164871914f",
+      "name": "Registrar execução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "notes": "Trilha da execução no BigQuery (ops_execucoes)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "A cada 30 minutos": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "Buscar eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar eventos": {
+      "main": [
+        [
+          {
+            "node": "Montar mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar mensagens": {
+      "main": [
+        [
+          {
+            "node": "Publicar no Pub/Sub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar no Pub/Sub": {
+      "main": [
+        [
+          {
+            "node": "Registrar reprocessados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar reprocessados": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo": {
+      "main": [
+        [
+          {
+            "node": "Registrar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb06Reprocessa",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "streaming"
+    }
+  ]
+}

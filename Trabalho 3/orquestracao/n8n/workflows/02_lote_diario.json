@@ -1,0 +1,514 @@
+{
+  "name": "02 · Lote diário: predições, gold e Atlas",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 02 · Lote diário\nTodo dia às 3 h (e quando executado à mão):\n1. **Inferência em lote** no BigQuery ML para a gold histórica de 2019;\n2. **MERGE** das predições do streaming na `gold_predicoes_ideb`;\n3. **Checagens de qualidade**;\n4. **Atlas**: dispara o Cloud Run Job que recalcula os dados do mapa.\nAlerta no webhook se algo falhar.",
+        "width": 520,
+        "height": 300,
+        "color": 4
+      },
+      "id": "672bc9e4-1296-5e8e-a695-856bb7f5864b",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 3 * * *"
+            }
+          ]
+        }
+      },
+      "id": "9ecd7274-5cd8-528a-b31f-69f1d24281aa",
+      "name": "Todo dia às 3 h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6eac77b3-c70e-50a2-933d-6319f117772b",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1daac40-395b-5c01-a211-62dc9c594423",
+              "name": "projeto",
+              "value": "={{ $env.GCP_PROJETO }}",
+              "type": "string"
+            },
+            {
+              "id": "68bfa409-494b-5826-b9ee-b6f8a4b4bc1f",
+              "name": "regiao",
+              "value": "={{ $env.GCP_REGIAO }}",
+              "type": "string"
+            },
+            {
+              "id": "188e1917-4efe-584c-892d-b494c9ac2e98",
+              "name": "dataset",
+              "value": "={{ $env.BQ_DATASET }}",
+              "type": "string"
+            },
+            {
+              "id": "b03c7e58-4993-5d5e-898c-474f9e4e7d3e",
+              "name": "local_bq",
+              "value": "={{ $env.BQ_LOCALIZACAO }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fcb272b1-71d7-545b-83a9-ac85f42ce5a5",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Metadata-Flavor",
+              "value": "Google"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "3455aef1-d04a-5f34-a3e4-62854b75b913",
+      "name": "Token GCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        0
+      ],
+      "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_predicoes_lote`(2019)\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "abaf1447-a47b-5b93-84e0-a094492bbb5d",
+      "name": "Predições do lote (BigQuery ML)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "ML.PREDICT na gold histórica",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_merge_gold_predicoes`()\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "65f2b098-acab-5c1f-98f2-7f93e459b657",
+      "name": "Consolidar gold de predições",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "MERGE do streaming (API) na gold",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/queries",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"CALL `\" + $('Configuração').first().json.projeto + \".\" + $('Configuração').first().json.dataset + \".sp_checagens_qualidade`()\", useLegacySql: false, location: $('Configuração').first().json.local_bq, timeoutMs: 120000 }) }}"
+      },
+      "id": "cda382db-4c33-5ec4-879d-2b88028317cf",
+      "name": "Checagens de qualidade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://run.googleapis.com/v2/projects/{{ $('Configuração').first().json.projeto }}/locations/{{ $('Configuração').first().json.regiao }}/jobs/atlas-preparar:run",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      },
+      "id": "93cac6e9-b2a6-5527-b328-30a188fe41a0",
+      "name": "Atlas: preparar dados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Cloud Run Job que gera o atlas.json no Cloud Storage",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst etapa = (nome, no) => {\n  const r = $(no).first().json;\n  const ok = r.statusCode === 200 && (!r.body || r.body.jobComplete !== false);\n  const linhas = linhasBQ(r);\n  const det = r.statusCode !== 200 ? JSON.stringify(r.body).slice(0, 300) : (linhas.length ? JSON.stringify(linhas[0]) : 'ok');\n  return { etapa: nome, status: ok ? 'ok' : 'falha', detalhe: det };\n};\nconst etapas = [\n  etapa('predicoes do lote (BigQuery ML)', 'Predições do lote (BigQuery ML)'),\n  etapa('merge da gold de predicoes', 'Consolidar gold de predições'),\n  etapa('atlas-preparar', 'Atlas: preparar dados'),\n];\nconst checagens = linhasBQ($('Checagens de qualidade').first().json);\nfor (const c of checagens) etapas.push({ etapa: 'checagem ' + c.checagem, status: c.status, detalhe: `${c.valor} (limite ${c.limite})` });\nconst problemas = etapas.filter(e => e.status !== 'ok');\nreturn [{ json: { etapas, alertar: problemas.length > 0 && !!$env.ALERTA_WEBHOOK_URL,\n  texto: `[IDEB · lote diário] ${problemas.length} problema(s): ` + problemas.map(p => `${p.etapa}: ${p.detalhe}`).join(' | ') } }];\n"
+      },
+      "id": "2f1d099e-38da-587e-9897-960ac93f0d70",
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bigquery.googleapis.com/bigquery/v2/projects/{{ $('Configuração').first().json.projeto }}/datasets/{{ $('Configuração').first().json.dataset }}/tables/ops_execucoes/insertAll",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token GCP').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skipInvalidRows: false, rows: ($json.etapas).map((r, i) => ({ insertId: $execution.id + '-' + i, json: { registrado_em: new Date().toISOString(), workflow: $workflow.name, execucao_n8n: String($execution.id), etapa: r.etapa, status: r.status, detalhe: String(r.detalhe).slice(0, 2000) } })) }) }}"
+      },
+      "id": "6ef0f807-aee3-5ec0-914c-bb17d688a76f",
+      "name": "Registrar execução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "notes": "Trilha da execução no BigQuery (ops_execucoes)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ff2ea3ba-cd93-58db-b86e-7736089dcd17",
+              "leftValue": "={{ $json.alertar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e9a6ac4b-0b66-52a1-bf2a-4b38c6b73347",
+      "name": "Alertar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERTA_WEBHOOK_URL }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.texto, text: $json.texto }) }}"
+      },
+      "id": "927ea705-e553-529a-9f24-2eb0e4ab81cd",
+      "name": "Enviar alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        60
+      ],
+      "notes": "Webhook do Discord (campo content) ou do Slack/Google Chat (campo text)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Todo dia às 3 h": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Token GCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token GCP": {
+      "main": [
+        [
+          {
+            "node": "Predições do lote (BigQuery ML)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predições do lote (BigQuery ML)": {
+      "main": [
+        [
+          {
+            "node": "Consolidar gold de predições",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar gold de predições": {
+      "main": [
+        [
+          {
+            "node": "Checagens de qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checagens de qualidade": {
+      "main": [
+        [
+          {
+            "node": "Atlas: preparar dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atlas: preparar dados": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo": {
+      "main": [
+        [
+          {
+            "node": "Registrar execução",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alertar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alertar?": {
+      "main": [
+        [
+          {
+            "node": "Enviar alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "ideb02LoteDiario",
+  "tags": [
+    {
+      "name": "trabalho3"
+    },
+    {
+      "name": "lote"
+    }
+  ]
+}

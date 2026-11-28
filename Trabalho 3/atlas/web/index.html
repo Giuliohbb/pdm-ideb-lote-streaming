@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atlas do IDEB previsto</title>
+<meta name="description" content="IDEB previsto pelo modelo do projeto para cada escola, com plano de melhoria e as predições do streaming em tempo real.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* o atributo hidden precisa vencer os display: grid/flex dos componentes */
+[hidden] { display: none !important; }
+/* Layout: controles no topo; mapa à esquerda e painel de recorte à direita. Ao escolher uma escola o painel sai,
+   o mapa ocupa a largura e um cartão com abas flutua sobre ele (no celular o cartão fica abaixo do mapa). */
+:root {
+  --bg: #f2f4f1;
+  --surface: #fcfcfb;
+  --surface-2: #edf0ec;
+  --map: #e6ebe6;
+  --land: #fafbf8;
+  --land-dim: #eef1ed;
+  --map-stroke: #b9c2bb;
+  --map-stroke-strong: #1d5b49;
+  --line: #dde2dc;
+  --ink: #111613;
+  --ink-2: #434c46;
+  --muted: #6c746e;
+  --accent: #1d5b49;
+  --accent-soft: #e1ece6;
+  --on-accent: #ffffff;
+  --pos: #2a78d6;
+  --neg: #d9433f;
+  --warn-bg: #fbf1dc;
+  --warn-ink: #6b4a00;
+  --glass: rgba(252, 252, 251, .94);
+  --shadow: 0 10px 34px rgba(17, 22, 19, .16);
+  --is-dark: 0;
+  --f-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d110f; --surface: #151a17; --surface-2: #1d2420; --map: #101512; --land: #1a211d; --land-dim: #141a16;
+    --map-stroke: #3a463f; --map-stroke-strong: #6cc3a5; --line: #2a322d; --ink: #eef1ec; --ink-2: #c3cbc4; --muted: #8f9891;
+    --accent: #6cc3a5; --accent-soft: #1d3a30; --on-accent: #0b1a14; --pos: #3987e5; --neg: #e66767;
+    --warn-bg: #3a2e12; --warn-ink: #f3d692; --glass: rgba(21, 26, 23, .93); --shadow: 0 10px 34px rgba(0, 0, 0, .5); --is-dark: 1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d110f; --surface: #151a17; --surface-2: #1d2420; --map: #101512; --land: #1a211d; --land-dim: #141a16;
+  --map-stroke: #3a463f; --map-stroke-strong: #6cc3a5; --line: #2a322d; --ink: #eef1ec; --ink-2: #c3cbc4; --muted: #8f9891;
+  --accent: #6cc3a5; --accent-soft: #1d3a30; --on-accent: #0b1a14; --pos: #3987e5; --neg: #e66767;
+  --warn-bg: #3a2e12; --warn-ink: #f3d692; --glass: rgba(21, 26, 23, .93); --shadow: 0 10px 34px rgba(0, 0, 0, .5); --is-dark: 1; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-weight: 500; }
+.muted { color: var(--muted); }
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+
+/* topo */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.brand { min-width: 0; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font: 700 1.5rem/1.1 var(--f-display); letter-spacing: -.01em; margin: 0; }
+.brand p { margin: 4px 0 0; color: var(--ink-2); font-size: .92rem; }
+.about-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 12px; font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+.field { display: grid; gap: 3px; }
+.field > span { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+select, .search input { height: 38px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0 10px; min-width: 0; }
+select { padding-right: 28px; max-width: 280px; }
+select:disabled { opacity: .55; }
+.search { position: relative; }
+.search input { width: min(280px, 80vw); }
+.results {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: min(420px, 92vw); margin: 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); max-height: 360px; overflow: auto;
+}
+.results li { padding: 7px 10px; border-radius: 7px; cursor: pointer; display: grid; gap: 1px; }
+.results li[aria-selected="true"], .results li:hover { background: var(--accent-soft); }
+.results .r1 { font-weight: 600; }
+.results .r2 { font-size: .84rem; color: var(--ink-2); }
+.results .grp { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; padding: 6px 10px 2px; cursor: default; }
+.results .grp:hover { background: none; }
+.results .empty { color: var(--muted); cursor: default; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 2px; height: 38px; }
+.seg button { border: 0; background: transparent; padding: 0 11px; border-radius: 7px; cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: .92rem; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+
+.about { position: absolute; z-index: 40; top: 64px; left: max(16px, env(safe-area-inset-left, 0px)); width: min(560px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 10px; }
+.about h2 { font: 700 1.1rem/1.2 var(--f-display); margin: 0; padding-right: 40px; }
+.about p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.about b { color: var(--ink); }
+
+/* corpo */
+.body { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 12px; }
+.body.focus { grid-template-columns: minmax(0, 1fr); }
+.body.focus .panel { display: none; }
+.mapwrap { position: relative; min-height: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--map); }
+.mapwrap.base-space { background: radial-gradient(ellipse at 58% 48%, #0c1733 0%, #050a17 55%, #010205 100%); border-color: #0b1220; }
+.mapwrap.base-white { background: #ffffff; }
+#map { position: absolute; inset: 0; }
+.overlay { position: absolute; z-index: 5; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.legend { left: 12px; bottom: 12px; padding: 10px 12px; max-width: min(330px, calc(100% - 24px)); }
+.legend h3 { margin: 0 0 6px; font-size: .84rem; font-weight: 700; }
+.legend .sw { display: flex; gap: 2px; }
+.legend .sw i { display: block; width: 34px; height: 10px; }
+.legend .sw i:first-child { border-radius: 3px 0 0 3px; }
+.legend .sw i:last-child { border-radius: 0 3px 3px 0; }
+.legend .grad { height: 10px; width: 210px; border-radius: 3px; }
+.legend .binbox { display: inline-block; }
+.legend .ticks { display: flex; justify-content: space-between; font-size: .76rem; color: var(--ink-2); margin-top: 3px; font-variant-numeric: tabular-nums; gap: 4px; }
+.legend .ticks.abs { position: relative; height: 15px; display: block; }
+.legend .ticks.abs span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.legend .note { margin: 7px 0 0; font-size: .78rem; color: var(--ink-2); line-height: 1.35; }
+.maptools { left: 12px; top: 12px; display: flex; gap: 6px; align-items: center; padding: 4px; flex-wrap: wrap; max-width: calc(100% - 24px); }
+.maptools .lab { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding-left: 6px; }
+.maptools .seg { height: 32px; background: transparent; border: 0; padding: 0; }
+.maptools .seg button { font-size: .86rem; padding: 0 9px; }
+.maptools .sep { width: 1px; align-self: stretch; background: var(--line); margin: 3px 2px; }
+.maptools .go { border: 0; background: transparent; border-radius: 7px; padding: 0 10px; height: 32px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--ink-2); }
+.maptools .go:hover { background: var(--surface-2); color: var(--ink); }
+.pin { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 20px)); pointer-events: none; white-space: nowrap; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; font-weight: 700; font-size: .84rem; box-shadow: var(--shadow); }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: #c9d3e8; z-index: 6; }
+
+/* painel de recorte */
+.panel { min-height: 0; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.pane { padding: 22px 22px 26px; display: grid; gap: 22px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .92rem; color: var(--muted); }
+.crumbs button { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 700; cursor: pointer; }
+.eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 0; }
+.pane h2 { font: 700 1.7rem/1.1 var(--f-display); margin: 4px 0 0; text-wrap: balance; }
+.stats { display: grid; gap: 14px; }
+.stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.stat:last-child { border-bottom: 0; padding-bottom: 0; }
+.stat .l { font-size: 1rem; color: var(--ink-2); }
+.stat .v { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat .s { grid-column: 1 / -1; font-size: .9rem; color: var(--muted); }
+.say { font-size: 1rem; color: var(--ink-2); margin: 0; }
+.say b { color: var(--ink); }
+.lst h3 { font: 700 1.05rem/1.2 var(--f-display); margin: 0 0 8px; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rows button { width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 7px 8px; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; }
+.rows button:hover { background: var(--surface-2); }
+.rows .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows .sub { grid-column: 1; font-size: .86rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows .vv { grid-row: 1 / span 2; grid-column: 2; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.1rem; }
+.hintline { font-size: .92rem; color: var(--muted); margin: 0; }
+
+/* cartão flutuante da escola */
+.card {
+  position: absolute; z-index: 8; top: 12px; right: 12px; bottom: 12px; width: min(470px, calc(100% - 24px));
+  display: flex; flex-direction: column; background: var(--glass); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden;
+}
+.card-head { padding: 16px 18px 0; display: grid; gap: 8px; position: relative; }
+.card-head h2 { font: 700 1.45rem/1.15 var(--f-display); margin: 2px 0 0; padding-right: 40px; }
+.x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.2rem; line-height: 1; display: grid; place-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .86rem; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); margin-top: 6px; }
+.tabs button { border: 0; background: none; padding: 10px 6px 11px; cursor: pointer; font-weight: 700; font-size: .92rem; line-height: 1.2; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; text-align: center; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs button:hover { color: var(--ink); }
+.card-body { flex: 1 1 auto; overflow: auto; padding: 18px 18px 22px; display: grid; align-content: start; gap: 18px; }
+.lead { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.lead b { color: var(--ink); }
+.blk { display: grid; gap: 10px; min-width: 0; }
+.blk h3 { font: 700 1.02rem/1.2 var(--f-display); margin: 0; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trio div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.trio .l { font-size: .86rem; color: var(--ink-2); line-height: 1.2; }
+.trio .v { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: .96rem; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; font-weight: 600; }
+.small { font-size: .88rem; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--f-body); }
+
+.contrib { display: grid; gap: 8px; }
+.crow { display: grid; grid-template-columns: minmax(0, 1fr) 140px 52px; gap: 10px; align-items: center; font-size: .95rem; }
+.crow .lb { color: var(--ink-2); line-height: 1.2; }
+.crow .tr { position: relative; height: 14px; }
+.crow .tr::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--line); }
+.crow .br { position: absolute; top: 1px; height: 12px; }
+.crow .br.p { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
+.crow .br.n { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
+.crow .vl { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.crow.tot { border-top: 1px solid var(--line); padding-top: 8px; }
+.crow.base { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.crow.tot .lb, .crow.base .lb { color: var(--ink); font-weight: 700; }
+
+.planhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.bigdelta { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.bigdelta small { font-size: 1.05rem; color: var(--ink-2); font-weight: 700; }
+.ctrlgrid { display: grid; gap: 12px; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
+.ctrlrow { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.ctrlrow > label, .ctrlrow > span { font-size: .95rem; font-weight: 600; }
+.kbtns { display: inline-flex; gap: 4px; }
+.kbtns button { width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 700; }
+.kbtns button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.range { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; justify-content: flex-end; }
+.range input[type=range] { flex: 1 1 auto; accent-color: var(--accent); min-width: 100px; }
+.range output { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 84px; text-align: right; }
+.check { display: inline-flex; align-items: center; gap: 7px; font-size: .94rem; font-weight: 600; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 17px; height: 17px; }
+.usage { font-size: .92rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.acts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.act { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.act.on { background: var(--accent-soft); border-color: transparent; }
+.act input { margin-top: 4px; accent-color: var(--accent); width: 17px; height: 17px; }
+.act .t { font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.act .d { font-size: .9rem; color: var(--ink-2); margin-top: 3px; }
+.act .g { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.act .c { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+.tag { display: inline-block; font-size: .76rem; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); margin-left: 4px; vertical-align: 1px; }
+.act.on .tag { background: var(--surface); }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: .94rem; }
+details { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--surface); }
+details summary { cursor: pointer; font-weight: 700; font-size: .96rem; }
+details[open] summary { margin-bottom: 8px; }
+details ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: .94rem; }
+details .acts { padding-left: 0; }
+pre { margin: 8px 0 2px; font: 500 .78rem/1.45 var(--f-mono); background: var(--surface-2); border-radius: 8px; padding: 10px; overflow-x: auto; }
+.linkbtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0; font-size: .94rem; justify-self: start; }
+
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { height: auto; }
+  .body, .body.focus { grid-template-columns: minmax(0, 1fr); }
+  .mapwrap { height: 64vh; min-height: 400px; }
+  .panel { overflow: visible; }
+  .search { flex: 1 1 220px; }
+  .search input { width: 100%; }
+  .card { position: static; width: auto; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+  .card-body { overflow: visible; }
+}
+@media (max-width: 520px) {
+  .legend .sw i { width: 26px; }
+  .legend .grad { width: 160px; }
+  .seg button { padding: 0 8px; font-size: .86rem; }
+  .trio .v { font-size: 1.4rem; }
+  .crow { grid-template-columns: minmax(0, 1fr) 96px 48px; font-size: .9rem; }
+  .maptools .lab { display: none; }
+}
+/* ao vivo: escolas que o Dataflow acabou de enriquecer com a API */
+.maptools .go.aovivo[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.maptools .go.aovivo .dot, .live h3 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9aa19c; margin-right: 6px; vertical-align: 1px; }
+.maptools .go.aovivo[aria-pressed="true"] .dot, .live h3 .dot { background: #f2b300; box-shadow: 0 0 0 3px rgba(242, 179, 0, .28); }
+.live { right: 12px; top: 12px; width: min(318px, calc(100% - 24px)); padding: 12px 14px; display: grid; gap: 10px; }
+.live h3 { margin: 0; font-size: .9rem; display: flex; align-items: center; gap: 2px; }
+.live h3 .src { margin-left: auto; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.live h3 .src.sim { color: var(--warn-ink); background: var(--warn-bg); border-radius: 5px; padding: 1px 6px; }
+.live .lstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.live .lstats div { display: grid; gap: 1px; }
+.live .lstats b { font: 700 1.25rem/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.live .lstats span { font-size: .74rem; color: var(--ink-2); line-height: 1.25; }
+.live ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.live li button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 7px; cursor: pointer; color: var(--ink); font: inherit; }
+.live li button:hover, .live li button:focus-visible { background: var(--surface-2); }
+.live li .n { font-weight: 700; font-size: .86rem; }
+.live li .v { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.live li .w { grid-column: 1 / -1; font-size: .76rem; color: var(--ink-2); }
+.live li.novo .n::after { content: "novo"; margin-left: 6px; font-size: .68rem; font-weight: 700; color: #7a5600; background: #ffe7a3; border-radius: 4px; padding: 0 5px; }
+.live .note { margin: 0; font-size: .76rem; color: var(--ink-2); line-height: 1.35; }
+.live .err { margin: 0; font-size: .8rem; color: var(--warn-ink); background: var(--warn-bg); border-radius: 7px; padding: 6px 8px; }
+@media (max-width: 900px) { .live { top: auto; bottom: 12px; right: 12px; left: auto; } .live ul, .live .note { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<!-- deck.gl 9.1.14 (MIT) servido pelo próprio serviço: a apresentação não depende de CDN -->
+<script src="vendor/deck.gl-9.1.14.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div>
+        <h1>Atlas do IDEB previsto</h1>
+        <p id="subtitulo">Carregando escolas…</p>
+      </div>
+      <button type="button" class="about-btn" id="btnAbout" aria-expanded="false" aria-controls="about">Sobre os dados</button>
+      <a class="about-btn" href="arquitetura/" title="Mapa interativo da arquitetura do projeto">Como funciona</a>
+    </div>
+    <div class="controls">
+      <label class="field"><span>Estado</span><select id="uf"><option value="">Brasil inteiro</option></select></label>
+      <label class="field"><span>Município</span><select id="mun" disabled><option value="">Todos</option></select></label>
+      <div class="field search"><span>Buscar</span>
+        <input id="busca" type="search" autocomplete="off" placeholder="Código INEP ou município" aria-autocomplete="list" aria-controls="resultados">
+        <ul id="resultados" class="results" role="listbox" hidden></ul>
+      </div>
+      <div class="field"><span>Visualização</span>
+        <div class="seg" id="modo" role="group" aria-label="Visualização do mapa">
+          <button type="button" data-m="heat" aria-pressed="true">Calor</button>
+          <button type="button" data-m="hex" aria-pressed="false">Barras 3D</button>
+          <button type="button" data-m="pts" aria-pressed="false">Escolas</button>
+          <button type="button" data-m="uf" aria-pressed="false">Por estado</button>
+        </div>
+      </div>
+      <label class="field"><span>Medida</span>
+        <select id="medida">
+          <option value="pred">IDEB previsto</option>
+          <option value="obs">IDEB observado em 2019</option>
+          <option value="diff">Acima ou abaixo do esperado</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="about" id="about" hidden>
+    <button type="button" class="x" id="aboutClose" aria-label="Fechar">×</button>
+    <h2>Sobre os dados</h2>
+    <p><b>Escolas.</b> São <span id="aN"></span> escolas da gold histórica com IDEB <span id="aAno"></span> dos anos finais, com os indicadores do Censo Escolar e do INEP daquele ano. Fonte: <span id="aFonte"></span>, atualizada em <span id="aData"></span> pelo job <span class="mono">atlas-preparar</span>.</p>
+    <p><b>IDEB previsto.</b> É o IDEB que o <span class="mono">modelo_ideb</span> espera para uma escola com aquelas condições (infraestrutura, corpo docente, nível socioeconômico, localização). A predição em lote vem do BigQuery ML e é conferida com os pesos do modelo, que também explicam a aba "Por que o modelo prevê o IDEB". Nestas escolas o erro médio é de <span id="aMae"></span> ponto e o modelo subestima o ano em <span id="aBias"></span> ponto em média.</p>
+    <p><b>Ao vivo.</b> O botão "Ao vivo" mostra as escolas que acabaram de chegar pelo streaming: o job da gold publica cada escola pronta no Pub/Sub, o Dataflow chama a API de predição no Cloud Run e grava o resultado no BigQuery, de onde este painel lê a cada 5 segundos. São registros reais de 2019 com ruído e defeitos controlados, gravados como ano 2023 e com código próprio (UF + 99 + sequência); por isso aparecem perto da sede do município e não abrem o cartão de uma escola do atlas.</p>
+    <p><b>Acima ou abaixo do esperado.</b> Observado menos previsto, descontado esse viés médio. Valores positivos indicam escolas que foram melhor do que as condições delas sugerem.</p>
+    <p><b>O que ainda é aproximado.</b> A posição de <span id="aAprox"></span> escolas (sede do município com um pequeno deslocamento, até carregar as coordenadas do Catálogo de Escolas do INEP na tabela <span class="mono">ref_catalogo_escolas</span>), os custos das ações (relativos, até integrar SimCAQ e FNDE) e a série histórica (2013 e 2015 estão na gold, mas ainda não aparecem aqui).</p>
+    <p><b>Imagem de satélite.</b> NASA Blue Marble Next Generation (dezembro de 2004, domínio público) na resolução de 21.600 × 10.800 pixels, cerca de 1,8 km por pixel. O oceano usa a versão com batimetria e o terreno recebe um sombreamento de relevo leve.</p>
+  </div>
+
+  <main class="body" id="body">
+    <section class="mapwrap base-space" id="mapwrap" aria-label="Mapa">
+      <div id="map"></div>
+      <div class="loading" id="loading">Carregando escolas…</div>
+      <div class="pin" id="pin" hidden></div>
+      <div class="overlay maptools">
+        <span class="lab">Fundo</span>
+        <div class="seg" id="base" role="group" aria-label="Fundo do mapa">
+          <button type="button" data-b="space" aria-pressed="true">Satélite</button>
+          <button type="button" data-b="schema" aria-pressed="false">Esquemático</button>
+          <button type="button" data-b="white" aria-pressed="false">Branco</button>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="go" id="btnBrasil">Ver Brasil</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="go aovivo" id="btnAoVivo" aria-pressed="false" aria-controls="live"><i class="dot" aria-hidden="true"></i>Ao vivo</button>
+      </div>
+      <div class="overlay live" id="live" hidden aria-live="polite" aria-label="Predições em tempo real"></div>
+      <div class="overlay legend" id="legend"></div>
+    </section>
+    <section class="card" id="card" hidden aria-label="Escola selecionada"></section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ------------------------------------------------------------ utilidades
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF = [0, 1, 2, 3].map(d => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const fmt = (v, d = 2) => (v == null || Number.isNaN(v)) ? '—' : NF[d].format(v);
+const fmtS = (v, d = 2) => {
+  if (v == null || Number.isNaN(v)) return '—';
+  const r = Number(v.toFixed(d));
+  return (r > 0 ? '+' : r < 0 ? '−' : '') + NF[d].format(Math.abs(r));
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex2rgb = (h, a = 255) => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), a]; };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = () => matchMedia('(max-width: 900px)').matches;
+
+// ------------------------------------------------------------ cores: uma matiz para magnitude, duas para polaridade
+const RAMP = {
+  light: ['#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#184f95', '#0d366b'],
+  dark:  ['#1c5cab', '#256abf', '#2a78d6', '#5598e7', '#86b6ef', '#b7d3f6'],
+  space: ['#2459b8', '#3a78d6', '#5b97ea', '#84b5f3', '#afd0f8', '#d6e8fc']
+};
+const DIV = {
+  light: ['#b3302d', '#e06e66', '#f3b9b1', '#e4e3df', '#a9cbf3', '#5598e7', '#1c5cab'],
+  dark:  ['#ec7b78', '#b84a47', '#6b302e', '#3a3b38', '#1f4a80', '#3987e5', '#9cc4f2'],
+  space: ['#ff8a80', '#e5605a', '#a34844', '#5b6068', '#3a6db8', '#68a4ef', '#c0dcfb']
+};
+const BINS = {
+  ideb: { edges: [3.5, 4, 4.5, 5, 5.5], domain: [3, 6], labels: ['3,5', '4,0', '4,5', '5,0', '5,5'] },
+  diff: { edges: [-1.25, -.75, -.25, .25, .75, 1.25], domain: [-1.75, 1.75], labels: ['−1,25', '−0,75', '−0,25', '+0,25', '+0,75', '+1,25'] }
+};
+const METRIC = {
+  pred: { label: 'IDEB previsto pelo modelo', short: 'IDEB previsto', kind: 'ideb' },
+  obs:  { label: 'IDEB observado em 2019', short: 'IDEB observado', kind: 'ideb' },
+  diff: { label: 'Acima ou abaixo do esperado', short: 'Acima/abaixo do esperado', kind: 'diff' }
+};
+const isDark = () => css('--is-dark') === '1';
+const palKey = () => S.base === 'space' ? 'space' : S.base === 'white' ? 'light' : (isDark() ? 'dark' : 'light');
+const ramp = () => (METRIC[S.metric].kind === 'ideb' ? RAMP : DIV)[palKey()];
+const binIdx = (v, edges) => { let i = 0; while (i < edges.length && v >= edges[i]) i++; return i; };
+const colorOf = v => hex2rgb(ramp()[binIdx(v, BINS[METRIC[S.metric].kind].edges)]);
+function mapChrome() {
+  if (S.base === 'space') return { land: [0, 0, 0, 0], dim: [1, 3, 9, 150], stroke: [255, 255, 255, 80], strong: [255, 255, 255, 235], ring: [6, 10, 20, 255], halo: [255, 255, 255, 255], ink: [255, 255, 255, 255] };
+  if (S.base === 'white') return { land: hex2rgb('#fdfdfc'), dim: hex2rgb('#ffffff'), stroke: hex2rgb('#c4cac5'), strong: hex2rgb('#1d5b49'), ring: [255, 255, 255, 255], halo: hex2rgb('#1d5b49'), ink: hex2rgb('#111613') };
+  return { land: hex2rgb(css('--land')), dim: hex2rgb(css('--land-dim')), stroke: hex2rgb(css('--map-stroke')), strong: hex2rgb(css('--map-stroke-strong')), ring: hex2rgb(css('--surface')), halo: hex2rgb(css('--accent')), ink: hex2rgb(css('--ink')) };
+}
+
+// ------------------------------------------------------------ catálogo de ações
+const SHORT = { energia: 'Energia da rede', multimidia: 'Multimídia', internet: 'Internet banda larga', bandalarga: 'Banda larga',
+  computador: 'Computadores', lixo: 'Coleta de lixo', esgoto: 'Rede de esgoto', quadra: 'Quadra', areaverde: 'Área verde',
+  labinfo: 'Lab. de informática', patio: 'Pátio coberto', aee: 'Sala de AEE', acessib: 'Acessibilidade', refeitorio: 'Refeitório',
+  labcien: 'Lab. de ciências', afd: 'Formação adequada', ird: 'Permanência docente', had: 'Jornada diária',
+  mestrado: 'Mestrado docente', especializ: 'Especialização', ied6: 'Sobrecarga docente' };
+const BINF = { energia: 'energia_rede_publica', multimidia: 'equipamento_multimidia', computador: 'equipamento_computador',
+  lixo: 'lixo_servico_coleta', esgoto: 'esgoto_rede_publica', quadra: 'quadra_esportes', areaverde: 'area_verde',
+  patio: 'patio_coberto', aee: 'sala_atendimento_especial', refeitorio: 'refeitorio', labcien: 'laboratorio_ciencias' };
+function detail(id, c) {
+  const prev = c.prev != null ? `${fmt(c.prev * 100, 0)}% das escolas parecidas já têm` : '';
+  switch (id) {
+    case 'labinfo': return `Não tem hoje. ${prev}. Inclui computadores para alunos: de ${fmt(c.extra[0], 0)} para ${fmt(c.extra[1], 0)}.`;
+    case 'acessib': return `Falta banheiro ou dependência adaptada. ${prev}.`;
+    case 'afd': return `Hoje ${fmt(c.cur, 0)}% dos professores dão aula na própria área de formação. Meta: ${fmt(c.tgt, 0)}%.`;
+    case 'ird': return `Índice de permanência dos professores hoje ${fmt(c.cur, 1)} (de 0 a 5). Meta: ${fmt(c.tgt, 1)}.`;
+    case 'had': return `Hoje ${fmt(c.cur, 1)} horas-aula por dia. Meta: ${fmt(c.tgt, 1)} horas.`;
+    case 'mestrado': return `Hoje ${fmt(c.cur, 0)} professores com mestrado. Meta: ${fmt(c.tgt, 0)}.`;
+    case 'especializ': return `Hoje ${fmt(c.cur, 0)} professores com especialização. Meta: ${fmt(c.tgt, 0)}.`;
+    case 'ied6': return `Hoje ${fmt(c.cur, 0)}% dos professores estão no nível máximo de esforço (muitas turmas, turnos ou escolas). Meta: ${fmt(c.tgt, 0)}%.`;
+    default: return `Não tem hoje. ${prev}.`;
+  }
+}
+function fieldsOf(id, c) {
+  if (BINF[id]) return { [BINF[id]]: 1 };
+  switch (id) {
+    case 'internet': return { internet: 1, banda_larga: 1 };
+    case 'bandalarga': return { banda_larga: 1 };
+    case 'labinfo': return { laboratorio_informatica: 1, quantidade_computador_aluno: c.extra[1] };
+    case 'acessib': return { banheiro_pne: 1, dependencia_pne: 1 };
+    case 'afd': return { afd_ef_anos_finais_grupo_1: c.tgt };
+    case 'ird': return { ird_media_regularidade_docente: c.tgt };
+    case 'had': return { had_ef_anos_finais: c.tgt };
+    case 'mestrado': return { qtd_docente_mestrado: c.tgt };
+    case 'especializ': return { qtd_docente_especializacao: c.tgt };
+    case 'ied6': return { ied_ef_anos_finais_nivel_6: c.tgt, ied_ef_anos_finais_nivel_4: c.extra[1] };
+  }
+  return {};
+}
+const FAIXA = ['precária', 'intermediária', 'avançada'];
+const K_FAIXA = [4, 3, 2];
+const REDE = { 1: 'federal', 2: 'estadual', 3: 'municipal' };
+const LOC = { 1: 'urbana', 2: 'rural' };
+const COSTW = ['', 'baixo', 'médio', 'alto', 'muito alto'];
+
+// ------------------------------------------------------------ estado
+const S = { D: null, all: [], byId: new Map(), ufName: {}, ufBox: {}, ufMean: {}, munsByUf: {}, munName: {}, uf: '', mun: '',
+  mode: 'heat', metric: 'pred', base: 'space', sel: null, tab: 'info', vs: null, deck: null, plan: null, bias: 0 };
+const newPlan = () => ({ k: null, budget: 8, unlimited: false, municipal: true, fIn: new Set(), fOut: new Set() });
+S.plan = newPlan();
+const diffc = s => s.obs - s.pred - S.bias;
+const mv = s => S.metric === 'pred' ? s.pred : S.metric === 'obs' ? s.obs : diffc(s);
+const scope = () => S.mun ? S.all.filter(s => s.mun === +S.mun) : S.uf ? S.all.filter(s => s.uf === S.uf) : S.all;
+const BR_BOX = [-74.2, -33.9, -34.6, 5.4];
+const FOCUS_ZOOM = { heat: 6.4, hex: 6.6, pts: 7.2, uf: 6 };
+// imagem de satélite: visão geral (30 px/grau) e 9 blocos de 60 px/grau sobre o Brasil, já em Web Mercator
+const SAT_OVERVIEW = ['espaco.jpg', -95, -50, -15, 16];
+const SAT_TILES = [["sat/r0c0.jpg",-82.0,-6.99987,-64.0,10.0],["sat/r0c1.jpg",-64.0,-6.99987,-46.0,10.0],["sat/r0c2.jpg",-46.0,-6.99987,-28.0,10.0],["sat/r1c0.jpg",-82.0,-23.39097,-64.0,-6.99987],["sat/r1c1.jpg",-64.0,-23.39097,-46.0,-6.99987],["sat/r1c2.jpg",-46.0,-23.39097,-28.0,-6.99987],["sat/r2c0.jpg",-82.0,-38.0,-64.0,-23.39097],["sat/r2c1.jpg",-64.0,-38.0,-46.0,-23.39097],["sat/r2c2.jpg",-46.0,-38.0,-28.0,-23.39097]];
+
+// ------------------------------------------------------------ carga
+fetch('api/atlas').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(init).catch(err => {
+  $('#loading').textContent = 'Não foi possível carregar os dados (' + err.message + '). Recarregue a página.';
+});
+
+function init(D) {
+  S.D = D; S.bias = D.meta.bias;
+  const C = Object.fromEntries(D.cols.map((c, i) => [c, i]));
+  S.all = D.schools.map(r => ({
+    id: r[C.id], uf: D.ufs[r[C.uf]], mun: r[C.mun], munName: D.mun[r[C.mun]] || String(r[C.mun]), lon: r[C.lon], lat: r[C.lat],
+    rede: r[C.rede], loc: r[C.loc], inse: r[C.inse], obs: r[C.obs], meta: r[C.meta], pred: r[C.pred], faixa: r[C.faixa],
+    infra: r[C.infra], peer: r[C.peer], aprox: r[C.aprox] === 1,
+    contrib: null, cands: null   // vêm de /api/escolas/{id} quando a escola é aberta
+  }));
+  S.all.forEach(s => { s.key = norm(`${s.id} ${s.munName} ${s.uf}`); S.byId.set(String(s.id), s); S.munName[s.mun] = s.munName; });
+  const inses = S.all.map(s => s.inse).filter(v => v != null).sort((a, b) => a - b);
+  S.inseCut = [inses[Math.floor(inses.length / 3)], inses[Math.floor(inses.length * 2 / 3)]];
+  S.nat = { pred: avg(S.all, s => s.pred), obs: avg(S.all, s => s.obs) };
+  D.geo.features.forEach(f => { S.ufName[f.properties.uf] = f.properties.nome; S.ufBox[f.properties.uf] = f.properties.bbox; });
+  const byMun = {};
+  S.all.forEach(s => { (byMun[s.mun] = byMun[s.mun] || { code: s.mun, name: s.munName, uf: s.uf, xs: [] }).xs.push(s); });
+  S.muns = Object.values(byMun);
+  S.muns.forEach(m => { m.key = norm(`${m.name} ${m.uf}`); (S.munsByUf[m.uf] = S.munsByUf[m.uf] || []).push(m); });
+  Object.values(S.munsByUf).forEach(l => l.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
+  S.munByCode = byMun;
+  const sel = $('#uf');
+  D.ufs.slice().sort((a, b) => S.ufName[a].localeCompare(S.ufName[b], 'pt-BR')).forEach(u => {
+    const o = document.createElement('option'); o.value = u; o.textContent = S.ufName[u]; sel.appendChild(o);
+  });
+  for (const u of D.ufs) {
+    const xs = S.all.filter(s => s.uf === u);
+    S.ufMean[u] = { n: xs.length, pred: avg(xs, s => s.pred), obs: avg(xs, s => s.obs), diff: avg(xs, diffc) };
+  }
+  $('#aMae').textContent = fmt(D.meta.mae); $('#aBias').textContent = fmt(D.meta.bias);
+  $('#aN').textContent = fmt(D.meta.n, 0); $('#aAno').textContent = D.meta.ano; $('#aFonte').textContent = D.meta.fonte || '—';
+  $('#aData').textContent = D.meta.gerado_em ? new Date(D.meta.gerado_em).toLocaleString('pt-BR') : '—';
+  $('#aAprox').textContent = fmt(D.meta.posicao_aproximada ?? S.all.filter(s => s.aprox).length, 0);
+  $('#subtitulo').textContent = `${fmt(D.meta.n, 0)} escolas com IDEB ${D.meta.ano} (anos finais), o modelo de previsão do projeto e o streaming ao vivo`;
+  $('#loading').hidden = true;
+  S.vs = fitBox(BR_BOX);
+  S.deck = new deck.Deck({
+    parent: $('#map'), initialViewState: S.vs, controller: { dragRotate: true, touchRotate: true, minZoom: 2.5, maxZoom: 12 }, layers: [],
+    getTooltip: tooltip, onClick: click, onViewStateChange: ({ viewState }) => { S.vs = viewState; refreshHexLater(); }, onAfterRender: placePin,
+    getCursor: ({ isHovering, isDragging }) => isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'
+  });
+  wire();
+  fromHash();
+  render();
+}
+function avg(xs, f) { let a = 0, n = 0; for (const x of xs) { const v = f(x); if (v != null && !Number.isNaN(v)) { a += v; n++; } } return n ? a / n : null; }
+
+// ------------------------------------------------------------ câmera
+function mapSize() { const el = $('#map'); return { width: el.clientWidth || 800, height: el.clientHeight || 600 }; }
+function cardInset() { return (!S.sel || narrow()) ? 0 : ($('#card').getBoundingClientRect().width || 470) + 24; }
+function fitBox(b, pad = 32) {
+  const { width, height } = mapSize();
+  const inset = cardInset();
+  const vp = new deck.WebMercatorViewport({ width, height });
+  const p = Math.min(pad, width / 8, height / 8);
+  const r = vp.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: p + 44, bottom: p, left: p, right: p + inset } });
+  return { longitude: r.longitude, latitude: r.latitude, zoom: Math.min(r.zoom, 11) };
+}
+function tilt() { return S.mode === 'hex' ? { pitch: 50, bearing: -14 } : { pitch: 0, bearing: 0 }; }
+function flyTo(v) {
+  const vs = Object.assign({}, v, tilt(), reduceMotion ? {} : { transitionDuration: 900, transitionInterpolator: new deck.FlyToInterpolator() });
+  S.vs = vs;
+  S.deck.setProps({ initialViewState: vs });
+  refreshHexLater(reduceMotion ? 50 : 950);
+}
+// leva um ponto ao centro da área visível do mapa (descontando o cartão flutuante)
+function focusPoint(lon, lat, zoom) {
+  const { width, height } = mapSize(); const t = tilt();
+  const vp = new deck.WebMercatorViewport({ width, height, longitude: lon, latitude: lat, zoom, ...t });
+  const inset = cardInset();
+  const c = vp.unproject([width / 2 + inset / 2, height / 2]);
+  flyTo({ longitude: c[0], latitude: c[1], zoom });
+}
+function scopeBox() {
+  if (S.mun) {
+    let b = [180, 90, -180, -90];
+    scope().forEach(s => { b = [Math.min(b[0], s.lon), Math.min(b[1], s.lat), Math.max(b[2], s.lon), Math.max(b[3], s.lat)]; });
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, h = Math.max(0.2, (b[2] - b[0]) / 2 + 0.06, (b[3] - b[1]) / 2 + 0.06);
+    return [cx - h, cy - h, cx + h, cy + h];
+  }
+  return S.uf ? S.ufBox[S.uf] : BR_BOX;
+}
+function hexRadius() {
+  const z = (S.vs && S.vs.zoom) || 4;
+  return clamp(30000 / Math.pow(2, Math.max(0, Math.round((z - 4.2) * 2) / 2)), 1500, 30000);
+}
+let hexTimer;
+function refreshHexLater(ms = 250) {
+  if (S.mode !== 'hex') return;
+  clearTimeout(hexTimer);
+  hexTimer = setTimeout(() => { if (hexRadius() !== S.hexR) S.deck.setProps({ layers: layers() }); }, ms);
+}
+
+// ------------------------------------------------------------ camadas
+function layers() {
+  const M = mapChrome(); const kind = METRIC[S.metric].kind; const B = BINS[kind]; const R = ramp();
+  const data = scope(); const pos = s => [s.lon, s.lat];
+  const tr = [S.metric, S.base, isDark(), S.uf, S.mun];
+  const L = [];
+  if (S.base === 'space') {
+    L.push(new deck.BitmapLayer({ id: 'sat', image: SAT_OVERVIEW[0], bounds: SAT_OVERVIEW.slice(1) }));
+    SAT_TILES.forEach(t => L.push(new deck.BitmapLayer({ id: 'sat-' + t[0], image: t[0], bounds: t.slice(1) })));
+  }
+  L.push(new deck.GeoJsonLayer({
+    id: 'uf', data: S.D.geo, filled: true, stroked: true, pickable: S.mode === 'uf',
+    getFillColor: f => {
+      if (S.mode === 'uf') { const m = S.ufMean[f.properties.uf]; const v = m && m[S.metric]; return v == null ? M.land : colorOf(v); }
+      return S.uf && f.properties.uf !== S.uf ? M.dim : M.land;
+    },
+    getLineColor: f => f.properties.uf === S.uf ? M.strong : M.stroke,
+    getLineWidth: f => f.properties.uf === S.uf ? 2 : 1, lineWidthUnits: 'pixels',
+    updateTriggers: { getFillColor: [S.mode, ...tr], getLineColor: tr, getLineWidth: tr }
+  }));
+  if (S.mode === 'heat') {
+    const h = heatImage();
+    L.push(new deck.BitmapLayer({ id: 'heat', image: h.image, bounds: h.bounds, opacity: S.base === 'space' ? 0.78 : 0.96 }));
+  }
+  if (S.mode === 'hex') {
+    const [lo, hi] = B.domain; const rad = hexRadius(); S.hexR = rad;
+    L.push(new deck.HexagonLayer({
+      id: 'hex', data, getPosition: pos, radius: rad, coverage: 0.86, extruded: true, gpuAggregation: false, pickable: true,
+      getColorWeight: s => mv(s), colorAggregation: 'MEAN', colorScaleType: 'quantize', colorDomain: [lo, hi],
+      colorRange: R.map(c => hex2rgb(c).slice(0, 3)),
+      getElevationWeight: s => clamp(mv(s), lo, hi), elevationAggregation: 'MEAN', elevationDomain: [lo, hi],
+      elevationRange: [rad * 0.5, rad * 10], elevationScaleType: 'linear',
+      material: { ambient: 0.6, diffuse: 0.5, shininess: 16, specularColor: [40, 40, 40] },
+      updateTriggers: { getColorWeight: [S.metric], getElevationWeight: [S.metric] }
+    }));
+  }
+  if (S.mode === 'pts') {
+    L.push(new deck.ScatterplotLayer({
+      id: 'pts', data, getPosition: pos, radiusUnits: 'pixels', getRadius: S.mun ? 6 : S.uf ? 4.5 : 3.2, stroked: true,
+      getFillColor: s => colorOf(mv(s)), getLineColor: M.ring, lineWidthUnits: 'pixels', getLineWidth: 1,
+      pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 255],
+      updateTriggers: { getFillColor: tr, getLineColor: tr, getRadius: tr }
+    }));
+  }
+  if (LIVE.on && LIVE.data) {
+    const itens = LIVE.data.itens.filter(i => livePos(i)[0] != null);
+    const amber = [242, 179, 0, 255];
+    L.push(new deck.ScatterplotLayer({ id: 'live-halo', data: itens.filter(i => LIVE.novos.has(i.evento_id)), getPosition: livePos,
+      radiusUnits: 'pixels', getRadius: 15, filled: true, getFillColor: [242, 179, 0, 60], stroked: true, getLineColor: amber,
+      lineWidthUnits: 'pixels', getLineWidth: 1.5 }));
+    L.push(new deck.ScatterplotLayer({ id: 'live', data: itens, getPosition: livePos, radiusUnits: 'pixels', getRadius: 6,
+      stroked: true, getFillColor: i => { const v = liveVal(i); return v == null ? [200, 200, 200, 255] : colorOf(v); },
+      getLineColor: amber, lineWidthUnits: 'pixels', getLineWidth: 2, pickable: true, autoHighlight: true,
+      highlightColor: [255, 255, 255, 255], updateTriggers: { getFillColor: tr } }));
+  }
+  if (S.sel) {
+    const s = S.sel;
+    L.push(new deck.ScatterplotLayer({ id: 'sel-halo', data: [s], getPosition: pos, radiusUnits: 'pixels', getRadius: 16, filled: true,
+      getFillColor: [...M.halo.slice(0, 3), 50], stroked: true, getLineColor: M.halo, lineWidthUnits: 'pixels', getLineWidth: 2,
+      updateTriggers: { getLineColor: tr, getFillColor: tr } }));
+    L.push(new deck.ScatterplotLayer({ id: 'sel-dot', data: [s], getPosition: pos, radiusUnits: 'pixels', getRadius: 7,
+      getFillColor: colorOf(mv(s)), stroked: true, getLineColor: M.ink, lineWidthUnits: 'pixels', getLineWidth: 2,
+      updateTriggers: { getFillColor: tr, getLineColor: tr } }));
+  }
+  return L;
+}
+
+// Calor: média do indicador ponderada pela distância (kernel gaussiano) numa grade uniforme em Mercator.
+// Onde há poucas escolas por perto a cor esmaece, em vez de sugerir um valor baixo.
+const heatCache = new Map();
+// a escala contínua do calor cobre o mesmo intervalo das classes (3,5 a 5,5; −1,25 a +1,25)
+const HEAT_DOMAIN = { ideb: [3.5, 5.5], diff: [-1.25, 1.25] };
+function heatImage() {
+  const kind = METRIC[S.metric].kind; const [lo, hi] = HEAT_DOMAIN[kind];
+  const key = [S.uf, S.mun, S.metric, palKey()].join('|');
+  if (heatCache.has(key)) return heatCache.get(key);
+  let box = S.uf || S.mun ? scopeBox().slice() : [-75.5, -35, -33, 6.5];
+  if (S.uf || S.mun) { const m = Math.max(box[2] - box[0], box[3] - box[1]) * 0.15; box = [box[0] - m, box[1] - m, box[2] + m, box[3] + m]; }
+  const [w, s, e, n] = box;
+  const my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  const iy = y => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
+  const yN = my(n), yS = my(s);
+  const cols = S.uf || S.mun ? 380 : 480;
+  const rows = Math.max(10, Math.round(cols * (yN - yS) / ((e - w) * Math.PI / 180)));
+  const dx = (e - w) / cols;
+  const latOf = new Float64Array(rows);
+  for (let r = 0; r < rows; r++) latOf[r] = iy(yN - (r + 0.5) * (yN - yS) / rows);
+  const rowOf = lat => (yN - my(clamp(lat, -84, 84))) / (yN - yS) * rows;
+  const sig = S.mun ? clamp((e - w) / 14, 0.02, 0.2) : S.uf ? clamp(Math.max(e - w, n - s) / 40, 0.08, 0.55) : 0.6;
+  const R3 = 3 * sig, R32 = R3 * R3, inv = 1 / (2 * sig * sig);
+  const SW = new Float32Array(rows * cols), SK = new Float32Array(rows * cols);
+  for (const p of scope()) {
+    const v = clamp(mv(p), lo, hi), cl = Math.cos(p.lat * Math.PI / 180);
+    const c0 = Math.max(0, Math.floor((p.lon - R3 / cl - w) / dx)), c1 = Math.min(cols - 1, Math.ceil((p.lon + R3 / cl - w) / dx));
+    const r0 = Math.max(0, Math.floor(rowOf(p.lat + R3))), r1 = Math.min(rows - 1, Math.ceil(rowOf(p.lat - R3)));
+    for (let r = r0; r <= r1; r++) {
+      const dl = latOf[r] - p.lat, dl2 = dl * dl; if (dl2 > R32) continue;
+      for (let c = c0; c <= c1; c++) {
+        const dn = (w + (c + 0.5) * dx - p.lon) * cl, d2 = dl2 + dn * dn; if (d2 > R32) continue;
+        const k = Math.exp(-d2 * inv), i = r * cols + c; SW[i] += k * v; SK[i] += k;
+      }
+    }
+  }
+  const stops = ramp().map(h => hex2rgb(h));
+  const cv = document.createElement('canvas'); cv.width = cols; cv.height = rows;
+  const ctx = cv.getContext('2d'); const img = ctx.createImageData(cols, rows); const px = img.data;
+  const K0 = 0.05, K1 = 0.6;
+  for (let i = 0; i < SK.length; i++) {
+    const k = SK[i]; if (k < K0) continue;
+    const t = clamp((SW[i] / k - lo) / (hi - lo), 0, 1) * (stops.length - 1);
+    const j = Math.min(stops.length - 2, Math.floor(t)), f = t - j, a = stops[j], b = stops[j + 1];
+    const o = i * 4, fa = clamp((k - K0) / (K1 - K0), 0, 1);
+    px[o] = a[0] + (b[0] - a[0]) * f; px[o + 1] = a[1] + (b[1] - a[1]) * f; px[o + 2] = a[2] + (b[2] - a[2]) * f;
+    px[o + 3] = 255 * fa * fa * (3 - 2 * fa);
+  }
+  ctx.putImageData(img, 0, 0);
+  const out = { image: cv, bounds: [w, s, e, n] };
+  heatCache.set(key, out);
+  return out;
+}
+function placePin() {
+  const el = $('#pin'); if (!el) return;
+  if (!S.sel || !S.deck) { el.hidden = true; return; }
+  const vp = S.deck.getViewports()[0]; if (!vp) return;
+  const [x, y] = vp.project([S.sel.lon, S.sel.lat, 0]);
+  const inside = x > 0 && y > 0 && x < vp.width - cardInset() && y < vp.height;
+  el.hidden = !inside;
+  if (inside) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.textContent = `Escola ${S.sel.id}`; }
+}
+function tooltip(info) {
+  const o = info.object; if (!o || !info.layer) return null;
+  const id = info.layer.id; const m = METRIC[S.metric];
+  const v = (x, d = 2) => S.metric === 'diff' ? fmtS(x, d) : fmt(x, d);
+  let html;
+  if (id === 'hex') html = `<b>${o.count} escola${o.count > 1 ? 's' : ''}</b><br>${m.short}: <b>${v(o.colorValue)}</b> em média<br><span style="opacity:.7">${o.count === 1 ? 'Clique para abrir a escola' : 'Clique para aproximar'}</span>`;
+  else if (id === 'pts') html = `<b>Escola ${o.id}</b><br>${esc(o.munName)} (${o.uf}) · rede ${REDE[o.rede]}<br>${m.short}: <b>${v(mv(o), S.metric === 'obs' ? 1 : 2)}</b>`;
+  else if (id === 'live') html = `<b>Escola ${o.id_escola}</b> · chegou ${ago(o.processado_em)}<br>${esc(o.municipio || '')} (${o.sigla_uf})<br>IDEB previsto pela API: <b>${fmt(o.ideb_previsto)}</b><br><span style="opacity:.75">chamada ${fmt(o.latencia_chamada_ms, 0)} ms · lote de ${o.tamanho_lote} · ${fmt(o.segundos_desde_gold, 1)} s desde a gold</span>`;
+  else if (id === 'uf') { const mm = S.ufMean[o.properties.uf]; html = `<b>${esc(o.properties.nome)}</b><br>${mm.n} escolas · ${m.short}: <b>${v(mm[S.metric])}</b> em média`; }
+  else return null;
+  return { html, style: { background: css('--surface'), color: css('--ink'), border: '1px solid ' + css('--line'), borderRadius: '8px',
+    padding: '8px 10px', fontFamily: css('--f-body'), fontSize: '14px', lineHeight: '1.4', boxShadow: css('--shadow') } };
+}
+// centro geográfico das escolas de um hexágono: a posição que a camada devolve não vem em graus,
+// e era ela que mandava a câmera para fora do mapa
+function hexMembers(o) {
+  const raw = Array.isArray(o.points) && o.points.length ? o.points : (o.pointIndices || []).map(i => scope()[i]);
+  return raw.map(p => p && (p.source || p)).filter(s => s && s.lon != null);
+}
+function click(info) {
+  if (!info.layer || !info.object) return;
+  const id = info.layer.id;
+  if (id === 'pts') selectSchool(info.object, true);
+  else if (id === 'live') openLive(String(info.object.id_escola));
+  else if (id === 'uf') setScope(info.object.properties.uf, '', true);
+  else if (id === 'hex') {
+    const mem = hexMembers(info.object);
+    if (mem.length === 1) { selectSchool(mem[0], true); return; }
+    if (!mem.length) return;
+    const lon = mem.reduce((a, s) => a + s.lon, 0) / mem.length, lat = mem.reduce((a, s) => a + s.lat, 0) / mem.length;
+    flyTo({ longitude: lon, latitude: lat, zoom: clamp((S.vs.zoom || 4) + 1.5, 3, 10) });
+  }
+}
+
+// ------------------------------------------------------------ navegação
+function setScope(uf, mun, fly) {
+  S.uf = uf || ''; S.mun = mun ? String(mun) : '';
+  if (S.sel) closeSchool(false);
+  syncSelects();
+  if (fly) requestAnimationFrame(() => flyTo(fitBox(scopeBox())));
+  setHash(); render();
+}
+function syncSelects() {
+  $('#uf').value = S.uf;
+  const ms = $('#mun');
+  const list = S.uf ? S.munsByUf[S.uf] || [] : [];
+  ms.innerHTML = '<option value="">Todos</option>' + list.map(m => `<option value="${m.code}">${esc(m.name)} (${m.xs.length})</option>`).join('');
+  ms.disabled = !S.uf; ms.value = S.mun;
+}
+function selectSchool(s, fly) {
+  if (!s) return;
+  if (S.sel !== s) S.plan = newPlan();
+  S.sel = s;
+  if (S.uf !== s.uf || (S.mun && +S.mun !== s.mun)) { S.uf = s.uf; S.mun = ''; syncSelects(); }
+  $('#body').classList.add('focus');
+  $('#card').hidden = false;
+  renderCard();
+  loadDetail(s);
+  $('#live').hidden = true;
+  setHash();
+  S.deck.setProps({ layers: layers() });
+  renderLegend();
+  if (fly) requestAnimationFrame(() => focusPoint(s.lon, s.lat, FOCUS_ZOOM[S.mode]));
+  if (narrow()) $('#card').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+async function loadDetail(s) {
+  if (s.cands || s.loading) return;
+  s.loading = true; s.detErr = null;
+  try {
+    const r = await fetch('api/escolas/' + s.id);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    s.contrib = d.contrib;
+    s.cands = d.cands.map(c => ({ a: c[0], id: S.D.actions[c[0]].id, gain: c[1], cur: c[2], tgt: c[3], prev: c[4], extra: c[5] }));
+  } catch (e) { s.detErr = e.message; }
+  s.loading = false;
+  if (S.sel === s) renderCard();
+}
+function waitHTML(s) {
+  return s.detErr
+    ? `<p class="warn">Não foi possível carregar os detalhes desta escola (${esc(s.detErr)}). <button type="button" class="linkbtn" data-act="retry">Tentar de novo</button></p>`
+    : '<p class="muted">Carregando os detalhes da escola…</p>';
+}
+function closeSchool(rerender = true) {
+  S.sel = null;
+  $('#body').classList.remove('focus');
+  $('#card').hidden = true;
+  $('#live').hidden = !LIVE.on;
+  if (rerender) { setHash(); render(); }
+}
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  const cur = S.vs || {};
+  if (S.sel) focusPoint(S.sel.lon, S.sel.lat, FOCUS_ZOOM[m]);
+  else flyTo({ longitude: cur.longitude, latitude: cur.latitude, zoom: cur.zoom });
+  render();
+}
+function setBase(b) {
+  S.base = b;
+  document.querySelectorAll('#base button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
+  const w = $('#mapwrap'); w.classList.remove('base-space', 'base-white'); if (b !== 'schema') w.classList.add('base-' + b);
+  render();
+}
+function setHash() {
+  const h = S.sel ? 'escola-' + S.sel.id : S.mun ? 'mun-' + S.mun : S.uf ? 'uf-' + S.uf : '';
+  try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* sem histórico */ }
+}
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('escola-')) { const s = S.byId.get(h.slice(7)); if (s) { selectSchool(s, true); return; } }
+  if (h.startsWith('mun-')) { const m = S.munByCode[h.slice(4)]; if (m) { setScope(m.uf, m.code, true); return; } }
+  if (h.startsWith('uf-')) { const u = h.slice(3); if (S.ufBox[u]) setScope(u, '', true); }
+}
+
+function wire() {
+  $('#uf').addEventListener('change', e => setScope(e.target.value, '', true));
+  $('#mun').addEventListener('change', e => setScope(S.uf, e.target.value, true));
+  $('#medida').addEventListener('change', e => { S.metric = e.target.value; render(); if (LIVE.on) renderLive(); });
+  document.querySelectorAll('#modo button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+  document.querySelectorAll('#base button').forEach(b => b.addEventListener('click', () => setBase(b.dataset.b)));
+  $('#btnBrasil').addEventListener('click', () => setScope('', '', true));
+  $('#btnAoVivo').addEventListener('click', () => setLive(!LIVE.on));
+  $('#live').addEventListener('click', e => {
+    const t = e.target.closest('[data-id]'); if (!t) return;
+    openLive(t.dataset.id);
+  });
+  const about = $('#about'), ab = $('#btnAbout');
+  const toggleAbout = open => { about.hidden = !open; ab.setAttribute('aria-expanded', String(open)); };
+  ab.addEventListener('click', () => toggleAbout(about.hidden));
+  $('#aboutClose').addEventListener('click', () => toggleAbout(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !about.hidden) toggleAbout(false); });
+  // busca: municípios primeiro, depois escolas
+  const inp = $('#busca'), ul = $('#resultados'); let hits = [], act = 0;
+  const show = () => {
+    const q = norm(inp.value.trim());
+    if (!q) { ul.hidden = true; return; }
+    const muns = /^\d+$/.test(q) ? [] : S.muns.filter(m => m.key.includes(q)).sort((a, b) => (norm(a.name).startsWith(q) ? 0 : 1) - (norm(b.name).startsWith(q) ? 0 : 1) || b.xs.length - a.xs.length).slice(0, 4);
+    const rank = s => String(s.id).startsWith(q) ? 0 : norm(s.munName).startsWith(q) ? 1 : 2;
+    const sch = S.all.filter(s => s.key.includes(q)).sort((a, b) => rank(a) - rank(b) || a.munName.localeCompare(b.munName, 'pt-BR') || a.id - b.id).slice(0, 6);
+    hits = [...muns.map(m => ({ t: 'mun', m })), ...sch.map(s => ({ t: 'sch', s }))];
+    act = 0;
+    let html = '', i = 0;
+    if (muns.length) html += '<li class="grp" aria-hidden="true">Municípios</li>' + muns.map(m => `<li role="option" data-i="${i}" aria-selected="${i++ === act}"><span class="r1">${esc(m.name)} (${m.uf})</span><span class="r2">${m.xs.length} escola${m.xs.length > 1 ? 's' : ''}</span></li>`).join('');
+    if (sch.length) html += '<li class="grp" aria-hidden="true">Escolas</li>' + sch.map(s => `<li role="option" data-i="${i}" aria-selected="${i++ === act}"><span class="r1">Escola <span class="mono">${s.id}</span></span><span class="r2">${esc(s.munName)} (${s.uf}) · rede ${REDE[s.rede]} · previsto ${fmt(s.pred)}</span></li>`).join('');
+    ul.innerHTML = html || '<li class="empty">Nada encontrado. Tente o código INEP de 8 dígitos ou o nome do município.</li>';
+    ul.hidden = false;
+  };
+  const pick = i => {
+    const h = hits[i]; if (!h) return; ul.hidden = true; inp.value = ''; inp.blur();
+    if (h.t === 'mun') setScope(h.m.uf, h.m.code, true); else selectSchool(h.s, true);
+  };
+  inp.addEventListener('input', show);
+  inp.addEventListener('focus', show);
+  inp.addEventListener('keydown', e => {
+    if (ul.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); act = clamp(act + (e.key === 'ArrowDown' ? 1 : -1), 0, Math.max(0, hits.length - 1));
+      ul.querySelectorAll('li[data-i]').forEach(li => li.setAttribute('aria-selected', String(+li.dataset.i === act)));
+    } else if (e.key === 'Enter') { e.preventDefault(); pick(act); } else if (e.key === 'Escape') ul.hidden = true;
+  });
+  ul.addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+  inp.addEventListener('blur', () => setTimeout(() => { ul.hidden = true; }, 120));
+  // painel de recorte
+  $('#panel').addEventListener('click', e => {
+    const t = e.target.closest('[data-act]'); if (!t) return;
+    if (t.dataset.act === 'school') selectSchool(S.byId.get(t.dataset.id), true);
+    else if (t.dataset.act === 'scope') setScope(t.dataset.uf || '', t.dataset.mun || '', true);
+  });
+  // cartão da escola
+  const card = $('#card');
+  card.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]'); if (!t) return;
+    const a = t.dataset.act;
+    if (a === 'close') { closeSchool(); }
+    else if (a === 'retry') { loadDetail(S.sel); renderCard(); }
+    else if (a === 'tab') { S.tab = t.dataset.tab; renderCard(); card.querySelector(`[data-tab="${S.tab}"]`)?.focus(); }
+    else if (a === 'k') { S.plan.k = t.dataset.k === 'auto' ? null : +t.dataset.k; renderPlan(); }
+    else if (a === 'reset') { const keep = S.plan; S.plan = newPlan(); Object.assign(S.plan, { k: keep.k, budget: keep.budget, unlimited: keep.unlimited, municipal: keep.municipal }); renderPlan(); }
+  });
+  card.addEventListener('keydown', e => {
+    if (!e.target.matches('[role=tab]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const tabs = ['info', 'why', 'plan']; const i = tabs.indexOf(S.tab);
+    S.tab = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; renderCard(); card.querySelector(`[data-tab="${S.tab}"]`)?.focus();
+  });
+  card.addEventListener('input', e => { if (e.target.id === 'orc') { S.plan.budget = +e.target.value; renderPlan(); } });
+  card.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'semlimite') { S.plan.unlimited = t.checked; renderPlan(); }
+    else if (t.id === 'municipal') { S.plan.municipal = t.checked; renderPlan(); }
+    else if (t.dataset.cand != null) {
+      const a = +t.dataset.cand;
+      if (t.checked) { S.plan.fOut.delete(a); S.plan.fIn.add(a); } else { S.plan.fIn.delete(a); S.plan.fOut.add(a); }
+      renderPlan();
+    }
+  });
+  // tema e tamanho
+  const rerender = () => { heatCache.clear(); render(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+  new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.sel) renderCard(); }, 150); });
+}
+
+// ------------------------------------------------------------ ao vivo: o que o Dataflow acabou de enriquecer com a API
+const LIVE = { on: false, timer: null, data: null, erro: null, seen: new Set(), novos: new Set() };
+const liveVal = i => S.metric === 'pred' ? i.ideb_previsto : S.metric === 'obs' ? i.ideb_real
+  : (i.ideb_real == null ? null : i.ideb_real - i.ideb_previsto - S.bias);
+// escola do atlas abre o cartão; escola do fluxo (código próprio, fora do atlas) só centraliza o mapa nela
+function openLive(id) {
+  const s = S.byId.get(id); if (s) { selectSchool(s, true); return; }
+  const i = LIVE.data && LIVE.data.itens.find(x => String(x.id_escola) === id);
+  if (i && i.longitude != null) focusPoint(i.longitude, i.latitude, 8.5);
+}
+function livePos(i) { const s = S.byId.get(String(i.id_escola)); return s ? [s.lon, s.lat] : [i.longitude, i.latitude]; }
+function ago(t) {
+  const s = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 1000));
+  return s < 60 ? `há ${s} s` : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`;
+}
+function setLive(on) {
+  LIVE.on = on;
+  $('#btnAoVivo').setAttribute('aria-pressed', String(on));
+  $('#live').hidden = !on || !!S.sel;
+  clearTimeout(LIVE.timer);
+  if (on) { renderLive(); pollLive(); } else S.deck.setProps({ layers: layers() });
+}
+async function pollLive() {
+  try {
+    const r = await fetch('api/ao-vivo?minutos=60&limite=300', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const primeira = !LIVE.data;
+    LIVE.novos = new Set(primeira ? [] : d.itens.filter(i => !LIVE.seen.has(i.evento_id)).map(i => i.evento_id));
+    d.itens.forEach(i => LIVE.seen.add(i.evento_id));
+    LIVE.data = d; LIVE.erro = null;
+  } catch (e) { LIVE.erro = e.message; }
+  if (!LIVE.on) return;
+  renderLive(); S.deck.setProps({ layers: layers() });
+  LIVE.timer = setTimeout(pollLive, 5000);
+}
+function renderLive() {
+  const d = LIVE.data, box = $('#live');
+  const src = d ? (d.fonte === 'simulado' ? '<span class="src sim">simulado</span>' : `<span class="src">${esc(d.fonte)}</span>`) : '';
+  let body;
+  if (!d && !LIVE.erro) body = '<p class="note">Consultando o BigQuery…</p>';
+  else if (!d) body = '';
+  else {
+    const v = x => S.metric === 'diff' ? fmtS(liveVal(x)) : fmt(liveVal(x), S.metric === 'obs' ? 1 : 2);
+    body = `<div class="lstats">
+        <div><b>${fmt(d.total, 0)}</b><span>escolas na última hora</span></div>
+        <div><b>${fmt(d.ultimo_minuto, 0)}</b><span>no último minuto</span></div>
+        <div><b>${d.latencia_api_p50_ms == null ? '—' : fmt(d.latencia_api_p50_ms, 0)}</b><span>ms por chamada à API (mediana)</span></div>
+      </div>
+      ${d.itens.length ? `<ul>${d.itens.slice(0, 6).map(i => `<li class="${LIVE.novos.has(i.evento_id) ? 'novo' : ''}"><button type="button" data-id="${esc(i.id_escola)}">
+        <span class="n">Escola ${esc(i.id_escola)}</span><span class="v">${v(i)}</span>
+        <span class="w">${esc(i.municipio || '')} (${esc(i.sigla_uf)}) · ${ago(i.processado_em)}</span></button></li>`).join('')}</ul>`
+        : '<p class="note">Nenhuma escola enriquecida na última hora. Dispare o workflow 01 no n8n para gerar eventos.</p>'}`;
+  }
+  box.innerHTML = `<h3><i class="dot" aria-hidden="true"></i>Ao vivo ${src}</h3>${body}
+    ${LIVE.erro ? `<p class="err">Sem resposta do painel ao vivo (${esc(LIVE.erro)}). Nova tentativa em 5 s.</p>` : ''}
+    <p class="note">Pub/Sub → Dataflow → API no Cloud Run → BigQuery. Pontos com borda amarela: escolas que chegaram na última hora, coloridas por ${METRIC[S.metric].short}.</p>`;
+}
+
+// ------------------------------------------------------------ otimização do plano (mochila exata com limite de ações)
+function plan(s) {
+  const P = S.plan, A = S.D.actions;
+  const k = P.k ?? K_FAIXA[s.faixa];
+  const budget = P.unlimited ? Infinity : P.budget;
+  const cands = s.cands.filter(c => P.municipal || !A[c.a].municipal);
+  const fixed = cands.filter(c => P.fIn.has(c.a));
+  const pool = cands.filter(c => !P.fIn.has(c.a) && !P.fOut.has(c.a));
+  const fCost = fixed.reduce((a, c) => a + A[c.a].cost, 0);
+  const slots = k - fixed.length, rem = budget - fCost;
+  let best = { g: 0, c: 0, set: [] };
+  if (slots > 0 && rem >= 0) {
+    const st = [];
+    const dfs = (i, g, c) => {
+      if (g > best.g + 1e-9 || (Math.abs(g - best.g) <= 1e-9 && c < best.c)) best = { g, c, set: st.slice() };
+      if (st.length === slots) return;
+      for (let j = i; j < pool.length; j++) {
+        const x = pool[j], cc = c + A[x.a].cost;
+        if (cc > rem) continue;
+        st.push(x); dfs(j + 1, g + x.gain, cc); st.pop();
+      }
+    };
+    dfs(0, 0, 0);
+  }
+  const chosen = [...fixed, ...best.set].sort((a, b) => b.gain - a.gain);
+  const gain = chosen.reduce((a, c) => a + c.gain, 0), cost = chosen.reduce((a, c) => a + A[c.a].cost, 0);
+  return { k, budget, chosen, others: cands.filter(c => !chosen.includes(c)), gain, cost, over: fixed.length > k || fCost > budget,
+    hidden: s.cands.length - cands.length, manual: P.fIn.size + P.fOut.size > 0 };
+}
+
+// ------------------------------------------------------------ desenho
+function render() {
+  if (!S.deck) return;
+  S.deck.setProps({ layers: layers() });
+  renderLegend();
+  if (S.sel) renderCard(); else renderPanel();
+}
+function renderLegend() {
+  const m = METRIC[S.metric], B = BINS[m.kind], R = ramp();
+  let body;
+  if (S.mode === 'heat') {
+    body = `<div class="grad" style="background:linear-gradient(90deg, ${R.join(',')})"></div>
+      <div class="ticks"><span>${m.kind === 'ideb' ? '3,5 ou menos' : '−1,25 ou menos'}</span><span>${m.kind === 'ideb' ? '4,5' : '0'}</span><span>${m.kind === 'ideb' ? '5,5 ou mais' : '+1,25 ou mais'}</span></div>`;
+  } else {
+    body = `<div class="binbox"><div class="sw">${R.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+      <div class="ticks abs">${B.labels.map((t, i) => `<span style="left:${((i + 1) / R.length * 100).toFixed(2)}%">${t}</span>`).join('')}</div></div>`;
+  }
+  const what = { heat: 'Cor: média das escolas próximas, ponderada pela distância.', hex: 'Altura e cor: média das escolas de cada hexágono. Ctrl + arrastar gira o mapa.', pts: 'Cada ponto é uma escola.', uf: 'Média das escolas de cada estado.' }[S.mode];
+  const extra = m.kind === 'diff' ? ' Azul: melhor do que as condições sugerem. Vermelho: pior.' : '';
+  $('#legend').innerHTML = `<h3>${m.label}</h3>${body}<p class="note">${what}${extra}</p>`;
+}
+
+function renderPanel() {
+  const xs = scope();
+  const level = S.mun ? 'Município' : S.uf ? 'Estado' : 'País';
+  const name = S.mun ? `${S.munName[S.mun]} (${S.uf})` : S.uf ? S.ufName[S.uf] : 'Brasil';
+  const pred = avg(xs, s => s.pred), obs = avg(xs, s => s.obs);
+  const meta = xs.filter(s => s.meta != null); const hit = meta.filter(s => s.obs >= s.meta).length;
+  const above = xs.filter(s => diffc(s) > 0.25).length, below = xs.filter(s => diffc(s) < -0.25).length;
+  const crumbs = [`<button type="button" data-act="scope">Brasil</button>`];
+  if (S.uf) crumbs.push(S.mun ? `<button type="button" data-act="scope" data-uf="${S.uf}">${esc(S.ufName[S.uf])}</button>` : `<span>${esc(S.ufName[S.uf])}</span>`);
+  if (S.mun) crumbs.push(`<span>${esc(S.munName[S.mun])}</span>`);
+  const cmp = (v, ref) => { const d = v - ref; return Math.abs(d) < 0.05 ? 'igual à média do Brasil' : `${fmt(Math.abs(d))} ${d > 0 ? 'acima' : 'abaixo'} da média do Brasil`; };
+  const v = x => S.metric === 'diff' ? fmtS(x) : fmt(x, S.metric === 'obs' ? 1 : 2);
+  const row = s => `<li><button type="button" data-act="school" data-id="${s.id}"><span class="nm">Escola ${s.id}</span><span class="vv">${v(mv(s))}</span><span class="sub">${esc(s.munName)} (${s.uf}) · rede ${REDE[s.rede]}</span></button></li>`;
+  const sorted = xs.slice().sort((a, b) => mv(a) - mv(b));
+  const mlabel = METRIC[S.metric].short;
+  let lists;
+  if (xs.length <= 8) {
+    lists = `<div class="lst"><h3>Escolas ${S.mun ? 'do município' : 'do recorte'}</h3><ul class="rows">${sorted.slice().reverse().map(row).join('')}</ul></div>`;
+  } else {
+    const lowT = S.metric === 'diff' ? 'Mais abaixo do esperado' : `Menor ${mlabel}`;
+    const highT = S.metric === 'diff' ? 'Mais acima do esperado' : `Maior ${mlabel}`;
+    lists = `<div class="lst"><h3>${highT}</h3><ul class="rows">${sorted.slice(-3).reverse().map(row).join('')}</ul></div>
+      <div class="lst"><h3>${lowT}</h3><ul class="rows">${sorted.slice(0, 3).map(row).join('')}</ul></div>`;
+  }
+  $('#panel').innerHTML = `<div class="pane">
+    <div>${level !== 'País' ? `<div class="crumbs">${crumbs.join('<span aria-hidden="true">›</span>')}</div>` : ''}
+      <p class="eyebrow" style="margin-top:${level !== 'País' ? 10 : 0}px">${level}</p><h2>${esc(name)}</h2></div>
+    <div class="stats">
+      <div class="stat"><span class="l">Escolas</span><span class="v">${fmt(xs.length, 0)}</span></div>
+      <div class="stat"><span class="l">IDEB previsto, média</span><span class="v">${fmt(pred)}</span>${level !== 'País' ? `<span class="s">${cmp(pred, S.nat.pred)}</span>` : ''}</div>
+      <div class="stat"><span class="l">IDEB observado em 2019, média</span><span class="v">${fmt(obs)}</span>${level !== 'País' ? `<span class="s">${cmp(obs, S.nat.obs)}</span>` : ''}</div>
+    </div>
+    <p class="say">${meta.length ? `<b>${fmt(hit / meta.length * 100, 0)}%</b> das escolas com meta atingiram a meta do INEP em 2019. ` : ''}<b>${fmt(above, 0)}</b> ${above === 1 ? 'escola foi' : 'escolas foram'} melhor e <b>${fmt(below, 0)}</b> pior do que as condições ${xs.length === 1 ? 'dela' : 'delas'} sugerem.</p>
+    ${lists}
+    <p class="hintline">Clique numa escola no mapa (visualização Escolas) ou busque pelo código para ver o plano de melhoria.</p>
+  </div>`;
+}
+
+function renderCard() {
+  const s = S.sel; if (!s) return;
+  const tabs = [['info', 'Informações da escola'], ['why', 'Por que o modelo prevê o IDEB'], ['plan', 'Plano de melhoria']];
+  const card = $('#card');
+  const prevScroll = card.querySelector('.card-body')?.scrollTop || 0;
+  card.innerHTML = `<div class="card-head">
+      <button type="button" class="x" data-act="close" aria-label="Fechar e voltar ao painel">×</button>
+      <div><p class="eyebrow">Escola <span class="mono">${s.id}</span></p><h2>${esc(s.munName)} (${s.uf})</h2></div>
+      <div class="chips"><span class="chip">Rede ${REDE[s.rede]}</span><span class="chip">Zona ${LOC[s.loc]}</span></div>
+      <div class="tabs" role="tablist" aria-label="Detalhes da escola">${tabs.map(([k, l]) => `<button type="button" role="tab" id="tab-${k}" data-act="tab" data-tab="${k}" aria-selected="${S.tab === k}" aria-controls="tabpanel" tabindex="${S.tab === k ? 0 : -1}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="card-body" id="tabpanel" role="tabpanel" aria-labelledby="tab-${S.tab}">${S.tab === 'info' ? infoHTML(s) : S.tab === 'why' ? whyHTML(s) : `<div id="planbox" class="blk" style="gap:16px">${planHTML(s)}</div>`}</div>`;
+  if (S.tab === 'plan') card.querySelector('.card-body').scrollTop = prevScroll;
+}
+function renderPlan() {
+  const box = $('#planbox'); if (!box) return renderCard();
+  const a = document.activeElement;
+  const sel = a && box.contains(a) ? (a.id ? '#' + a.id : a.dataset.cand != null ? `[data-cand="${a.dataset.cand}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : a.dataset.act ? `[data-act="${a.dataset.act}"]` : null) : null;
+  const open = box.querySelector('details.more')?.open;
+  box.innerHTML = planHTML(S.sel);
+  if (open != null) { const d = box.querySelector('details.more'); if (d) d.open = open; }
+  if (sel) { const el = box.querySelector(sel); if (el) el.focus({ preventScroll: true }); }
+}
+
+function infoHTML(s) {
+  const peer = S.D.peers[s.peer]; const d = diffc(s);
+  const verdict = Math.abs(d) < 0.25 ? 'ficou <b>dentro do esperado</b>' : d > 0 ? `ficou <b>${fmt(d)} acima do esperado</b>` : `ficou <b>${fmt(-d)} abaixo do esperado</b>`;
+  const inseT = s.inse == null ? '' : s.inse < S.inseCut[0] ? ' (baixo)' : s.inse < S.inseCut[1] ? ' (médio)' : ' (alto)';
+  const items = Math.round(s.infra * 16);
+  return `<div class="trio">
+      <div><span class="l">Observado em 2019</span><span class="v">${fmt(s.obs, 1)}</span></div>
+      <div><span class="l">Previsto pelo modelo</span><span class="v">${fmt(s.pred)}</span></div>
+      <div><span class="l">Meta do INEP</span><span class="v">${s.meta == null ? '<span class="muted" style="font-size:1rem">sem meta</span>' : fmt(s.meta, 1)}</span></div>
+    </div>
+    <p class="lead">Olhando só para as condições da escola, o modelo previa <b>${fmt(s.pred)}</b>. Ela teve <b>${fmt(s.obs, 1)}</b>. Descontando que o modelo subestima 2019 em ${fmt(S.bias)} ponto em média, ela ${verdict}.</p>
+    <div class="blk"><h3>Comparação</h3>${dotplot(s, peer)}</div>
+    <div class="blk"><h3>Perfil</h3>
+      <dl class="dl">
+        <dt>Nível socioeconômico</dt><dd>${fmt(s.inse)}${inseT}</dd>
+        <dt>Infraestrutura</dt><dd>${items} de 16 itens básicos (faixa ${FAIXA[s.faixa]})</dd>
+        <dt>Escolas parecidas</dt><dd>${esc(peer.label)} · ${peer.n} escolas</dd>
+      </dl>
+    </div>
+`;
+}
+function dotplot(s, peer) {
+  const W = Math.max(300, Math.min(440, ($('#card').clientWidth || 440) - 38));
+  const items = [
+    { t: 'Esta escola, 2019', v: s.obs, c: css('--ink'), strong: true, d: 1 },
+    { t: 'Previsto pelo modelo', v: s.pred, c: css('--pos'), strong: true, d: 2 },
+    { t: 'Meta do INEP', v: s.meta, c: css('--ink-2'), ring: true, d: 1 },
+    { t: 'Escolas parecidas', v: peer.ideb, c: css('--muted'), d: 2 },
+    { t: 'Média do Brasil', v: S.nat.obs, c: css('--muted'), d: 2 }
+  ].filter(i => i.v != null);
+  const vals = items.map(i => i.v);
+  let lo = Math.floor((Math.min(...vals) - 0.3) * 2) / 2, hi = Math.ceil((Math.max(...vals) + 0.3) * 2) / 2;
+  if (hi - lo < 1.5) { const m = (hi + lo) / 2; lo = Math.floor((m - 0.75) * 2) / 2; hi = lo + 1.5; }
+  const step = hi - lo > 3 ? 1 : 0.5;
+  const L = 156, R = 46, T = 6, RH = 28, H = T + items.length * RH + 22;
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+  const line = css('--line'), muted = css('--muted'), ink = css('--ink'), ink2 = css('--ink-2'), surf = css('--surface');
+  let g = '';
+  for (let t = lo; t <= hi + 1e-9; t += step) {
+    g += `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - 18}" stroke="${line}"/>`;
+    g += `<text x="${x(t)}" y="${H - 4}" font-size="12" fill="${muted}" text-anchor="middle">${fmt(t, 1)}</text>`;
+  }
+  items.forEach((it, i) => {
+    const y = T + i * RH + RH / 2;
+    g += `<text x="0" y="${y + 4}" font-size="13.5" fill="${it.strong ? ink : ink2}" font-weight="${it.strong ? 700 : 400}">${it.t}</text>`;
+    g += `<circle cx="${x(it.v)}" cy="${y}" r="${it.strong ? 7 : 6}" fill="${it.ring ? surf : it.c}" stroke="${it.ring ? it.c : surf}" stroke-width="2"/>`;
+    g += `<text x="${x(it.v) + 11}" y="${y + 4}" font-size="13" font-weight="700" fill="${ink}">${fmt(it.v, it.d)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Comparação do IDEB da escola">${g}</svg>`;
+}
+
+function whyHTML(s) {
+  if (!s.contrib) return waitHTML(s);
+  const base = S.nat.pred;
+  const fam = S.D.fam.map((f, i) => ({ f, v: s.contrib[i] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const mx = Math.max(0.05, ...fam.map(x => Math.abs(x.v)));
+  const crow = x => `<div class="crow"><span class="lb">${esc(x.f)}</span><span class="tr"><span class="br ${x.v >= 0 ? 'p' : 'n'}" style="width:${(Math.abs(x.v) / mx * 50).toFixed(1)}%"></span></span><span class="vl">${fmtS(x.v)}</span></div>`;
+  const down = fam.filter(x => x.v < -0.005).sort((a, b) => a.v - b.v)[0], up = fam.filter(x => x.v > 0.005).sort((a, b) => b.v - a.v)[0];
+  return `<p class="lead">O modelo parte da escola média do atlas (<b>${fmt(base)}</b>) e soma o efeito de cada grupo de características desta escola. O resultado é <b>${fmt(s.pred)}</b>.</p>
+    <div class="contrib">
+      <div class="crow base"><span class="lb">Escola média do atlas</span><span></span><span class="vl">${fmt(base)}</span></div>
+      ${fam.map(crow).join('')}
+      <div class="crow tot"><span class="lb">Previsto para esta escola</span><span></span><span class="vl">${fmt(s.pred)}</span></div>
+    </div>
+    <p class="lead">${down ? `O que mais puxa para baixo: <b>${esc(lc(down.f))}</b> (${fmtS(down.v)}).` : ''} ${up ? `O que mais puxa para cima: <b>${esc(lc(up.f))}</b> (${fmtS(up.v)}).` : ''}</p>
+    <p class="muted small">Isto descreve como o modelo chega ao número, não as causas do resultado. Grupos como localização e nível socioeconômico não dependem da escola e por isso não entram no plano de melhoria.</p>`;
+}
+
+function planHTML(s) {
+  if (!s.cands) return waitHTML(s);
+  const A = S.D.actions, p = plan(s), P = S.plan;
+  const fin = s.pred + p.gain;
+  const kb = [1, 2, 3, 4, 5].map(k => `<button type="button" data-act="k" data-k="${k}" aria-pressed="${p.k === k}" aria-label="${k} ações">${k}</button>`).join('');
+  const row = (c, on) => {
+    const a = A[c.a];
+    return `<li class="act${on ? ' on' : ''}"><input type="checkbox" data-cand="${c.a}" ${on ? 'checked' : ''} aria-label="${esc(a.label)}">
+      <div><div class="t">${esc(a.label)}${a.municipal ? '<span class="tag">depende do município</span>' : ''}</div><div class="d">${esc(detail(a.id, c))}</div></div>
+      <div class="g">${fmtS(c.gain, 3)}<span class="c">custo ${COSTW[a.cost]}</span></div></li>`;
+  };
+  const payload = {};
+  p.chosen.forEach(c => Object.assign(payload, fieldsOf(c.id, c)));
+  const req = JSON.stringify({ instancias: [Object.assign({ id_escola: String(s.id), ano: 2019 }, payload)] }, null, 2);
+  return `
+    <p class="lead">O sistema escolhe as ações que o modelo associa ao maior ganho de IDEB, dentro do limite de ações e do orçamento. As metas vêm das 25% melhores escolas parecidas com esta.</p>
+    <div class="planhead">
+      <div class="bigdelta">${fmt(s.pred)} → ${fmt(fin)} <small>${fmtS(p.gain)}</small></div>
+      <div class="usage">${p.chosen.length} de ${p.k} ações · custo ${p.cost} ${P.unlimited ? 'pontos' : 'de ' + P.budget + ' pontos'}</div>
+    </div>
+    ${p.over ? `<div class="warn">As ações marcadas à mão passam do limite. Desmarque alguma ou aumente o limite.</div>` : ''}
+    <div class="ctrlgrid">
+      <div class="ctrlrow"><span>Quantas ações</span><span class="kbtns" role="group" aria-label="Limite de ações">${kb}</span></div>
+      <div class="ctrlrow"><span class="muted" style="font-weight:400;font-size:.9rem">Sugestão para infraestrutura ${FAIXA[s.faixa]}: ${K_FAIXA[s.faixa]} ações. ${P.k == null ? '' : '<button type="button" class="linkbtn" data-act="k" data-k="auto">Usar a sugestão</button>'}</span></div>
+      <div class="ctrlrow"><label for="orc">Orçamento</label>
+        <span class="range"><input id="orc" type="range" min="1" max="16" step="1" value="${P.budget}" ${P.unlimited ? 'disabled' : ''}><output for="orc">${P.unlimited ? 'sem limite' : P.budget + ' pontos'}</output></span></div>
+      <div class="ctrlrow"><label class="check"><input id="semlimite" type="checkbox" ${P.unlimited ? 'checked' : ''}>Sem limite</label>
+        <label class="check"><input id="municipal" type="checkbox" ${P.municipal ? 'checked' : ''}>Incluir obras do município</label></div>
+    </div>
+    <div>${bridge(s, p)}</div>
+    ${p.chosen.length ? `<ul class="acts">${p.chosen.map(c => row(c, true)).join('')}</ul>` : '<p class="muted">Nenhuma ação cabe nos limites atuais. Aumente o orçamento ou o número de ações.</p>'}
+    ${p.manual ? '<button type="button" class="linkbtn" data-act="reset">Voltar à sugestão do sistema</button>' : ''}
+    ${p.others.length ? `<details class="more" ${p.chosen.length ? '' : 'open'}><summary>Outras ações possíveis (${p.others.length})</summary><ul class="acts">${p.others.map(c => row(c, false)).join('')}</ul></details>` : ''}
+    ${p.hidden ? `<p class="muted small">${p.hidden === 1 ? '1 obra que depende do município está oculta' : p.hidden + ' obras que dependem do município estão ocultas'}.</p>` : ''}
+    <details><summary>Como ler este plano</summary><ul>
+      <li>Os ganhos são associações aprendidas pelo modelo, não efeitos comprovados.</li>
+      <li>O erro típico do modelo (±${fmt(S.D.meta.mae)}) é maior que quase todo plano. Leia como direção e ordem de grandeza.</li>
+      <li>Não entram no plano o que a escola não controla ou não deveria usar como alavanca (nível socioeconômico, localização, rede, composição das matrículas) nem itens em que o modelo aprendeu um sinal sem sentido (biblioteca, cozinha, turno noturno).</li>
+      <li>Os custos são relativos e provisórios até a integração com SimCAQ e FNDE.</li>
+    </ul></details>
+    <details><summary>Requisição para validar na API</summary>
+      <p class="muted small" style="margin:0">O produto envia o registro da gold com estes campos alterados para <span class="mono">POST /predicao</span>. Os demais campos seguem iguais.</p>
+      <pre>${esc(req)}</pre></details>`;
+}
+
+function bridge(s, p) {
+  const W = Math.max(300, Math.min(440, ($('#card').clientWidth || 440) - 38));
+  const A = S.D.actions;
+  const rows = [{ t: 'Previsto hoje', a: s.pred, b: s.pred, kind: 'dot' }];
+  let cum = s.pred;
+  p.chosen.forEach(c => { rows.push({ t: SHORT[A[c.a].id], a: cum, b: cum + c.gain, kind: 'bar', g: c.gain }); cum += c.gain; });
+  rows.push({ t: 'Com o plano', a: cum, b: cum, kind: 'dot', strong: true });
+  const refs = [{ v: s.obs, t: 'Observado 2019', dash: false }];
+  if (s.meta != null) refs.push({ v: s.meta, t: 'Meta INEP', dash: true });
+  const vals = [s.pred, cum, ...refs.map(r => r.v)];
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const padv = Math.max(0.6, hi - lo) * 0.12; lo -= padv; hi += padv;
+  const step = (hi - lo) > 2.4 ? 0.5 : (hi - lo) > 1.1 ? 0.25 : 0.1;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const L = 132, Rm = 52, T = 36, RH = 27, H = T + rows.length * RH + 24;
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - Rm);
+  const ink = css('--ink'), ink2 = css('--ink-2'), muted = css('--muted'), line = css('--line'), pos = css('--pos'), surf = css('--surface');
+  let g = '';
+  for (let t = lo; t <= hi + 1e-9; t += step) {
+    const X = x(t);
+    g += `<line x1="${X}" x2="${X}" y1="${T - 6}" y2="${H - 20}" stroke="${line}"/>`;
+    g += `<text x="${X}" y="${H - 5}" font-size="12" fill="${muted}" text-anchor="middle">${fmt(t, step < 0.25 ? 1 : 2)}</text>`;
+  }
+  const rx = refs.map(r => ({ ...r, X: x(r.v) })).sort((a, b) => a.X - b.X);
+  rx.forEach((r, i) => {
+    const close = i > 0 && Math.abs(r.X - rx[i - 1].X) < 100;
+    const y = close ? 12 : 26;
+    const anchor = r.X > W - 80 ? 'end' : r.X < L + 50 ? 'start' : 'middle';
+    g += `<line x1="${r.X}" x2="${r.X}" y1="${y + 4}" y2="${H - 20}" stroke="${ink2}" stroke-width="1.5" ${r.dash ? 'stroke-dasharray="4 3"' : ''}/>`;
+    g += `<text x="${r.X}" y="${y}" font-size="12" fill="${ink2}" text-anchor="${anchor}">${r.t} ${fmt(r.v, 1)}</text>`;
+  });
+  rows.forEach((r, i) => {
+    const y = T + i * RH + RH / 2;
+    g += `<text x="0" y="${y + 4}" font-size="13.5" fill="${r.kind === 'dot' ? ink : ink2}" font-weight="${r.kind === 'dot' ? 700 : 400}">${esc(r.t)}</text>`;
+    if (r.kind === 'bar') {
+      const x0 = x(r.a), x1 = Math.max(x(r.b), x0 + 2), rr = Math.min(4, (x1 - x0) / 2);
+      g += `<path d="M${x0},${y - 6} H${x1 - rr} Q${x1},${y - 6} ${x1},${y - 6 + rr} V${y + 6 - rr} Q${x1},${y + 6} ${x1 - rr},${y + 6} H${x0} Z" fill="${pos}"/>`;
+      g += `<line x1="${x0}" x2="${x0}" y1="${y - RH / 2 - 6}" y2="${y + 6}" stroke="${muted}"/>`;
+      g += `<text x="${x1 + 6}" y="${y + 4}" font-size="12.5" fill="${ink2}">${fmtS(r.g, 3)}</text>`;
+    } else {
+      const X = x(r.a);
+      g += `<circle cx="${X}" cy="${y}" r="${r.strong ? 7 : 6}" fill="${r.strong ? pos : ink}" stroke="${surf}" stroke-width="2"/>`;
+      g += `<text x="${X + 11}" y="${y + 4}" font-size="13.5" font-weight="700" fill="${ink}">${fmt(r.a)}</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Previsto hoje ${fmt(s.pred)}, com o plano ${fmt(cum)}">${g}</svg>`;
+}
+})();
+</script>
+</body>
+</html>

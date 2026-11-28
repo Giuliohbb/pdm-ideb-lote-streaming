@@ -1,0 +1,2 @@
+# Mesma versão no lançador (Flex Template ou máquina local) e nos workers do Dataflow.
+apache-beam[gcp]==2.77.0

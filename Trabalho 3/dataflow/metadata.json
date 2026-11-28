@@ -1,0 +1,112 @@
+{
+  "name": "ideb-predicao",
+  "description": "Trabalho 3 PDM/UFG. Lê as escolas prontas do Pub/Sub, chama a API de predição no Cloud Run em lotes, anexa a predição ao evento e grava no BigQuery (silver, dead letter e métricas por janela).",
+  "streaming": true,
+  "parameters": [
+    {
+      "name": "assinatura",
+      "label": "Assinatura do Pub/Sub",
+      "helpText": "projects/PROJETO/subscriptions/sub-escolas-prontas-dataflow",
+      "isOptional": false,
+      "regexes": [
+        "^projects/[^/]+/subscriptions/[^/]+$"
+      ]
+    },
+    {
+      "name": "url_api",
+      "label": "URL da API de predição",
+      "helpText": "URL base do serviço api-ideb no Cloud Run (sem barra no fim)",
+      "isOptional": false,
+      "regexes": [
+        "^https://.+[^/]$"
+      ]
+    },
+    {
+      "name": "tabela_predicoes",
+      "label": "Tabela de predições",
+      "helpText": "PROJETO:DATASET.silver_predicoes_stream",
+      "isOptional": false
+    },
+    {
+      "name": "tabela_dlq",
+      "label": "Tabela de dead letter",
+      "helpText": "PROJETO:DATASET.dlq_predicoes_stream",
+      "isOptional": false
+    },
+    {
+      "name": "tabela_janelas",
+      "label": "Tabela de métricas por janela",
+      "helpText": "PROJETO:DATASET.gold_metricas_janela_stream",
+      "isOptional": false
+    },
+    {
+      "name": "api_autenticacao",
+      "label": "Autenticação na API",
+      "helpText": "nenhuma (API pública) ou id_token (API privada; a conta do Dataflow precisa de roles/run.invoker)",
+      "isOptional": true,
+      "regexes": [
+        "^(nenhuma|id_token)$"
+      ]
+    },
+    {
+      "name": "api_timeout_s",
+      "label": "Tempo limite por chamada (s)",
+      "helpText": "Padrão 10",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9.]+$"
+      ]
+    },
+    {
+      "name": "api_tentativas",
+      "label": "Tentativas por chamada",
+      "helpText": "Padrão 4 (429 e 5xx com espera exponencial)",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9]+$"
+      ]
+    },
+    {
+      "name": "lote_tamanho",
+      "label": "Escolas por requisição",
+      "helpText": "Padrão 50",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9]+$"
+      ]
+    },
+    {
+      "name": "lote_espera_s",
+      "label": "Espera máxima para fechar um lote (s)",
+      "helpText": "Padrão 2",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9.]+$"
+      ]
+    },
+    {
+      "name": "fragmentos",
+      "label": "Chaves de paralelismo dos lotes",
+      "helpText": "Padrão 4",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9]+$"
+      ]
+    },
+    {
+      "name": "janela_s",
+      "label": "Tamanho da janela de métricas (s)",
+      "helpText": "Padrão 60",
+      "isOptional": true,
+      "regexes": [
+        "^[0-9]+$"
+      ]
+    },
+    {
+      "name": "rotulo_execucao",
+      "label": "Rótulo da execução",
+      "helpText": "Gravado em cada linha (rotulo_execucao)",
+      "isOptional": true
+    }
+  ]
+}

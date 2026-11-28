@@ -1,0 +1,50 @@
+flowchart LR
+  N8N{{"n8n 2.46 na VM e2-small<br/>acesso por IAP, sem chave<br/>6 workflows"}}
+
+  subgraph T2["Ingestão e limpeza (Trabalho 2)"]
+    direction TB
+    PROD["Cloud Run Job<br/>produtor-ideb"] --> TB[("Pub/Sub<br/>ideb-bronze-eventos")]
+    TB -->|push OIDC| LIMP["Cloud Run<br/>limpeza-ideb"]
+    TB -->|assinatura BigQuery| BRZ[("bronze_stream_eventos")]
+    LIMP --> SIL[("silver_stream_* (5)")]
+    SIL --> GOLD["Cloud Run Job gold-ideb<br/>MERGE a cada 30 s"]
+    GOLD --> GST[("gold_ideb_features_stream")]
+  end
+
+  subgraph T3["Tempo real enriquecido (Trabalho 3)"]
+    direction TB
+    TP[("Pub/Sub<br/>ideb-escolas-prontas")]
+    DF["Dataflow ideb-predicao<br/>valida contrato, lotes de 50,<br/>retry com backoff, dead letter"]
+    API["Cloud Run api-ideb<br/>modelo_ideb v2"]
+    SP[("silver_predicoes_stream")]
+    DLQ[("dlq_predicoes_stream")]
+    JAN[("gold_metricas_janela_stream<br/>janelas de 60 s por UF")]
+    TP --> DF
+    DF <-->|"POST /predicao"| API
+    DF --> SP
+    DF --> DLQ
+    DF --> JAN
+  end
+
+  subgraph T1["Lote (Trabalho 1)"]
+    direction TB
+    GL[("gold_ideb_features<br/>2013, 2015, 2019")] --> MOD["modelo_ideb<br/>BigQuery ML"]
+  end
+
+  GOLD -->|"evento escola_pronta"| TP
+  MOD -->|"ML.PREDICT<br/>sp_predicoes_lote"| GP[("gold_predicoes_ideb<br/>streaming_api + lote_bqml")]
+  SP -->|sp_merge_gold_predicoes| GP
+  GP --> AJ["Cloud Run Job<br/>atlas-preparar"] --> ATL["Cloud Run atlas-ideb<br/>Atlas do IDEB previsto"]
+  SP -->|"vw_predicoes_ao_vivo<br/>a cada 5 s"| ATL
+
+  N8N -.->|"01 dispara"| PROD
+  N8N -.->|"04 liga e drena"| DF
+  N8N -.->|"03 saúde a cada 5 min"| API
+  N8N -.->|"02 e 05 CALL sp_*"| GP
+  N8N -.->|"06 republica"| TP
+  N8N -.->|"grava"| OPS[("ops_saude_servicos<br/>ops_execucoes")]
+
+  classDef novo fill:#e1ece6,stroke:#1d5b49,color:#111613;
+  classDef orq fill:#fbf1dc,stroke:#6b4a00,color:#111613;
+  class TP,DF,SP,DLQ,JAN,GP,AJ,ATL,OPS novo;
+  class N8N orq;
