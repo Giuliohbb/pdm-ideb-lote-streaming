@@ -6,9 +6,13 @@
 
 O Atlas foi publicado com **29.638 escolas reais de 2019**. A preparação final `atlas-preparar-l9tfm` terminou com sucesso às 21:43:22 UTC (18:43:22 de Brasília). Na validação dos dados, a diferença máxima entre o recálculo com os pesos e `ML.PREDICT` foi aproximadamente 2,25e-13. Essa conferência é distinta da comparação entre a API TensorFlow e BQML no streaming. [Evidências e relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md).
 
+**Demonstração em 01/12:** o painel foi conferido com fonte **BIGQUERY**, indicadores de 58 na última hora e 26 no último minuto, mediana de 100 ms por chamada à API e pontos com borda amarela. A [captura](../evidencias/t3/15_atlas_ao_vivo.png) foi salva e o novo Dataflow foi drenado, terminando com zero workers. Veja o [registro e os limites da medição](../evidencias/t3/validacao_demonstracao_2026-12-01.md).
+
 O painel **Ao vivo** mostra a última hora de eventos. Depois de drenar o Dataflow e passar essa janela, deixar de mostrar pontos recentes é esperado; o mapa histórico permanece disponível.
 
-**HTML corrigido localmente:** a fonte agora se chama `docs/arquitetura/arquitetura_interativa.html`, com cópia externa idêntica e links para `Trabalho%203/` no GitHub. `infra/t3/40_atlas.sh` copia a fonte para `web/arquitetura/index.html` durante o build, mantendo `/arquitetura/`. As 19 verificações locais passaram após a renomeação, incluindo essa rota. **A atualização dos links ainda não foi republicada no Cloud Run**; é necessário publicar os arquivos na `main` e implantar a nova imagem para conferir o caminho público completo.
+**HTML corrigido localmente:** a fonte agora se chama `docs/arquitetura/arquitetura_interativa.html`, com cópia externa idêntica e links para `Trabalho%203/` no GitHub. `infra/t3/40_atlas.sh` copia a fonte para `web/arquitetura/index.html` durante o build, mantendo `/arquitetura/`. As 19 verificações locais passaram após a renomeação, incluindo essa rota. **Atualização publicada em 01/12/2026:** a revisão `atlas-ideb-html95c75a0` recebeu inicialmente 100% do tráfego, e o HTML público foi comparado byte a byte com o arquivo do commit `95c75a0`. As seis rotas verificadas responderam HTTP 200. [Registro da implantação e dos links](../evidencias/t3/publicacao_atlas_2026-12-01.md).
+
+**Republicação do WhatsApp em 01/12 às 17:16 de Brasília:** a revisão `atlas-ideb-wa20261201201150` recebe 100% do tráfego. O HTML público está idêntico às duas cópias locais e mostra WhatsApp via Evolution API; seis rotas responderam HTTP 200. [Registro da republicação](../evidencias/t3/publicacao_atlas_whatsapp_2026-12-01.md) e [validação da notificação](../evidencias/t3/validacao_whatsapp_2026-12-01.md).
 
 A POC do mapa virou um serviço de verdade, que é o front-end do requisito "salvar no BigQuery ou disponibilizar para um front-end": o Dataflow grava no BigQuery e o Atlas mostra, a cada 5 segundos, as escolas que acabaram de ser enriquecidas pela API.
 

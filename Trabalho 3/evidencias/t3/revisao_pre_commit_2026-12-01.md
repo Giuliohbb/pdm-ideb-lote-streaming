@@ -2,6 +2,8 @@
 
 Escopo: alterações locais do Trabalho 3 sobre o commit `3481323`, arquivos novos de evidência e a entrada do repositório. A revisão não criou commit, não fez push e não alterou recursos no GCP.
 
+> Registro histórico da revisão anterior ao commit `95c75a0`. Depois desta revisão, o código foi publicado, o [HTML entrou no Atlas](publicacao_atlas_2026-12-01.md) e os [15 prints e o encerramento de 01/12](validacao_demonstracao_2026-12-01.md) foram documentados. As pendências abaixo descrevem o momento original da revisão; o estado atualizado está no [índice](LEIAME.md).
+
 ## Resultado
 
 Não foram encontrados bloqueios nas alterações revisadas após os ajustes abaixo. A revisão está pronta para o commit do código e da documentação; PDF, capturas da apresentação e publicação do HTML no Atlas continuam como etapas separadas da entrega.

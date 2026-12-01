@@ -1,6 +1,6 @@
 # Manual da equipe: entregar e validar o Trabalho 2 de ponta a ponta
 
-> **Trabalho 3:** o passo a passo da nova entrega (Dataflow, n8n e Atlas) está em [docs/PLANO_TRABALHO3.md](docs/PLANO_TRABALHO3.md). Este manual preserva os procedimentos e o histórico do Trabalho 2. O T3 já foi implantado e validado em 30/11/2026: consulte o [relatório atual](evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md) antes de repetir implantação, exportação do modelo ou limpeza de tabelas. O próximo ensaio do T3 usa replay explícito, sem exigir zerar o ambiente.
+> **Trabalho 3:** para executar e testar a implantação atual, siga o [guia operacional da equipe](docs/GUIA_EXECUCAO_EQUIPE.md). O [plano de entrega](docs/PLANO_TRABALHO3.md) reúne requisitos e planejamento. Este manual preserva os procedimentos e o histórico do Trabalho 2. O T3 já foi implantado e validado em 30/11/2026: consulte o [histórico atualizado até 01/12](docs/HISTORICO_TRABALHO3.md) antes de repetir implantação, exportação do modelo ou limpeza de tabelas. O próximo ensaio do T3 usa replay explícito, sem exigir zerar o ambiente.
 
 Este manual leva a equipe do repositório até a apresentação. Siga as partes na ordem. Cada passo diz o comando, quanto tempo leva e o que conferir antes de seguir. As partes A a E se fazem uma vez, com calma, dias antes. A parte F é o ensaio geral. A parte H é o dia da apresentação.
 

@@ -13,8 +13,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -420,
-        -440
+        -416,
+        -448
       ]
     },
     {
@@ -33,7 +33,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -400,
+        -528,
         -80
       ]
     },
@@ -44,7 +44,7 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -400,
+        -528,
         80
       ]
     },
@@ -91,7 +91,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -180,
+        -304,
         0
       ]
     },
@@ -116,7 +116,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        -96,
         0
       ],
       "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
@@ -140,7 +140,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        220,
+        96,
         0
       ]
     },
@@ -172,7 +172,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        420,
+        304,
         0
       ]
     },
@@ -204,7 +204,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        620,
+        496,
         0
       ]
     },
@@ -236,7 +236,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
+        672,
         0
       ]
     },
@@ -268,7 +268,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        820,
+        832,
         0
       ]
     },
@@ -303,20 +303,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
+        1024,
         0
       ]
     },
     {
       "parameters": {
-        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst janelaDemo = String($env.JANELA_DEMO || 'nao') === 'sim';\nconst linhas = [];\nconst add = (componente, status, detalhe) => linhas.push({ componente, status, detalhe: String(detalhe).slice(0, 1000) });\n\n// 1. API de predição\nconst api = $('API /saude').first().json;\nadd('api-ideb /saude', api.statusCode === 200 ? 'ok' : 'falha', `HTTP ${api.statusCode} ${JSON.stringify(api.body || '').slice(0, 200)}`);\n\n// 2. Serviços do Cloud Run\nconst servicos = (($('Cloud Run: serviços').first().json.body || {}).services) || [];\nfor (const [nome, obrigatorio] of [['api-ideb', true], ['limpeza-ideb', true], ['atlas-ideb', false]]) {\n  const s = servicos.find(x => (x.name || '').endsWith('/services/' + nome));\n  if (!s) { add('cloud run ' + nome, obrigatorio ? 'falha' : 'alerta', 'serviço não encontrado'); continue; }\n  const estado = (s.terminalCondition || {}).state;\n  add('cloud run ' + nome, estado === 'CONDITION_SUCCEEDED' ? 'ok' : 'falha', `${estado} rev ${s.latestReadyRevision || ''}`.trim());\n}\n\n// 3. Jobs do Cloud Run: falha se a última execução falhou; a gold também precisa estar rodando na demonstração\nconst jobs = (($('Cloud Run: jobs').first().json.body || {}).jobs) || [];\nconst execsGold = (($('Gold: execuções').first().json.body || {}).executions) || [];\nconst goldRodando = execsGold.filter(e => !e.completionTime);\nconst goldParada = goldRodando.length === 0;\nfor (const nome of ['gold-ideb', 'produtor-ideb', 'atlas-preparar']) {\n  const j = jobs.find(x => (x.name || '').endsWith('/jobs/' + nome));\n  if (!j) { add('job ' + nome, 'alerta', 'job não encontrado'); continue; }\n  const e = j.latestCreatedExecution || {};\n  const st = e.completionStatus || 'sem execução';\n  if (nome === 'gold-ideb') {\n    const ultimaFalhou = goldParada && execsGold[0] && (execsGold[0].failedCount || 0) > 0;\n    const status = ultimaFalhou ? 'falha' : (goldParada && janelaDemo ? 'alerta' : 'ok');\n    add('job gold-ideb', status, goldParada ? `parada; última execução ${execsGold[0] ? execsGold[0].completionTime : 'nenhuma'}`\n                                            : `rodando desde ${goldRodando[0].startTime || goldRodando[0].createTime}`);\n    continue;\n  }\n  add('job ' + nome, st === 'EXECUTION_FAILED' ? 'falha' : 'ok', `${st} ${e.completionTime || e.createTime || ''}`.trim());\n}\n\n// 4. Dataflow\nconst df = (($('Dataflow: jobs ativos').first().json.body || {}).jobs) || [];\nconst ativo = df.find(j => (j.name || '').startsWith('ideb-predicao') && j.currentState === 'JOB_STATE_RUNNING');\nadd('dataflow ideb-predicao', ativo ? 'ok' : (janelaDemo ? 'falha' : 'alerta'),\n    ativo ? `${ativo.name} desde ${ativo.startTime}` : 'nenhum job ideb-predicao rodando');\n\n// 5. Checagens no BigQuery\nconst bq = $('BigQuery: checagens').first().json;\nif (bq.statusCode !== 200) add('bigquery checagens', 'falha', JSON.stringify(bq.body).slice(0, 300));\nfor (const c of linhasBQ(bq)) {\n  // sem Dataflow ligado, escolas sem predição são esperadas fora da janela de demonstração\n  const st = (c.checagem === 'versoes_gold_sem_predicao' && !ativo && !janelaDemo) ? 'ok' : c.status;\n  add('bigquery ' + c.checagem, st, `${c.valor} (limite ${c.limite})`);\n}\n\nconst falhas = linhas.filter(l => l.status === 'falha');\nconst alertas = linhas.filter(l => l.status === 'alerta');\nconst quando = new Date().toISOString();\nreturn [{ json: {\n  linhas, falhas: falhas.length, alertas: alertas.length, verificado_em: quando,\n  alertar: (falhas.length > 0) && !!$env.ALERTA_WEBHOOK_URL,\n  remediar_gold: String($env.AUTO_REMEDIAR || 'nao') === 'sim' && janelaDemo && goldParada,\n  texto: `[IDEB · saúde] ${falhas.length} falha(s), ${alertas.length} alerta(s) em ${quando}: ` +\n         falhas.concat(alertas).map(l => `${l.componente}: ${l.detalhe}`).join(' | '),\n}}];\n"
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst janelaDemo = String($env.JANELA_DEMO || 'nao') === 'sim';\nconst linhas = [];\nconst add = (componente, status, detalhe) => linhas.push({ componente, status, detalhe: String(detalhe).slice(0, 1000) });\n\n// 1. API de predição\nconst api = $('API /saude').first().json;\nadd('api-ideb /saude', api.statusCode === 200 ? 'ok' : 'falha', `HTTP ${api.statusCode} ${JSON.stringify(api.body || '').slice(0, 200)}`);\n\n// 2. Serviços do Cloud Run\nconst servicos = (($('Cloud Run: serviços').first().json.body || {}).services) || [];\nfor (const [nome, obrigatorio] of [['api-ideb', true], ['limpeza-ideb', true], ['atlas-ideb', false]]) {\n  const s = servicos.find(x => (x.name || '').endsWith('/services/' + nome));\n  if (!s) { add('cloud run ' + nome, obrigatorio ? 'falha' : 'alerta', 'serviço não encontrado'); continue; }\n  const estado = (s.terminalCondition || {}).state;\n  add('cloud run ' + nome, estado === 'CONDITION_SUCCEEDED' ? 'ok' : 'falha', `${estado} rev ${s.latestReadyRevision || ''}`.trim());\n}\n\n// 3. Jobs do Cloud Run: falha se a última execução falhou; a gold também precisa estar rodando na demonstração\nconst jobs = (($('Cloud Run: jobs').first().json.body || {}).jobs) || [];\nconst execsGold = (($('Gold: execuções').first().json.body || {}).executions) || [];\nconst goldRodando = execsGold.filter(e => !e.completionTime);\nconst goldParada = goldRodando.length === 0;\nfor (const nome of ['gold-ideb', 'produtor-ideb', 'atlas-preparar']) {\n  const j = jobs.find(x => (x.name || '').endsWith('/jobs/' + nome));\n  if (!j) { add('job ' + nome, 'alerta', 'job não encontrado'); continue; }\n  const e = j.latestCreatedExecution || {};\n  const st = e.completionStatus || 'sem execução';\n  if (nome === 'gold-ideb') {\n    const ultimaFalhou = goldParada && execsGold[0] && (execsGold[0].failedCount || 0) > 0;\n    const status = ultimaFalhou ? 'falha' : (goldParada && janelaDemo ? 'alerta' : 'ok');\n    add('job gold-ideb', status, goldParada ? `parada; última execução ${execsGold[0] ? execsGold[0].completionTime : 'nenhuma'}`\n                                            : `rodando desde ${goldRodando[0].startTime || goldRodando[0].createTime}`);\n    continue;\n  }\n  add('job ' + nome, st === 'EXECUTION_FAILED' ? 'falha' : 'ok', `${st} ${e.completionTime || e.createTime || ''}`.trim());\n}\n\n// 4. Dataflow\nconst df = (($('Dataflow: jobs ativos').first().json.body || {}).jobs) || [];\nconst ativo = df.find(j => (j.name || '').startsWith('ideb-predicao') && j.currentState === 'JOB_STATE_RUNNING');\nadd('dataflow ideb-predicao', ativo ? 'ok' : (janelaDemo ? 'falha' : 'alerta'),\n    ativo ? `${ativo.name} desde ${ativo.startTime}` : 'nenhum job ideb-predicao rodando');\n\n// 5. Checagens no BigQuery\nconst bq = $('BigQuery: checagens').first().json;\nif (bq.statusCode !== 200) add('bigquery checagens', 'falha', JSON.stringify(bq.body).slice(0, 300));\nfor (const c of linhasBQ(bq)) {\n  // sem Dataflow ligado, escolas sem predição são esperadas fora da janela de demonstração\n  const st = (c.checagem === 'versoes_gold_sem_predicao' && !ativo && !janelaDemo) ? 'ok' : c.status;\n  add('bigquery ' + c.checagem, st, `${c.valor} (limite ${c.limite})`);\n}\n\nconst falhas = linhas.filter(l => l.status === 'falha');\nconst alertas = linhas.filter(l => l.status === 'alerta');\nconst quando = new Date().toISOString();\nreturn [{ json: {\n  linhas, falhas: falhas.length, alertas: alertas.length, verificado_em: quando,\n  alertar: falhas.length > 0,\n  remediar_gold: String($env.AUTO_REMEDIAR || 'nao') === 'sim' && janelaDemo && goldParada,\n  texto: `[IDEB · saúde] ${falhas.length} falha(s), ${alertas.length} alerta(s) em ${quando}: ` +\n         falhas.concat(alertas).map(l => `${l.componente}: ${l.detalhe}`).join(' | '),\n}}];\n"
       },
       "id": "e9bb12cc-ad6a-594f-83b7-ea6718386a92",
       "name": "Avaliar saúde",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1220,
+        1232,
         0
       ],
       "notes": "Consolida as verificações em linhas de status",
@@ -353,7 +353,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1460,
+        1472,
         -160
       ],
       "notes": "Histórico em ops_saude_servicos",
@@ -389,37 +389,34 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1460,
+        1472,
         0
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ALERTA_WEBHOOK_URL }}",
-        "options": {
-          "timeout": 30000,
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        },
+        "url": "={{ $env.WHATSAPP_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ content: $('Avaliar saúde').first().json.texto, text: $('Avaliar saúde').first().json.texto }) }}"
+        "jsonBody": "={{ ({ number: $env.WHATSAPP_DESTINATARIO, text: $json.texto, linkPreview: true }) }}",
+        "options": {}
       },
-      "id": "b99d69db-b446-537c-9ae5-67a00c61e439",
-      "name": "Enviar alerta",
+      "id": "c56ba242-58e7-46d4-9c2e-b33d923ef0f6",
+      "name": "Envio da mensagem para o zap",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "typeVersion": 4.4,
       "position": [
         1680,
-        -40
+        -16
       ],
-      "notes": "Webhook do Discord (campo content) ou do Slack/Google Chat (campo text)",
-      "notesInFlow": true
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "EVO - IGOR"
+        }
+      }
     },
     {
       "parameters": {
@@ -451,7 +448,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1460,
+        1472,
         160
       ]
     },
@@ -487,7 +484,7 @@
       "typeVersion": 4.2,
       "position": [
         1680,
-        140
+        144
       ],
       "notes": "Autorremediação (AUTO_REMEDIAR=sim e JANELA_DEMO=sim)",
       "notesInFlow": true
@@ -629,7 +626,7 @@
       "main": [
         [
           {
-            "node": "Enviar alerta",
+            "node": "Envio da mensagem para o zap",
             "type": "main",
             "index": 0
           }
@@ -653,7 +650,8 @@
     "executionOrder": "v1",
     "timezone": "America/Sao_Paulo",
     "saveManualExecutions": true,
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "binaryMode": "separate"
   },
   "pinData": {},
   "meta": {

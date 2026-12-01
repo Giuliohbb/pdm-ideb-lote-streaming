@@ -5,12 +5,14 @@ Execuções feitas pelo painel do n8n na VM `n8n-ideb`, com verificações indep
 
 | Fluxo | Resultado observado |
 | --- | --- |
-| 01 — Eventos | Replay das escolas 0 a 49, com `pular_escolas=0`. Produtor `produtor-ideb-px8tm`: 1.745 mensagens, zero falhas, 43,7 s de publicação. Fluxo concluído em 1 min 33,315 s; auditoria confirmou Dataflow ativo e 1.855 predições nos cinco minutos anteriores. |
+| 01 — Eventos | Replay das escolas 0 a 49, com `pular_escolas=0`. Produtor `produtor-ideb-px8tm`: 1.745 mensagens, zero falhas, 43,7 s de publicação. Fluxo concluído em 1 min 32,399 s (duração da execução #17 conferida na interface em 01/12); auditoria confirmou Dataflow ativo e 1.855 predições nos cinco minutos anteriores. |
 | 02 — Lote diário | Predições BQML, consolidação de 1.825 escolas do streaming e preparação do Atlas. As cinco checagens de qualidade passaram após o processamento. |
 | 03 — Saúde | Execução manual concluída em 6,195 s; registros no BigQuery confirmaram os serviços. O alerta de Dataflow parado, antes do lançamento, era esperado. |
 | 04 — Dataflow | Lançamento real e drenagem completa, estado final `JOB_STATE_DRAINED`. Job: `2026-11-30_13_30_25-15992760489537240360`, nome `ideb-predicao-202611302130`. |
 | 05 — Lote completo | `sp_lote_silver_gold` e `sp_predicoes_lote` concluídos; fluxo em 1 min 8,064 s. Contagens mantidas: 26.534 escolas em 2013, 28.826 em 2015 e 29.638 em 2019. |
 | 06 — Dead letter | Fila vazia terminou normalmente. Caso controlado republicou um evento, registrou a execução 15 e gerou uma predição real pelo Dataflow. |
+
+**Retificação em 01/12:** o resumo inicial registrava 1 min 33,315 s para o fluxo 01. A duração foi ajustada para 1 min 32,399 s, exibida pela execução #17 na interface e registrada no [print](04_n8n_fluxo01_execucao.png); a causa da diferença do registro anterior não foi determinada. Os resultados de processamento permanecem os mesmos.
 
 ## Consistência e tratamento de erros
 
@@ -38,7 +40,7 @@ Execuções feitas pelo painel do n8n na VM `n8n-ideb`, com verificações indep
 - Os workflows 01 e 04 foram reimportados com seus parâmetros padrão após os testes: `pular_escolas=-1` e `acao=iniciar`.
 - O n8n permanece na VM e os agendamentos permanecem disponíveis. A URL de visualização do Cloud Shell depende do túnel SSH estar aberto.
 - Para repetir o envio com os dados atuais, escolha explicitamente `pular_escolas=0`: o avanço automático já alcançou as 2.000 escolas. O teste não zerou as tabelas existentes.
-- `ALERTA_WEBHOOK_URL` continua vazio: não houve teste de envio externo de alertas.
+- Em 30/11, `ALERTA_WEBHOOK_URL` estava vazio: não houve teste de envio externo naquela validação. Posteriormente, em 01/12, o envio pelo WhatsApp no fluxo 03 teve recebimento confirmado; ver [registro separado](validacao_whatsapp_2026-12-01.md).
 
 As 19 evidências baixadas do Cloud Shell estão na pasta local `validacao_2026-11-30/`, ao lado deste relatório. Os arquivos `dataflow_estado_final.json`, `dataflow_metricas_finais.json`, `comparacao_gold_atual.txt` e `n8n_execucoes_real.json` sustentam os resultados acima. A auditoria contém também as tentativas anteriores que levaram às correções; o último registro de cada etapa foi conferido.
 

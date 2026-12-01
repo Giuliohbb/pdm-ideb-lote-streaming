@@ -22,6 +22,10 @@ Evidências: [relatório completo](../evidencias/t3/validacao_fluxos_dataflow_20
 
 Pipeline Apache Beam 2.77.0 (Python) que atende o núcleo do Trabalho 3: consome eventos do Pub/Sub, faz chamadas HTTP à API de predição no Cloud Run durante o processamento, anexa o resultado ao payload e grava no BigQuery.
 
+## Demonstração e encerramento em 01/12/2026
+
+Um novo replay de 50 escolas foi mostrado no Atlas Ao vivo. O Dataflow `ideb-predicao-202612011807` terminou **Drained, com zero workers**, e a execução contínua `gold-ideb-9xqjj` foi cancelada separadamente, com **zero tarefas em execução**. Os padrões restaurados em 30/11 não comprovam os valores salvos após a demonstração de hoje: conferir 01/04 antes do próximo ensaio. [Registro completo](../evidencias/t3/validacao_demonstracao_2026-12-01.md) e [15 prints](../evidencias/t3/LEIAME.md#as-15-capturas-para-a-entrega).
+
 ## O que entra e o que sai
 
 **Entrada:** assinatura `sub-escolas-prontas-dataflow` do tópico `ideb-escolas-prontas`. Cada mensagem é publicada pelo job `gold-ideb` quando uma escola fica completa na gold de streaming ou muda de versão:

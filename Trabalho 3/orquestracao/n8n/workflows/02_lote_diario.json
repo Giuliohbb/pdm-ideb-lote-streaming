@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 02 · Lote diário\nTodo dia às 3 h (e quando executado à mão):\n1. **Inferência em lote** no BigQuery ML para a gold histórica de 2019;\n2. **MERGE** das predições do streaming na `gold_predicoes_ideb`;\n3. **Checagens de qualidade**;\n4. **Atlas**: dispara o Cloud Run Job que recalcula os dados do mapa.\nAlerta no webhook se algo falhar.",
+        "content": "## 02 · Lote diário\nTodo dia às 3 h (e quando executado à mão):\n1. **Inferência em lote** no BigQuery ML para a gold histórica de 2019;\n2. **MERGE** das predições do streaming na `gold_predicoes_ideb`;\n3. **Checagens de qualidade**;\n4. **Atlas**: dispara o Cloud Run Job que recalcula os dados do mapa.\nAlerta pelo WhatsApp se algo falhar.",
         "width": 520,
         "height": 300,
         "color": 4
@@ -13,7 +13,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -420,
+        -416,
         -400
       ]
     },
@@ -85,7 +85,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -180,
+        -176,
         0
       ]
     },
@@ -110,7 +110,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        32,
         0
       ],
       "notes": "Token OAuth da conta de serviço da VM, direto do metadata server. Nenhuma chave JSON guardada no n8n."
@@ -146,7 +146,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        220,
+        224,
         0
       ],
       "notes": "ML.PREDICT na gold histórica",
@@ -183,7 +183,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
+        448,
         0
       ],
       "notes": "MERGE do streaming (API) na gold",
@@ -220,7 +220,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        672,
         0
       ]
     },
@@ -263,14 +263,14 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst etapa = (nome, no) => {\n  const r = $(no).first().json;\n  const ok = r.statusCode === 200 && (!r.body || r.body.jobComplete !== false);\n  const linhas = linhasBQ(r);\n  const det = r.statusCode !== 200 ? JSON.stringify(r.body).slice(0, 300) : (linhas.length ? JSON.stringify(linhas[0]) : 'ok');\n  return { etapa: nome, status: ok ? 'ok' : 'falha', detalhe: det };\n};\nconst etapas = [\n  etapa('predicoes do lote (BigQuery ML)', 'Predições do lote (BigQuery ML)'),\n  etapa('merge da gold de predicoes', 'Consolidar gold de predições'),\n  etapa('atlas-preparar', 'Atlas: preparar dados'),\n];\nconst checagens = linhasBQ($('Checagens de qualidade').first().json);\nfor (const c of checagens) etapas.push({ etapa: 'checagem ' + c.checagem, status: c.status, detalhe: `${c.valor} (limite ${c.limite})` });\nconst problemas = etapas.filter(e => e.status !== 'ok');\nreturn [{ json: { etapas, alertar: problemas.length > 0 && !!$env.ALERTA_WEBHOOK_URL,\n  texto: `[IDEB · lote diário] ${problemas.length} problema(s): ` + problemas.map(p => `${p.etapa}: ${p.detalhe}`).join(' | ') } }];\n"
+        "jsCode": "\n// Converte a resposta do jobs.query do BigQuery em objetos {coluna: valor}\nfunction linhasBQ(resp) {\n  const corpo = resp.body || resp;\n  if (!corpo || !corpo.schema || !corpo.rows) return [];\n  const cols = corpo.schema.fields.map(f => f.name);\n  return corpo.rows.map(r => Object.fromEntries(r.f.map((c, i) => [cols[i], c.v])));\n}\n\nconst etapa = (nome, no) => {\n  const r = $(no).first().json;\n  const ok = r.statusCode === 200 && (!r.body || r.body.jobComplete !== false);\n  const linhas = linhasBQ(r);\n  const det = r.statusCode !== 200 ? JSON.stringify(r.body).slice(0, 300) : (linhas.length ? JSON.stringify(linhas[0]) : 'ok');\n  return { etapa: nome, status: ok ? 'ok' : 'falha', detalhe: det };\n};\nconst etapas = [\n  etapa('predicoes do lote (BigQuery ML)', 'Predições do lote (BigQuery ML)'),\n  etapa('merge da gold de predicoes', 'Consolidar gold de predições'),\n  etapa('atlas-preparar', 'Atlas: preparar dados'),\n];\nconst checagens = linhasBQ($('Checagens de qualidade').first().json);\nfor (const c of checagens) etapas.push({ etapa: 'checagem ' + c.checagem, status: c.status, detalhe: `${c.valor} (limite ${c.limite})` });\nconst problemas = etapas.filter(e => e.status !== 'ok');\nreturn [{ json: { etapas, alertar: problemas.length > 0,\n  texto: `[IDEB · lote diário] ${problemas.length} problema(s): ` + problemas.map(p => `${p.etapa}: ${p.detalhe}`).join(' | ') } }];\n"
       },
       "id": "2f1d099e-38da-587e-9897-960ac93f0d70",
       "name": "Resumo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1104,
         0
       ]
     },
@@ -305,8 +305,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
-        -100
+        1328,
+        -96
       ],
       "notes": "Trilha da execução no BigQuery (ops_execucoes)",
       "notesInFlow": true
@@ -341,37 +341,34 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1320,
-        100
+        1328,
+        112
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ALERTA_WEBHOOK_URL }}",
-        "options": {
-          "timeout": 30000,
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        },
+        "url": "={{ $env.WHATSAPP_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ content: $json.texto, text: $json.texto }) }}"
+        "jsonBody": "={{ ({ number: $env.WHATSAPP_DESTINATARIO, text: $json.texto, linkPreview: true }) }}",
+        "options": {}
       },
-      "id": "927ea705-e553-529a-9f24-2eb0e4ab81cd",
-      "name": "Enviar alerta",
+      "id": "c1256a71-4e03-4d22-b9d9-8759ee8bcfad",
+      "name": "Envio da mensagem para o zap",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "typeVersion": 4.4,
       "position": [
-        1540,
-        60
+        1552,
+        96
       ],
-      "notes": "Webhook do Discord (campo content) ou do Slack/Google Chat (campo text)",
-      "notesInFlow": true
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "EVO - IGOR"
+        }
+      }
     }
   ],
   "connections": {
@@ -483,7 +480,7 @@
       "main": [
         [
           {
-            "node": "Enviar alerta",
+            "node": "Envio da mensagem para o zap",
             "type": "main",
             "index": 0
           }
@@ -496,7 +493,8 @@
     "executionOrder": "v1",
     "timezone": "America/Sao_Paulo",
     "saveManualExecutions": true,
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "binaryMode": "separate"
   },
   "pinData": {},
   "meta": {

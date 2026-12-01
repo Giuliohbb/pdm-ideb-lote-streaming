@@ -8,7 +8,7 @@ O T3 reutiliza a API v2 e o modelo do Trabalho 2, sem retreinamento ou sobrescri
 - **Dataflow:** Flex Template construído e executado; job `2026-11-30_13_30_25-15992760489537240360`, estado final `JOB_STATE_DRAINED` às 18:44:13 de Brasília. Resultado: 1.963 predições de eventos distintos, 88 janelas, maior lote 50, p50 HTTP 79,29 ms.
 - **Consistência:** 1.825 versões atuais da gold comparadas diretamente com `ML.PREDICT`; diferença máxima 5,63847864398781e-7 e nenhuma acima de 0,001. A gold de predições tem 1.825 linhas `streaming_api` e 29.638 `lote_bqml`.
 - **Lote:** workflow 05 reexecutou silvers/gold e inferência; contagens de 2013/2015/2019 preservadas. Não executou treino do modelo.
-- **Atlas:** [serviço publicado](https://atlas-ideb-upzhdqc3wq-uc.a.run.app) com 29.638 escolas; preparação final `atlas-preparar-l9tfm` concluída. As duas cópias de `arquitetura_interativa.html` foram sincronizadas e seus links corrigidos; essa atualização local ainda precisa de nova implantação do Atlas.
+- **Atlas:** [serviço publicado](https://atlas-ideb-upzhdqc3wq-uc.a.run.app) com 29.638 escolas; preparação final `atlas-preparar-l9tfm` concluída. As duas cópias de `arquitetura_interativa.html` foram sincronizadas e seus links corrigidos; essa atualização foi posteriormente publicada em 01/12, conforme o [registro da publicação](../evidencias/t3/publicacao_atlas_2026-12-01.md).
 
 ### Correções verificadas no ambiente real
 
@@ -28,11 +28,21 @@ Build do Dataflow: `b3e88896-2284-47e4-8eae-675ef139ed66`, imagem `ideb-dataflow
 
 ### Limites e estado ao encerrar
 
-A API real não foi derrubada. A DLQ teve dois erros publicados via Pub/Sub (JSON e contrato) e uma entrada controlada de indisponibilidade, posteriormente republicada e prevista. O total de 1.963 eventos inclui versões intermediárias; não representa escolas únicas. Discord não configurado; `JANELA_DEMO=nao` e `AUTO_REMEDIAR=nao`.
+A API real não foi derrubada. A DLQ teve dois erros publicados via Pub/Sub (JSON e contrato) e uma entrada controlada de indisponibilidade, posteriormente republicada e prevista. O total de 1.963 eventos inclui versões intermediárias; não representa escolas únicas. Naquela data, o canal externo de alertas ainda não estava configurado; `JANELA_DEMO=nao` e `AUTO_REMEDIAR=nao`.
 
 Dataflow drenado, job contínuo da gold cancelado e VM do n8n mantida ligada por decisão da equipe. Os padrões de 01/04 foram restaurados (`pular_escolas=-1`, `acao=iniciar`). Um novo ensaio com o conjunto atual requer replay explícito (`pular_escolas=0`), sem necessidade de zerar tabelas. A atualização documental não fez deploy, commit ou push.
 
 Fontes: [relatório detalhado](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md), [índice dos arquivos](../evidencias/t3/LEIAME.md), [consultas](../evidencias/t3/consultas_validacao_gcp.sql), [registro de implantação n8n](../evidencias/t3/n8n_implantacao_2026-11-30.txt).
+
+---
+
+## Atualização de 01/12/2026
+
+Após a demonstração, o usuário configurou WhatsApp via Evolution API nos fluxos 02/03. O envio de teste do 03 foi aceito pela API e recebido no celular, conforme confirmação do usuário. O 02 não foi retestado por decisão do usuário. Os dados temporários foram removidos, sem reiniciar Dataflow/gold. [Registro do WhatsApp](../evidencias/t3/validacao_whatsapp_2026-12-01.md). Os JSON/gerador foram sincronizados e o HTML foi republicado na revisão `atlas-ideb-wa20261201201150`, com seis rotas HTTP 200. [Registro da republicação](../evidencias/t3/publicacao_atlas_whatsapp_2026-12-01.md).
+
+Após o commit `95c75a0`, o HTML corrigido foi publicado no Atlas. Foram coletados 15 prints e realizado um novo replay de 50 escolas. O job `ideb-predicao-202612011807` foi drenado até **Drained, zero workers**; a execução contínua `gold-ideb-9xqjj` foi cancelada separadamente, com **zero tarefas em execução**. Os padrões salvos de 01/04 após essa demonstração ainda precisam ser conferidos; a restauração descrita acima pertence a 30/11.
+
+Veja o [histórico consolidado](HISTORICO_TRABALHO3.md), a [publicação do Atlas](../evidencias/t3/publicacao_atlas_2026-12-01.md), o [registro da demonstração](../evidencias/t3/validacao_demonstracao_2026-12-01.md) e o [índice dos 15 prints](../evidencias/t3/LEIAME.md#as-15-capturas-para-a-entrega). Os registros posteriores e imagens estão reunidos nesta revisão local, aguardando push; PDF, envio e ensaio permanecem pendentes.
 
 ---
 

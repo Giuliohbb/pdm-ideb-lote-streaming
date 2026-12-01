@@ -2,13 +2,15 @@
 
 **Entrega:** quarta-feira, 02/12/2026, até 23h59 (PDF com o link do GitHub + repositório)
 **Apresentação:** sexta-feira, 04/12/2026, no máximo 10 minutos, uma pessoa apresenta. Passou de 10 minutos, a nota de Apresentação é zero.
-**Situação validada em 30/11/2026:** Dataflow, Atlas e n8n implantados no GCP; os seis workflows foram executados e conferidos. O Dataflow produziu **1.963 predições de eventos distintos**, e a comparação das **1.825 versões atuais da gold** com `ML.PREDICT` não teve divergência acima de 0,001. A validação técnica está concluída para os cenários descritos no [relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md). Faltam finalizar a publicação do código e da atualização do HTML, capturar as telas, montar o PDF e ensaiar a apresentação. Discord e autorremediação real permanecem sem validação.
+**Situação validada em 30/11/2026:** Dataflow, Atlas e n8n implantados no GCP; os seis workflows foram executados e conferidos. O Dataflow produziu **1.963 predições de eventos distintos**, e a comparação das **1.825 versões atuais da gold** com `ML.PREDICT` não teve divergência acima de 0,001. A validação técnica está concluída para os cenários descritos no [relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md). Em 01/12, o código foi publicado no GitHub (`95c75a0`) e o HTML corrigido entrou no Atlas. Os [15 prints](../evidencias/t3/LEIAME.md#as-15-capturas-para-a-entrega) foram salvos e a [demonstração de 01/12](../evidencias/t3/validacao_demonstracao_2026-12-01.md) terminou com o novo Dataflow **Drained**, com **0 workers**. Faltam publicar os registros posteriores, montar/enviar o PDF e ensaiar a apresentação. O envio ao WhatsApp pelo fluxo 03 foi validado em 01/12, com recebimento confirmado; o envio do 02 não foi retestado por decisão do usuário. Autorremediação real permanece sem validação.
 
-Este é um registro datado, não um monitor em tempo real. Ao encerrar os testes, o Dataflow estava drenado, a execução contínua da gold havia sido cancelada e a VM do n8n permaneceu ligada por decisão da equipe. Consulte o [índice de evidências](../evidencias/t3/LEIAME.md) para os arquivos que sustentam os resultados.
+Este é um registro datado, não um monitor em tempo real. Em 30/11, o Dataflow foi drenado, a execução contínua da gold foi cancelada e a VM do n8n permaneceu ligada por decisão da equipe. Em 01/12, o novo Dataflow também foi drenado e a execução contínua `gold-ideb-9xqjj` foi cancelada, com zero tarefas em execução confirmadas no Cloud Run. Consulte o [índice de evidências](../evidencias/t3/LEIAME.md) para os arquivos que sustentam os resultados.
 
 Este documento é para a equipe. Ele explica o que o professor pede, como cada pedido está sendo atendido, o que já está pronto, o que falta, e em que ordem fazer. Cada etapa tem os comandos, como conferir que deu certo e o que fazer se não der.
 
 ---
+
+**Para operar a implantação existente:** siga o [guia de execução e ensaio da equipe](GUIA_EXECUCAO_EQUIPE.md), com os seis fluxos, acessos individuais e critérios de conclusão.
 
 ## Sumário
 
@@ -67,7 +69,7 @@ Esta é a tabela que deve guiar o PDF e a fala. A coluna "evidência" diz o que 
 | R7 | Orquestrador | n8n 2.46.4 em Docker numa VM `e2-small`, acesso só por IAP, sem chave de conta de serviço | `orquestracao/`, `infra/t3/50_vm_n8n.sh` | a interface do n8n com os 6 workflows |
 | R8 | Workflows que disparam geradores | 01 executa o Cloud Run Job `produtor-ideb` com os argumentos; antes, garante a gold rodando e escolhe sozinho as próximas escolas | `01_gerar_eventos.json` | execução do 01 ao vivo |
 | R9 | Workflows que disparam jobs em lote | 02 (diário: `ML.PREDICT`, MERGE, checagens, job do Atlas) e 05 (pipeline do Trabalho 1 como procedimento, com laço de espera) | `02_lote_diario.json`, `05_lote_sob_demanda.json`, `sql/10` | execuções na lista do n8n; consulta 10 |
-| R10 | Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: `/saude` da API, serviços prontos, última execução de cada job, gold rodando, Dataflow ativo, checagens no BigQuery; histórico em `ops_saude_servicos`; Discord e autorremediação opcionais, ainda não habilitados | `03_saude_e_alertas.json` | consulta 9 e registros reais de saúde; Discord pendente |
+| R10 | Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: `/saude` da API, serviços prontos, última execução de cada job, gold rodando, Dataflow ativo, checagens no BigQuery; histórico em `ops_saude_servicos`; WhatsApp configurado na interface; autorremediação opcional desabilitada | `03_saude_e_alertas.json` | consulta 9, registros reais de saúde e recebimento no WhatsApp confirmado pelo fluxo 03 |
 | R11 | Rodar em produção e demonstrar ao vivo | implantação validada por `infra/t3/`; demonstração cronometrada ainda pendente | `infra/t3/`, `docs/ROTEIRO_APRESENTACAO.md` | a própria apresentação |
 | E1 | PDF com link do GitHub | a montar (seção 11) | | |
 | E2 | Pipelines | `lote/`, `pipeline/`, `dataflow/` | | |
@@ -139,8 +141,10 @@ Uma republicação de dados idênticos não implica mudança da gold, mas o repl
 | Lote completo (05) | executado em 1 min 8,064 s; preservou 26.534 escolas em 2013, 28.826 em 2015 e 29.638 em 2019; modelo não retreinado | [antes](../evidencias/t3/validacao_2026-11-30/gold_lote_antes.txt), [depois](../evidencias/t3/validacao_2026-11-30/gold_lote_depois.txt) |
 | DLQ (06) | fila vazia e recuperação de um evento controlado; zero pendências reprocessáveis | [relatório e limites do teste](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md#consistência-e-tratamento-de-erros) |
 | Atlas | serviço publicado com 29.638 escolas; última preparação `atlas-preparar-l9tfm` concluída | [Atlas](https://atlas-ideb-upzhdqc3wq-uc.a.run.app), [estado do job](../evidencias/t3/validacao_2026-11-30/atlas_estado_final.json) |
-| Arquitetura interativa | cópias externa e interna idênticas, nome `arquitetura_interativa.html`, 42 referências apontando para arquivos em `Trabalho 3`; 19 verificações locais do Atlas aprovadas após a mudança | [HTML](arquitetura/arquitetura_interativa.html); atualização ainda não republicada no Cloud Run |
+| Arquitetura interativa | cópias externa e interna idênticas, nome `arquitetura_interativa.html`, 42 referências apontando para arquivos em `Trabalho 3`; 19 verificações locais do Atlas aprovadas após a mudança | [HTML](arquitetura/arquitetura_interativa.html); [publicado e validado em 01/12](../evidencias/t3/publicacao_atlas_2026-12-01.md) |
 | Documentação e evidências | relatório, consultas reproduzíveis e 19 arquivos de logs/resultados preservados; documentação atualizada | [índice](../evidencias/t3/LEIAME.md) |
+
+**Complemento de 01/12:** coleção de 15 prints salva; replay de 50 escolas com `pular_escolas=0`; Atlas Ao vivo com dados do BigQuery; job `ideb-predicao-202612011807` confirmado **Drained**, com **0 workers**. O [registro da demonstração](../evidencias/t3/validacao_demonstracao_2026-12-01.md) separa estes resultados da validação histórica acima.
 
 ### 4.2 Testes locais, separados dos resultados do GCP
 
@@ -154,10 +158,10 @@ Uma republicação de dados idênticos não implica mudança da gold, mas o repl
 
 ### 4.3 Limites e pendências
 
-- **Alertas externos:** `ALERTA_WEBHOOK_URL` vazio. O histórico de saúde no BigQuery foi validado; entrega ao Discord não foi testada.
+- **Alertas externos:** WhatsApp via Evolution API, com credencial Header Auth no n8n. O fluxo 03 enviou uma mensagem de teste recebida em 01/12; o 02 não foi retestado. O nó usa `texto` e não depende de `ALERTA_WEBHOOK_URL`. Os JSON e o gerador foram sincronizados em 01/12, usando endpoint e destinatário parametrizados.
 - **Autorremediação:** `JANELA_DEMO=nao` e `AUTO_REMEDIAR=nao`. A lógica foi testada com APIs falsas, não reiniciando recursos reais por falha.
 - **Falhas da API:** a API real não foi derrubada. O evento de DLQ `api_indisponivel` foi inserido como cenário controlado; republicação e predição posteriores foram reais. JSON inválido e contrato incompleto foram enviados pelo Pub/Sub real.
-- **Entrega:** revisar e publicar os arquivos no GitHub, decidir a tag, republicar a atualização do HTML no Atlas, capturar as telas, produzir PDF e vídeo de contingência e fazer o ensaio cronometrado. Os testes técnicos não comprovam que a apresentação cabe em nove minutos.
+- **Entrega:** código e HTML publicados; 15 prints salvos; falta publicar as imagens e os registros posteriores, decidir a tag, produzir/enviar o PDF, gravar o vídeo de contingência e fazer o ensaio cronometrado. Os testes técnicos não comprovam que a apresentação cabe em nove minutos.
 - **Consultas:** os arquivos preservados comprovam as verificações registradas. Não há confirmação de execução e captura de toda a coleção de dez consultas de `sql/11_consultas_finais.sql`.
 - **Custos:** o lote completo leu 18.133.584.473 bytes. O saldo de créditos e o faturamento acumulado não foram reconferidos nesta revisão documental.
 
@@ -171,9 +175,9 @@ O Trabalho 3 já está dentro de `pdm-ideb-lote-streaming/Trabalho 3/`. Os coman
 
 O HTML canônico está em [docs/arquitetura/arquitetura_interativa.html](arquitetura/arquitetura_interativa.html). A pasta externa `PDM/Trabalho 3/` mantém uma cópia idêntica desse HTML e uma cópia deste plano com os links locais ajustados. Os links de código no HTML apontam para `blob/main/Trabalho%203/`. O build do Atlas copia esse arquivo para `atlas/web/arquitetura/index.html`, preservando a rota `/arquitetura/`.
 
-As correções e evidências foram revisadas em 01/12; veja o [registro da revisão](../evidencias/t3/revisao_pre_commit_2026-12-01.md). Falta fazer commit e enviar ao GitHub; esta revisão não fez commit, push ou deploy. O HTML atualizado também precisa entrar numa nova implantação do Atlas. Só depois deve ser conferido o link público usado no PDF.
+As correções e evidências foram revisadas em 01/12; veja o [registro da revisão](../evidencias/t3/revisao_pre_commit_2026-12-01.md). O commit `95c75a0` foi enviado à `main`. Depois, o Atlas recebeu a revisão `atlas-ideb-html95c75a0`, com o HTML e os links públicos conferidos. Veja o [registro da implantação](../evidencias/t3/publicacao_atlas_2026-12-01.md). Os registros posteriores de implantação e demonstração, os 15 prints e as atualizações do checklist estão reunidos nesta revisão local, aguardando push.
 
-Os JSON do n8n e o gerador foram conferidos estruturalmente. Após os testes, os workflows 01 e 04 na VM voltaram a `pular_escolas=-1` e `acao=iniciar`. Alterações futuras na interface devem ser refletidas nos JSON e no gerador antes da entrega; não sobrescreva uma edição pela regeneração sem conferir o diff.
+Os JSON do n8n e o gerador foram conferidos estruturalmente. Após os testes de 30/11, os workflows 01 e 04 na VM voltaram a `pular_escolas=-1` e `acao=iniciar`. Na demonstração de 01/12 foram usados `pular_escolas=0` e, ao encerrar, `acao=drenar`; a restauração e o salvamento dos padrões não foram reconferidos. Os JSON versionados mantêm seus padrões. Alterações futuras na interface devem ser refletidas nos JSON e no gerador antes da entrega; não sobrescreva uma edição pela regeneração sem conferir o diff.
 
 ---
 
@@ -295,7 +299,7 @@ bash infra/t3/30_dataflow.sh drenar
 
 ### Etapa 3. Atlas, o produto (frente C, cerca de 40 minutos)
 
-**Implantado:** [Atlas no Cloud Run](https://atlas-ideb-upzhdqc3wq-uc.a.run.app), com 29.638 escolas. A atualização mais recente dos links do HTML passou nas 19 verificações locais e ainda precisa ser republicada.
+**Implantado:** [Atlas no Cloud Run](https://atlas-ideb-upzhdqc3wq-uc.a.run.app), com 29.638 escolas. A atualização dos links do HTML passou nas 19 verificações locais e foi publicada e validada no Cloud Run em 01/12.
 
 ```bash
 bash infra/t3/40_atlas.sh
@@ -318,14 +322,16 @@ O script roda `sp_predicoes_lote(2019)` (inferência em lote no BigQuery ML para
 
 ### Etapa 4. n8n na VM (frente B, cerca de 1 hora; é 25% da nota)
 
-**Implantado e validado:** VM `n8n-ideb`, conta de dono criada, seis workflows executados e 02/03/06 publicados. O volume `vm_n8n_dados` persiste os dados. Não é necessário repetir a criação da VM ou da conta. As etapas 4a e 4e são opcionais e permanecem pendentes.
+**Implantado e validado:** VM `n8n-ideb`, conta de dono criada, seis workflows executados e 02/03/06 publicados. O volume `vm_n8n_dados` persiste os dados. Não é necessário repetir a criação da VM ou da conta. A configuração de WhatsApp e o teste do fluxo 03 descritos em 4a/4e foram concluídos em 01/12.
 
-**4a. Integração opcional, ainda não configurada — criar o webhook no Discord:** num canal da equipe, Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL.
+**4a. WhatsApp via Evolution API — configurado na interface do n8n:** nos fluxos 02/03, usar HTTP Request com `POST /message/sendText/{instancia}`, credencial Header Auth e corpo com `number` (destinatário) e `text: $json.texto`. Ligar a saída verdadeira da condição de alerta ao nó de envio. Em `Resumo` (02), usar `alertar: problemas.length > 0`; em `Avaliar saúde` (03), `alertar: falhas.length > 0`. Publicar as alterações. Não incluir chave da API nem número pessoal em arquivos públicos. A configuração e os limites do teste estão no README da orquestração.
+
+**Reprodução sincronizada em 01/12:** os JSON e o gerador preservam a lógica e o layout dos fluxos 02/03 exportados. Antes de importar em outra instalação, configure `WHATSAPP_URL` e `WHATSAPP_DESTINATARIO` e selecione a credencial Header Auth `EVO - IGOR`. O gerador reproduziu os seis JSON byte a byte. Nenhum segredo ou destinatário pessoal está nos arquivos.
 
 **4b. Criar a VM e subir o n8n:**
 
 ```bash
-ALERTA_WEBHOOK_URL='<URL_DO_WEBHOOK>' bash infra/t3/50_vm_n8n.sh
+bash infra/t3/50_vm_n8n.sh
 ```
 
 Em uma instalação nova, o script cria a regra de firewall que só aceita o IAP, cria a VM `n8n-ideb` (`e2-small`, Debian 12, conta `sa-n8n-ideb`), instala o Docker, copia `orquestracao/n8n/` para a VM, gera o `.env` com os valores do projeto, sobe o n8n, importa os 6 workflows e publica os agendados (02, 03 e 06).
@@ -347,14 +353,9 @@ Abra http://localhost:5678 e entre com a conta de dono já criada pelo usuário.
 5. **06 Reprocessar**: se a dead letter não tiver `api_indisponivel`, termina sem fazer nada (correto);
 6. **05 Lote sob demanda**: **só se a equipe quiser mostrar**; ele refaz as silvers e a gold do Trabalho 1 e lê tabelas grandes (a bronze de docentes tem cerca de 134 milhões de linhas). Essa execução já está registrada em 30/11 e pode ser mostrada sem refazer o lote na apresentação.
 
-**4e. Teste opcional de alerta externo, ainda pendente:** só depois de configurar um webhook válido, com `JANELA_DEMO=sim` no `.env` da VM e o Dataflow desligado, execute o 03: o Discord recebe a mensagem. Para mudar o `.env` na VM:
+**4e. Envio ao WhatsApp validado em 01/12:** foi usada uma saída temporária em `Avaliar saúde`, com `alertar=true`, `remediar_gold=false` e texto identificado como teste. Executou-se o caminho até o nó de WhatsApp: a API aceitou a mensagem e o usuário confirmou o recebimento. Os dados temporários foram desafixados e limpos ao final. O teste não reiniciou Dataflow/gold e não simulou indisponibilidade real. O envio pelo 02 não foi retestado, por decisão do usuário.
 
-```bash
-gcloud compute ssh n8n-ideb --zone us-central1-a --tunnel-through-iap
-cd ~/orquestracao/n8n/vm && nano .env && sudo docker compose up -d --force-recreate
-```
-
-**Pronto quando:** os 6 workflows aparecem na interface, os 3 agendados estão publicados, cada um rodou pelo menos uma vez com sucesso, `ops_execucoes` e `ops_saude_servicos` têm linhas (consultas 9 e 10). A entrega ao Discord é uma checagem adicional, ainda pendente; ela não deve ser apresentada como concluída.
+**Pronto quando:** os 6 workflows aparecem na interface, os 3 agendados estão publicados, cada um rodou pelo menos uma vez com sucesso, `ops_execucoes` e `ops_saude_servicos` têm linhas (consultas 9 e 10). O recebimento no WhatsApp pelo fluxo 03 está confirmado. Não apresentar o envio do fluxo 02 como testado após a mudança de canal.
 
 **Se der errado:**
 - os workflows não aparecem: confira a importação e a conta de dono. Para reimportar, pare o serviço e use `docker compose run --rm -T --no-deps`, como documentado no [README da orquestração](../orquestracao/README.md). Importar com o servidor ativo causou `SQLITE_BUSY`;
@@ -376,25 +377,21 @@ Depois, siga o roteiro de `docs/ROTEIRO_APRESENTACAO.md` com cronômetro, com a 
 
 ### Etapa 6. Evidências e documentação (frente D, ao longo da semana)
 
-Já foram preservados 19 arquivos de resultados/logs, o relatório e as consultas reproduzíveis, descritos no [índice de evidências](../evidencias/t3/LEIAME.md). Faltam principalmente as capturas para o PDF. Salvem em `evidencias/t3/` os itens restantes:
+Os 19 arquivos históricos de resultados/logs e os **15 prints** estão relacionados no [índice de evidências](../evidencias/t3/LEIAME.md). A coleta de imagens foi concluída em 01/12: grafo e métricas do Dataflow, seis workflows, execuções de 01/02/03/06, predições/comparação/gold/DLQ no BigQuery e quatro telas do Atlas.
 
-- grafo do Dataflow rodando e os contadores (`chamadas_api`, `tamanho_lote`, `latencia_chamada_ms`);
-- resultado das consultas 1, 3, 5, 6, 8, 9 e 10 de `sql/11`;
-- os 6 workflows abertos no n8n e a lista de execuções;
-- um alerta no Discord, apenas se a integração for configurada e testada;
-- o Atlas: Brasil, uma escola (abas "Por que" e "Plano") e o painel ao vivo com dados reais.
+O [registro de 01/12](../evidencias/t3/validacao_demonstracao_2026-12-01.md) documenta o replay, o painel Ao vivo e o novo Dataflow **Drained**, com zero workers. As imagens 01/02 retratam o job histórico já drenado; os contadores históricos permanecem nos arquivos de métricas, sem um print específico de contadores. A coleção não representa todas as dez consultas de `sql/11`.
 
-O README já separa resultados reais e testes locais, com a URL do Atlas. Mantenham essa separação: os testes com falhas simuladas cobrem cenários diferentes da execução no GCP.
+Falta selecionar as imagens para o PDF e publicar o conjunto final. O WhatsApp pode ser apresentado como envio controlado do fluxo 03, recebido e confirmado em 01/12, sem print adicional. Mantenham separados os testes locais com falhas simuladas, a validação de 30/11 e a demonstração de 01/12.
 
 ### Etapa 7. Congelar o código e entregar (todos)
 
-- Pendente: revisar o diff e os arquivos de entrega, publicar na `main` e criar a tag `t3-entrega` após a revisão. Não houve commit, push ou criação de tag nesta atualização documental.
+- Código revisado e publicado na `main` em `95c75a0`. Pendente: incluir os 15 prints e os registros posteriores de implantação/demonstração e criar a tag `t3-entrega` quando a versão de entrega estiver congelada.
 - Terça, 01/12: PDF final (seção 11), com o link do repositório na capa.
 - Quarta, 02/12: entrega até as 20h (folga de 4 horas antes do prazo).
 
 ### Etapa 8. Depois de cada ensaio e depois da apresentação
 
-Em 30/11, o Dataflow foi drenado e o job contínuo da gold foi cancelado, mas **a VM do n8n foi mantida ligada**, conforme combinado. O comando de pausa completa abaixo também desliga essa VM: use quando a equipe decidir encerrar os agendamentos. Ele não descreve uma ação executada nesta revisão.
+Em 30/11, o Dataflow foi drenado e o job contínuo da gold foi cancelado, mas **a VM do n8n foi mantida ligada**, conforme combinado. Em 01/12, a drenagem do novo Dataflow foi confirmada com zero workers e a execução `gold-ideb-9xqjj` foi cancelada separadamente, com zero tarefas em execução. O comando de pausa completa abaixo também desliga essa VM: use quando a equipe decidir encerrar os agendamentos. Ele não descreve uma ação executada nesta revisão.
 
 ```bash
 bash infra/t3/90_desligar.sh pausar     # drena o Dataflow, para a VM, tira a instância quente do Atlas
@@ -412,7 +409,7 @@ As frentes são independentes até o primeiro ensaio integrado. Cada uma tem uma
 | Frente | Escopo | Pastas | Peso que protege | Responsável | Revisor |
 |---|---|---|---|---|---|
 | A. Streaming enriquecido | Etapas 1 e 2; consultas de `sql/11`; números de desempenho | `dataflow/`, `pipeline/`, `sql/`, `infra/t3/10`, `30` | 35% | (definir) | (definir) |
-| B. Orquestração | Etapa 4; webhook do Discord; prints dos workflows; teste do acesso por túnel no computador de quem apresenta | `orquestracao/`, `infra/t3/50`, `90` | 25% | (definir) | (definir) |
+| B. Orquestração | Etapa 4; notificações pelo WhatsApp; prints dos workflows; teste do acesso por túnel no computador de quem apresenta | `orquestracao/`, `infra/t3/50`, `90` | 25% | (definir) | (definir) |
 | C. Produto Atlas | Etapa 3; textos da interface; conferência em celular; (opcional) catálogo de escolas | `atlas/`, `infra/t3/40` | parte dos 35% (front-end) e a apresentação | (definir) | (definir) |
 | D. Documentação e apresentação | Etapas 6 e 7; PDF; roteiro; cronômetro dos ensaios; checklist de entrega | `docs/`, `evidencias/`, `README.md` | 10% + 30% (qualidade do repositório) | quem vai apresentar | (definir) |
 
@@ -425,7 +422,7 @@ Sugestão: quem apresenta fica com a frente D, porque é quem mais precisa enten
 | Dia | Situação / atividade | Marco |
 |---|---|---|
 | seg 30/11 | concluído: implantação, seis workflows, Dataflow, consolidação, coleta dos logs e atualização documental | evidências técnicas preservadas; não equivale a ensaio cronometrado |
-| ter 01/12 | proposto: capturas, decisão sobre Discord, revisão/publicação do código e HTML, PDF e primeiro ensaio cronometrado | material revisado e roteiro ajustado |
+| ter 01/12 | proposto: capturas, validação do WhatsApp, revisão/publicação do código e HTML, PDF e primeiro ensaio cronometrado | material revisado e roteiro ajustado |
 | qua 02/12 | proposto: conferir links e entregar até 20h, com folga para o prazo de 23h59 | confirmação da entrega |
 | qui 03/12 | proposto: ensaio no computador e na rede da apresentação, vídeo de contingência | roteiro de até nove minutos |
 | sex 04/12 | apresentação | demonstração ao vivo em até dez minutos |
@@ -457,7 +454,7 @@ Drene o Dataflow ao terminar cada sessão e decida quando parar a VM. O script `
 | Workers demoram para subir na hora | alta, se ligar em cima da hora | 3 a 5 minutos de tela parada | ligar pelo workflow 04 de 20 a 30 minutos antes | mostrar o job já ligado e contar que o 04 o ligou |
 | Partida a frio da API ou do Atlas | média | 10 a 20 s na primeira chamada | `--min-instances 1` na véspera | |
 | Fluxo esgotado (as 2.000 escolas já enviadas) | alta, depois de vários ensaios | o 01 para com mensagem | selecionar replay explícito com `pular_escolas=0` (Etapa 5) | `--republicar` na gold (Etapa 2c) gera uma rajada sem o produtor |
-| Rede da sala ou túnel IAP falhando | média | sem acesso ao n8n | testar o túnel na véspera, no computador e na rede do dia | vídeo do ensaio e prints no PDF (ambos ainda a produzir) |
+| Rede da sala ou túnel IAP falhando | média | sem acesso ao n8n | testar o túnel na véspera, no computador e na rede do dia | 15 prints já salvos; PDF e vídeo do ensaio ainda a produzir |
 | Passar de 10 minutos | alta sem ensaio | zero em Apresentação | dois ensaios cronometrados; roteiro de 9 minutos | cortar as partes marcadas como "corta se atrasar" no roteiro |
 | Permissão faltando | média na primeira vez | 403 em algum nó | Etapa 4d completa antes do ensaio | ler o erro, conceder o papel |
 | Custo esquecido ligado | baixa | alguns dólares por dia | drenar Dataflow; parar a VM quando os agendamentos não forem necessários | alerta de orçamento |
@@ -477,12 +474,12 @@ Drene o Dataflow ao terminar cada sessão e decida quando parar a VM. O script `
 4. **Dataflow por dentro:** as etapas (validar, agrupar, chamar a API, anexar, gravar, dead letter) e os números reais (escolas por requisição, latência p50 e p95, chamadas por evento).
 5. **Tratamento de erros:** os quatro motivos da dead letter e o caminho de cada um; o reprocessamento pelo 06.
 6. **Orquestração:** os 6 workflows numa tabela e o print de um deles.
-7. **Saúde e alertas:** registros reais em `ops_saude_servicos` (consulta 9); incluir Discord somente após configurar e confirmar uma entrega real.
+7. **Saúde e alertas:** registros reais em `ops_saude_servicos` (consulta 9); envio controlado pelo WhatsApp no fluxo 03 com recebimento confirmado; o envio do 02 não foi retestado.
 8. **Integração com Silver/Gold:** `gold_predicoes_ideb` com as duas origens e a concordância API x BigQuery ML (consulta 5).
 9. **O produto:** o Atlas com o painel ao vivo.
 10. **Qualidade, limitações e próximos passos:** testes, sem chaves, o que é aproximado (dados do fluxo, posições, custos das ações).
 
-**Números já disponíveis para os slides:** 1.963 eventos previstos (não escolas únicas), 88 janelas, lote máximo de 50 e p50 de 79,29 ms da chamada à API; 1.825 versões atuais comparadas com BQML, diferença máxima 5,64e-7; 29.638 escolas no Atlas. A latência da chamada HTTP não é a latência total desde a bronze. Não preencher p95 ou contagem de chamadas com estimativas: extrair das consultas/contadores quando capturar as telas.
+**Números já disponíveis para os slides:** 1.963 eventos previstos (não escolas únicas), 88 janelas, lote máximo de 50 e p50 de 79,29 ms da chamada à API; 1.825 versões atuais comparadas com BQML, diferença máxima 5,64e-7; 29.638 escolas no Atlas. A latência da chamada HTTP não é a latência total desde a bronze. Não preencher p95 ou contagem de chamadas com estimativas: usar medições identificadas por execução. Os indicadores do print Ao vivo de 01/12 pertencem a outra janela e não substituem as métricas históricas de 30/11.
 
 ### 11.2 A apresentação
 
@@ -496,7 +493,7 @@ O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APR
 
 **Quantas chamadas à API vocês fazem?** Uma para até 50 escolas. Numa rajada de 1.825 escolas o mínimo seria 37 chamadas; com os 4 fragmentos e a espera máxima de 2 s, o número real fica um pouco acima disso (consulta 3 mostra o valor medido).
 
-**E se a API cair?** Novas tentativas com espera exponencial para 429 e 5xx, respeitando `Retry-After`. Se continuar fora, o lote vai para a dead letter como `api_indisponivel` e o workflow 06 republica no tópico a cada 30 minutos. O 03 verifica a saúde a cada cinco minutos e grava no BigQuery. O envio ao Discord depende de configurar o webhook, ainda vazio. As falhas HTTP foram testadas localmente; no GCP foi validada a recuperação de uma entrada controlada da DLQ.
+**E se a API cair?** Novas tentativas com espera exponencial para 429 e 5xx, respeitando `Retry-After`. Se continuar fora, o lote vai para a dead letter como `api_indisponivel` e o workflow 06 republica no tópico a cada 30 minutos. O 03 verifica a saúde a cada cinco minutos e grava no BigQuery. O envio ao WhatsApp foi configurado nos fluxos 02/03 na interface e validado com mensagem de teste no 03. As falhas HTTP foram testadas localmente; no GCP foi validada a recuperação de uma entrada controlada da DLQ.
 
 **E se uma escola vier com dado errado?** Se o erro é de formato, ela nem chega à API (contrato validado no Dataflow). Se a API recusar (422), o lote é dividido ao meio até isolar a escola; as outras seguem e ela vai para a dead letter com o detalhe do erro.
 
@@ -529,13 +526,20 @@ O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APR
 - [x] HTML interno e externo iguais, nome e links corrigidos; rota testada localmente.
 - [x] README, plano, roteiro e documentação dos componentes atualizados.
 
-### Antes de entregar (até 02/12, 20h)
+### Antes de entregar (meta interna: 02/12 às 20h; prazo oficial: 23h59)
 
 - [x] Revisar as alterações antes do commit (01/12): código, arquivos de entrega, links e teste do Atlas.
-- [ ] Fazer commit e publicar na `main`; definir/criar a tag `t3-entrega`.
-- [ ] Republicar a atualização do HTML no Atlas e conferir os links públicos após o push.
-- [ ] Capturar Dataflow, workflows, consultas finais e telas do Atlas para o PDF.
-- [ ] Decidir sobre Discord; se incluído, configurar webhook e registrar entrega real.
+- [x] Fazer commit e publicar o código revisado na `main` (`95c75a0`).
+- [x] Reunir em commit os 15 prints, registros de implantação/demonstração, migração WhatsApp e guia de execução da equipe.
+- [ ] Fazer push desta revisão; definir/criar a tag `t3-entrega`.
+- [x] Publicar a atualização do HTML no Atlas e conferir os links públicos (01/12).
+- [x] Salvar e indexar os 15 prints de Dataflow, workflows, consultas selecionadas do BigQuery e Atlas (01/12).
+- [x] Repetir o fluxo ao vivo e confirmar o novo Dataflow Drained com zero workers (01/12).
+- [x] Conferir e cancelar a execução contínua `gold-ideb-9xqjj` após o replay de 01/12; estado Cancelada e zero tarefas em execução confirmados.
+- [ ] Conferir os parâmetros salvos de 01/04 após o replay de 01/12.
+- [x] Configurar WhatsApp na interface e confirmar recebimento de teste pelo fluxo 03; envio do 02 não retestado por decisão do usuário.
+- [x] Sincronizar os JSON e o gerador dos fluxos 02/03 com a configuração de WhatsApp da interface (01/12; parâmetros portáveis e comparação com os exports).
+- [x] Republicar o HTML da arquitetura no Atlas com a referência ao WhatsApp (01/12; revisão `atlas-ideb-wa20261201201150`, seis rotas HTTP 200).
 - [x] Conferir os arquivos candidatos ao commit em 01/12: nenhuma credencial real identificada; deixar o `.DS_Store` da raiz fora da seleção.
 - [ ] PDF com equipe, link do GitHub, arquitetura, resultados reais e limitações (sugestão: até dez slides).
 - [ ] PDF entregue e confirmação guardada.
@@ -554,7 +558,7 @@ O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APR
 - [ ] Workflow 04 em `iniciar`; Dataflow Running com workers processando.
 - [ ] API, Atlas, produtor e gold aquecidos; conferir conclusão do produtor.
 - [ ] Execução recente de 01 com resultados no BigQuery e no painel Ao vivo (última hora).
-- [ ] Abas do roteiro abertas; Discord somente se integrado e validado.
+- [ ] Abas do roteiro abertas; WhatsApp identificado como teste controlado do fluxo 03.
 
 ### Depois da apresentação
 
@@ -568,7 +572,7 @@ O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APR
 
 1. Quem apresenta, quem fica de apoio e responsáveis/revisores da seção 7.
 2. Horários dos ensaios cronometrados antes da entrega e na véspera da apresentação.
-3. Se incluir Discord, qual canal receberá os alertas e quando testar a entrega. O monitoramento no BigQuery já foi validado.
+3. Como apresentar a notificação pelo WhatsApp: recebimento do teste do fluxo 03 confirmado; fluxo 02 configurado pelo usuário, sem novo teste de envio. O monitoramento no BigQuery já foi validado.
 4. Se haverá autorremediação real na demonstração. Hoje está desabilitada; não é necessário habilitá-la para mostrar os seis workflows já testados.
 5. Mostrar o workflow 05 por sua execução registrada, evitando repetir a consulta pesada durante os dez minutos.
-6. Quando publicar o código/HTML e congelar a versão de entrega; quando desligar a VM após o período combinado.
+6. Quando congelar a versão final de entrega e quando desligar a VM após o período combinado. Código e HTML já foram publicados.

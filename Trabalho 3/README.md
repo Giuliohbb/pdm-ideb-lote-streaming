@@ -14,6 +14,10 @@
 
 **Plano de execução da equipe:** [docs/PLANO_TRABALHO3.md](docs/PLANO_TRABALHO3.md) · **Roteiro dos 10 minutos:** [docs/ROTEIRO_APRESENTACAO.md](docs/ROTEIRO_APRESENTACAO.md) · **Arquitetura interativa:** [docs/arquitetura/arquitetura_interativa.html](docs/arquitetura/arquitetura_interativa.html) (abra no navegador; em produção, `/arquitetura/` no Atlas)
 
+**Para rodar e ensaiar:** [guia operacional da equipe](docs/GUIA_EXECUCAO_EQUIPE.md), com acesso, seis fluxos, consultas da rodada atual, critérios de sucesso e encerramento.
+
+**Para colegas e professor:** o [histórico do Trabalho 3](docs/HISTORICO_TRABALHO3.md) organiza a implementação, as decisões, as correções e as validações até o encerramento de 01/12.
+
 ### Estado validado em 30/11/2026
 
 A implantação no GCP e os seis workflows do n8n foram validados. O [relatório técnico](evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md) reúne os cenários, correções e limites; o [índice de evidências](evidencias/t3/LEIAME.md) aponta para os 19 arquivos preservados e as consultas reproduzíveis.
@@ -32,13 +36,17 @@ A implantação no GCP e os seis workflows do n8n foram validados. O [relatório
 
 **Como interpretar:** as 1.963 predições incluem versões intermediárias do replay, não 1.963 escolas únicas. Os 79,29 ms medem a chamada à API, não o percurso completo desde a bronze. A comparação API × BQML mede concordância entre implementações, não acurácia contra o IDEB observado. A API real não foi derrubada; falhas HTTP transitórias foram cobertas nos testes locais.
 
-**Estado ao encerrar a validação:** Dataflow drenado às 18:44:13 de Brasília; execução contínua da gold cancelada; VM `n8n-ideb` mantida ligada, com volume persistente e agendamentos. O avanço automático das 2.000 escolas já se esgotou; para repetir a demonstração, use `pular_escolas=0` explicitamente no workflow 01. O teste não zerou tabelas.
+**Estado ao encerrar a validação de 30/11:** Dataflow drenado às 18:44:13 de Brasília; execução contínua da gold cancelada; VM `n8n-ideb` mantida ligada, com volume persistente e agendamentos. O avanço automático das 2.000 escolas já se esgotou; para repetir a demonstração, use `pular_escolas=0` explicitamente no workflow 01. O teste não zerou tabelas.
 
-**Pendências:** capturas para o PDF, PDF de entrega, ensaio cronometrado e vídeo de contingência, revisão/publicação das alterações no GitHub e nova implantação do HTML corrigido no Atlas. `ALERTA_WEBHOOK_URL` está vazio e `JANELA_DEMO`/`AUTO_REMEDIAR` estão em `nao`: envio ao Discord e autorremediação real não foram validados. As cópias local e externa do HTML estão iguais; seus links públicos dependem da publicação dos arquivos na `main`.
+**Atualização em 01/12:** código publicado na `main` pelo commit `95c75a0`; HTML corrigido implantado no Atlas e validado no endereço público. Veja o [registro da publicação](evidencias/t3/publicacao_atlas_2026-12-01.md).
+
+**Capturas e demonstração de 01/12:** os [15 prints](evidencias/t3/LEIAME.md#as-15-capturas-para-a-entrega) foram salvos. Após um replay de 50 escolas, o Atlas mostrou dados recentes do BigQuery. O novo job `ideb-predicao-202612011807` terminou **Drained**, com **0 workers**. A execução contínua `gold-ideb-9xqjj` foi cancelada separadamente, com **0 tarefas em execução** confirmadas no Cloud Run. Veja o [registro de hoje](evidencias/t3/validacao_demonstracao_2026-12-01.md), incluindo os limites dos indicadores e as conferências operacionais restantes.
+
+**Pendências:** push desta revisão com os prints e registros posteriores, PDF de entrega e envio, ensaio cronometrado e vídeo de contingência. WhatsApp configurado na interface dos fluxos 02/03; envio do 03 recebido e confirmado em 01/12, sem novo teste de envio no 02 por decisão do usuário. Autorremediação real não foi validada (`JANELA_DEMO`/`AUTO_REMEDIAR` em `nao`). Os JSON e o gerador foram sincronizados; o HTML com WhatsApp foi republicado no Atlas e validado nas seis rotas em 01/12. Veja o [registro do WhatsApp](evidencias/t3/validacao_whatsapp_2026-12-01.md). As cópias local e externa do HTML estão iguais; seus links apontam para os caminhos de `Trabalho 3` na `main`; os documentos novos dependem do próximo push para ficarem disponíveis no GitHub.
 
 ### Funcionamento e requisitos
 
-O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um orquestrador. Quando uma escola fica completa na gold de streaming, o job `gold-ideb` publica um evento `escola_pronta` no Pub/Sub. Um job do **Dataflow** consome esses eventos, valida o contrato, agrupa até 50 escolas por requisição, chama a **API de predição no Cloud Run** (`POST /predicao`), anexa a predição ao evento e grava na silver `silver_predicoes_stream`; o que falha vai para uma dead letter com o motivo. Procedimentos no BigQuery consolidam a predição do streaming e a do lote (`ML.PREDICT`) na gold `gold_predicoes_ideb`. O **n8n** dispara o gerador de eventos e os jobs em lote, liga e drena o Dataflow, reprocessa a dead letter e verifica a saúde dos serviços e jobs a cada 5 minutos, com suporte a alerta no Discord (webhook ainda não configurado). O **Atlas do IDEB previsto**, no Cloud Run, é o front-end: mostra o mapa das escolas com o IDEB previsto, a explicação do modelo, um plano de melhoria e, ao vivo, as escolas que acabaram de ser enriquecidas.
+O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um orquestrador. Quando uma escola fica completa na gold de streaming, o job `gold-ideb` publica um evento `escola_pronta` no Pub/Sub. Um job do **Dataflow** consome esses eventos, valida o contrato, agrupa até 50 escolas por requisição, chama a **API de predição no Cloud Run** (`POST /predicao`), anexa a predição ao evento e grava na silver `silver_predicoes_stream`; o que falha vai para uma dead letter com o motivo. Procedimentos no BigQuery consolidam a predição do streaming e a do lote (`ML.PREDICT`) na gold `gold_predicoes_ideb`. O **n8n** dispara o gerador de eventos e os jobs em lote, liga e drena o Dataflow, reprocessa a dead letter e verifica a saúde dos serviços e jobs a cada 5 minutos, com alertas pelo WhatsApp via Evolution API na configuração atual da interface (recebimento validado pelo fluxo 03). O **Atlas do IDEB previsto**, no Cloud Run, é o front-end: mostra o mapa das escolas com o IDEB previsto, a explicação do modelo, um plano de melhoria e, ao vivo, as escolas que acabaram de ser enriquecidas.
 
 | Requisito do enunciado | Como atendemos | Onde está |
 |---|---|---|
@@ -49,7 +57,7 @@ O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um
 | Integra com as camadas Silver/Gold | silver de predições → `gold_predicoes_ideb` (streaming e lote), views de consistência API x BigQuery ML | `sql/08`, `sql/09` |
 | Orquestrador (n8n ou Airflow) | n8n 2.46.4 numa VM `e2-small`, sem chave de conta de serviço, acesso por IAP | `orquestracao/`, `infra/t3/50_vm_n8n.sh` |
 | Workflows que disparam geradores e jobs em lote | 01 (produtor como Cloud Run Job), 02 (lote diário: ML.PREDICT, MERGE, Atlas), 05 (pipeline do Trabalho 1 como procedimento) | `orquestracao/n8n/workflows/` |
-| Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: API, serviços, jobs, Dataflow e checagens de qualidade, com histórico; envio externo opcional ainda não configurado | `orquestracao/n8n/workflows/03_saude_e_alertas.json` |
+| Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: API, serviços, jobs, Dataflow e checagens de qualidade, com histórico e WhatsApp configurado; entrega de teste validada no fluxo 03 | `orquestracao/n8n/workflows/03_saude_e_alertas.json` |
 | SQL do medalhão e consultas finais | tabelas, views, procedimentos e 10 consultas comentadas para a demonstração | `sql/07` a `sql/11` |
 | README com diagrama | esta seção | `docs/img/arquitetura_t3.png` |
 

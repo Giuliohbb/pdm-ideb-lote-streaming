@@ -15,6 +15,40 @@ TOKEN = "Bearer {{ $('Token GCP').first().json.access_token }}"
 NS = uuid.UUID("6b1f3c7e-7a51-4a0e-9a49-2f0d3b1c9e11")
 
 
+# Layout preservado das exportações da interface em 01/12/2026.
+LAYOUT_INTERFACE = {'ideb02LoteDiario': {'Nota 1': [-416, -400],
+                      'Todo dia às 3 h': [-400, -80],
+                      'Executar manualmente': [-400, 80],
+                      'Configuração': [-176, 0],
+                      'Token GCP': [32, 0],
+                      'Predições do lote (BigQuery ML)': [224, 0],
+                      'Consolidar gold de predições': [448, 0],
+                      'Checagens de qualidade': [672, 0],
+                      'Atlas: preparar dados': [880, 0],
+                      'Resumo': [1104, 0],
+                      'Registrar execução': [1328, -96],
+                      'Alertar?': [1328, 112],
+                      'Envio da mensagem para o zap': [1552, 96]},
+ 'ideb03SaudeAlert': {'Nota 1': [-416, -448],
+                      'A cada 5 minutos': [-528, -80],
+                      'Executar manualmente': [-528, 80],
+                      'Configuração': [-304, 0],
+                      'Token GCP': [-96, 0],
+                      'API /saude': [96, 0],
+                      'Cloud Run: serviços': [304, 0],
+                      'Cloud Run: jobs': [496, 0],
+                      'Gold: execuções': [672, 0],
+                      'Dataflow: jobs ativos': [832, 0],
+                      'BigQuery: checagens': [1024, 0],
+                      'Avaliar saúde': [1232, 0],
+                      'Registrar no BigQuery': [1472, -160],
+                      'Há falha?': [1472, 0],
+                      'Remediar a gold?': [1472, 160],
+                      'Reiniciar job da gold': [1680, 144],
+                      'Envio da mensagem para o zap': [1680, -16]}}
+WHATSAPP_IDS = {'ideb02LoteDiario': 'c1256a71-4e03-4d22-b9d9-8759ee8bcfad', 'ideb03SaudeAlert': 'c56ba242-58e7-46d4-9c2e-b33d923ef0f6'}
+
+
 class WF:
     def __init__(self, nome, wid, tags):
         self.nome, self.wid, self.tags = nome, wid, tags
@@ -42,12 +76,17 @@ class WF:
                  "n8n-nodes-base.stickyNote", 1, {"content": texto, "width": w, "height": h, "color": cor}, pos)
 
     def salvar(self, arquivo):
+        for node in self.nodes:
+            if node["name"] in LAYOUT_INTERFACE.get(self.wid, {}):
+                node["position"] = LAYOUT_INTERFACE[self.wid][node["name"]]
         wf = {"name": self.nome, "nodes": self.nodes, "connections": self.conn, "active": False,
               "settings": {"executionOrder": "v1", "timezone": "America/Sao_Paulo", "saveManualExecutions": True,
                            "callerPolicy": "workflowsFromSameOwner"},
               "pinData": {}, "meta": {"templateCredsSetupCompleted": True}, "id": self.wid,
-              "tags": [{"id": uuid.uuid5(NS, "tag:" + t).hex[:16], "name": t} for t in self.tags]}
-        (OUT / arquivo).write_text(json.dumps(wf, ensure_ascii=False, indent=2), encoding="utf-8")
+              "tags": [{"name": t, "id": uuid.uuid5(NS, "tag:" + t).hex[:16]} for t in self.tags]}
+        if self.wid in LAYOUT_INTERFACE:
+            wf["settings"]["binaryMode"] = "separate"
+        (OUT / arquivo).write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 # ------------------------------------------------------------------ blocos comuns
@@ -125,10 +164,15 @@ def registrar_execucao(wf, nome, origem_expr, pos):
                 nota="Trilha da execução no BigQuery (ops_execucoes)")
 
 
-def alerta(wf, nome, texto_expr, pos):
-    return http(wf, nome, "POST", "={{ $env.ALERTA_WEBHOOK_URL }}", pos,
-                "={{ JSON.stringify({ content: " + texto_expr + ", text: " + texto_expr + " }) }}",
-                auth=False, nota="Webhook do Discord (campo content) ou do Slack/Google Chat (campo text)")
+def alerta(wf, pos):
+    """Mesmo contrato do nó validado na VM; destino e endpoint ficam no ambiente."""
+    return wf.add("Envio da mensagem para o zap", "n8n-nodes-base.httpRequest", 4.4, {
+        "method": "POST", "url": "={{ $env.WHATSAPP_URL }}",
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "sendBody": True, "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $env.WHATSAPP_DESTINATARIO, text: $json.texto, linkPreview: true }) }}",
+        "options": {}}, pos, id=WHATSAPP_IDS[wf.wid],
+        credentials={"httpHeaderAuth": {"name": "EVO - IGOR"}})
 
 
 JS_BQ_LINHAS = r"""
@@ -228,7 +272,7 @@ wf.salvar("01_gerar_eventos.json")
 wf = WF("02 · Lote diário: predições, gold e Atlas", "ideb02LoteDiario", ["trabalho3", "lote"])
 wf.nota("## 02 · Lote diário\nTodo dia às 3 h (e quando executado à mão):\n1. **Inferência em lote** no BigQuery ML para a gold histórica de 2019;\n"
         "2. **MERGE** das predições do streaming na `gold_predicoes_ideb`;\n3. **Checagens de qualidade**;\n"
-        "4. **Atlas**: dispara o Cloud Run Job que recalcula os dados do mapa.\nAlerta no webhook se algo falhar.",
+        "4. **Atlas**: dispara o Cloud Run Job que recalcula os dados do mapa.\nAlerta pelo WhatsApp se algo falhar.",
         [-420, -400], w=520, h=300, cor=4)
 agenda(wf, "Todo dia às 3 h", {"field": "cronExpression", "expression": "0 3 * * *"}, [-400, -80])
 manual(wf, [-400, 80])
@@ -257,17 +301,17 @@ const etapas = [
 const checagens = linhasBQ($('Checagens de qualidade').first().json);
 for (const c of checagens) etapas.push({ etapa: 'checagem ' + c.checagem, status: c.status, detalhe: `${c.valor} (limite ${c.limite})` });
 const problemas = etapas.filter(e => e.status !== 'ok');
-return [{ json: { etapas, alertar: problemas.length > 0 && !!$env.ALERTA_WEBHOOK_URL,
+return [{ json: { etapas, alertar: problemas.length > 0,
   texto: `[IDEB · lote diário] ${problemas.length} problema(s): ` + problemas.map(p => `${p.etapa}: ${p.detalhe}`).join(' | ') } }];
 """, [1100, 0])
 registrar_execucao(wf, "Registrar execução", "$json.etapas", [1320, -100])
 se(wf, "Alertar?", "$json.alertar", [1320, 100])
-alerta(wf, "Enviar alerta", "$json.texto", [1540, 60])
+alerta(wf, [1540, 60])
 wf.link("Todo dia às 3 h", "Configuração")
 wf.chain("Executar manualmente", "Configuração", "Token GCP", "Predições do lote (BigQuery ML)", "Consolidar gold de predições",
          "Checagens de qualidade", "Atlas: preparar dados", "Resumo", "Registrar execução")
 wf.link("Resumo", "Alertar?")
-wf.link("Alertar?", "Enviar alerta", 0)
+wf.link("Alertar?", "Envio da mensagem para o zap", 0)
 wf.salvar("02_lote_diario.json")
 
 # ================================================================== 03 saúde
@@ -346,7 +390,7 @@ const alertas = linhas.filter(l => l.status === 'alerta');
 const quando = new Date().toISOString();
 return [{ json: {
   linhas, falhas: falhas.length, alertas: alertas.length, verificado_em: quando,
-  alertar: (falhas.length > 0) && !!$env.ALERTA_WEBHOOK_URL,
+  alertar: falhas.length > 0,
   remediar_gold: String($env.AUTO_REMEDIAR || 'nao') === 'sim' && janelaDemo && goldParada,
   texto: `[IDEB · saúde] ${falhas.length} falha(s), ${alertas.length} alerta(s) em ${quando}: ` +
          falhas.concat(alertas).map(l => `${l.componente}: ${l.detalhe}`).join(' | '),
@@ -358,7 +402,7 @@ http(wf, "Registrar no BigQuery", "POST", "=https://bigquery.googleapis.com/bigq
      "execucao_n8n: String($execution.id), componente: l.componente, status: l.status, detalhe: l.detalhe } })) }) }}",
      nota="Histórico em ops_saude_servicos")
 se(wf, "Há falha?", "$json.alertar", [1460, 0])
-alerta(wf, "Enviar alerta", "$('Avaliar saúde').first().json.texto", [1680, -40])
+alerta(wf, [1680, -40])
 se(wf, "Remediar a gold?", "$json.remediar_gold", [1460, 160])
 http(wf, "Reiniciar job da gold", "POST", "=https://run.googleapis.com/v2/projects/{{ " + CFG + ".projeto }}/locations/{{ "
      + CFG + ".regiao }}/jobs/gold-ideb:run", [1680, 140], "={}", nota="Autorremediação (AUTO_REMEDIAR=sim e JANELA_DEMO=sim)")
@@ -367,7 +411,7 @@ wf.chain("Executar manualmente", "Configuração", "Token GCP", "API /saude", "C
          "Gold: execuções", "Dataflow: jobs ativos", "BigQuery: checagens", "Avaliar saúde")
 wf.link("Avaliar saúde", "Registrar no BigQuery")
 wf.link("Avaliar saúde", "Há falha?")
-wf.link("Há falha?", "Enviar alerta", 0)
+wf.link("Há falha?", "Envio da mensagem para o zap", 0)
 wf.link("Avaliar saúde", "Remediar a gold?")
 wf.link("Remediar a gold?", "Reiniciar job da gold", 0)
 wf.salvar("03_saude_e_alertas.json")

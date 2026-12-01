@@ -1,7 +1,7 @@
 """Servidor falso das APIs do GCP para executar os workflows do n8n localmente.
 
 Atende HTTPS na 443 (bigquery, run, dataflow, pubsub .googleapis.com), HTTP na 80 (metadata server)
-e HTTP na 8099 (API /saude e webhook). O comportamento vem de cenario.json; cada requisição é
+e HTTP na 8099 (API /saude e WhatsApp). O comportamento vem de cenario.json; cada requisição é
 anotada em requisicoes.jsonl para as verificações.
 """
 import json
@@ -57,7 +57,7 @@ class H(BaseHTTPRequestHandler):
         with trava:
             with LOG.open("a") as f:
                 f.write(json.dumps({"metodo": metodo, "host": host, "caminho": u.path, "query": u.query,
-                                    "auth": self.headers.get("Authorization"), "flavor": self.headers.get("Metadata-Flavor"),
+                                    "apikey": self.headers.get("apikey"), "auth": self.headers.get("Authorization"), "flavor": self.headers.get("Metadata-Flavor"),
                                     "corpo": corpo}, ensure_ascii=False) + "\n")
         c = cenario()
         p = u.path
@@ -66,10 +66,10 @@ class H(BaseHTTPRequestHandler):
             if self.headers.get("Metadata-Flavor") != "Google":
                 return self._responder(403, {"erro": "sem Metadata-Flavor"})
             return self._responder(200, {"access_token": "tok-teste", "expires_in": 3599, "token_type": "Bearer"})
-        # API e webhook
+        # API e WhatsApp
         if p == "/saude":
             return self._responder(c.get("api_status", 200), {"status": "ok", "modelo": "modelo_ideb v2"})
-        if p == "/webhook":
+        if p == "/message/sendText/teste":
             return self._responder(204, {})
         if self.headers.get("Authorization") != "Bearer tok-teste":
             return self._responder(401, {"error": {"code": 401, "message": "token ausente"}})

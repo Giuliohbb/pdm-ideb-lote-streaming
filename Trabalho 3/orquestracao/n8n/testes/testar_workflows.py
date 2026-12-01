@@ -26,7 +26,7 @@ env.update({
     "GCP_PROJETO": "proj-teste", "GCP_REGIAO": "us-central1", "BQ_DATASET": "trabalho_pdm", "BQ_LOCALIZACAO": "US",
     "URL_API": "http://127.0.0.1:8099", "URL_ATLAS": "http://127.0.0.1:8099", "BUCKET_DATAFLOW": "proj-teste-pdm-t3",
     "IMAGEM_DATAFLOW": "us-central1-docker.pkg.dev/proj-teste/pdm-trabalho3/ideb-dataflow:3.0.0",
-    "PRODUTOR_DADOS_GCS": "gs://proj-teste-pdm-trabalho2/dados", "ALERTA_WEBHOOK_URL": "http://127.0.0.1:8099/webhook",
+    "PRODUTOR_DADOS_GCS": "gs://proj-teste-pdm-trabalho2/dados", "WHATSAPP_URL": "http://127.0.0.1:8099/message/sendText/teste", "WHATSAPP_DESTINATARIO": "5500000000000",
     "JANELA_DEMO": "sim", "AUTO_REMEDIAR": "sim",
 })
 SERV_OK = [{"name": f"projects/p/locations/r/services/{n}", "terminalCondition": {"state": "CONDITION_SUCCEEDED"},
@@ -50,6 +50,14 @@ def rodar(arquivo, cenario, ajustes=None):
     for n in wf["nodes"]:
         if n["type"] == "n8n-nodes-base.wait":
             n["parameters"]["amount"] = 2          # esperas curtas no teste
+        if n["name"] == "Envio da mensagem para o zap":
+            # Credencial de teste somente; nunca usa a credencial ou endpoint reais.
+            n.pop("credentials", None)
+            n["parameters"]["authentication"] = "none"
+            n["parameters"].pop("genericAuthType", None)
+            n["parameters"]["url"] = "http://127.0.0.1:8099/message/sendText/teste"
+            n["parameters"]["sendHeaders"] = True
+            n["parameters"]["headerParameters"] = {"parameters": [{"name": "apikey", "value": "chave-falsa-teste"}]}
         if ajustes and n["name"] in ajustes:
             ajustes[n["name"]](n)
     teste = TMP / arquivo
@@ -118,12 +126,13 @@ checar(all(q["corpo"]["location"] == "US" and q["corpo"]["useLegacySql"] is Fals
        "02 consultas com location US e SQL padrão")
 checar("`proj-teste.trabalho_pdm.sp_predicoes_lote`(2019)" in qs[0], "02 nome totalmente qualificado do procedimento")
 checar(achar(reqs, lambda q: q["caminho"].endswith("/jobs/atlas-preparar:run")), "02 disparou o job do Atlas")
-hook = achar(reqs, lambda q: q["caminho"] == "/webhook")
-checar(len(hook) == 1 and "versoes_gold_sem_predicao" in hook[0]["corpo"]["content"], "02 alertou a checagem com problema")
+hook = achar(reqs, lambda q: q["caminho"] == "/message/sendText/teste")
+checar(len(hook) == 1 and "versoes_gold_sem_predicao" in hook[0]["corpo"]["text"], "02 alertou a checagem com problema")
+checar(hook and hook[0]["corpo"]["number"] == "5500000000000" and hook[0]["apikey"] == "chave-falsa-teste", "02 contrato WhatsApp com destinatário e autenticação de teste")
 checar(len(linhas_insert(reqs, "ops_execucoes")) == 5, "02 registrou 3 etapas + 2 checagens")
 
 rc, out, reqs = rodar("02_lote_diario.json", {})
-checar(not achar(reqs, lambda q: q["caminho"] == "/webhook"), "02 sem problema, sem alerta")
+checar(not achar(reqs, lambda q: q["caminho"] == "/message/sendText/teste"), "02 sem problema, sem alerta")
 
 # ---------------------------------------------------------------- 03
 rc, out, reqs = rodar("03_saude_e_alertas.json", {"servicos": SERV_OK, "jobs": JOBS, "dataflow": DF_ATIVO, "gold": "EXECUTION_SUCCEEDED"})
@@ -135,7 +144,7 @@ checar(comp.get("api-ideb /saude") == "ok" and comp.get("cloud run api-ideb") ==
 checar(comp.get("job atlas-preparar") == "falha", "03 detecta execução de job com falha")
 checar(comp.get("job gold-ideb") == "alerta", "03 gold parada na janela de demonstração vira alerta")
 checar(comp.get("dataflow ideb-predicao") == "ok", "03 Dataflow ativo ok")
-checar(len(achar(reqs, lambda q: q["caminho"] == "/webhook")) == 1, "03 alertou a falha")
+checar(len(achar(reqs, lambda q: q["caminho"] == "/message/sendText/teste")) == 1, "03 alertou a falha")
 checar(len(achar(reqs, lambda q: q["caminho"].endswith("/jobs/gold-ideb:run"))) == 1, "03 autorremediou a gold")
 checar(len({s["verificado_em"] for s in saude}) == 1 and all(s["execucao_n8n"] for s in saude), "03 linhas com mesmo carimbo e id da execução")
 
@@ -155,7 +164,7 @@ rc, out, reqs = rodar("03_saude_e_alertas.json", {"servicos": SERV_OK, "jobs": j
 comp = {s["componente"]: s["status"] for s in linhas_insert(reqs, "ops_saude_servicos")}
 checar(comp.get("dataflow ideb-predicao") == "alerta" and comp.get("bigquery versoes_gold_sem_predicao") == "ok",
        "03 fora da demonstração, Dataflow desligado é só alerta")
-checar(not achar(reqs, lambda q: q["caminho"] == "/webhook") and not achar(reqs, lambda q: q["caminho"].endswith(":run")),
+checar(not achar(reqs, lambda q: q["caminho"] == "/message/sendText/teste") and not achar(reqs, lambda q: q["caminho"].endswith(":run")),
        "03 fora da demonstração, sem alerta nem remediação")
 env["JANELA_DEMO"] = "sim"
 
