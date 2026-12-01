@@ -1,0 +1,16 @@
++-------------------------------------+--------+---------------------+
+|             componente              | status |    verificado_em    |
++-------------------------------------+--------+---------------------+
+| bigquery dlq_reprocessavel_pendente | ok     | 2026-11-30 21:12:07 |
+| bigquery taxa_dead_letter_1h        | ok     | 2026-11-30 21:12:07 |
+| job produtor-ideb                   | ok     | 2026-11-30 21:12:07 |
+| job atlas-preparar                  | ok     | 2026-11-30 21:12:07 |
+| bigquery versoes_gold_sem_predicao  | ok     | 2026-11-30 21:12:07 |
+| job gold-ideb                       | ok     | 2026-11-30 21:12:07 |
+| bigquery divergencia_api_bqml_24h   | ok     | 2026-11-30 21:12:07 |
+| cloud run limpeza-ideb              | ok     | 2026-11-30 21:12:07 |
+| api-ideb /saude                     | ok     | 2026-11-30 21:12:07 |
+| cloud run api-ideb                  | ok     | 2026-11-30 21:12:07 |
+| cloud run atlas-ideb                | ok     | 2026-11-30 21:12:07 |
+| dataflow ideb-predicao              | alerta | 2026-11-30 21:12:07 |
++-------------------------------------+--------+---------------------+

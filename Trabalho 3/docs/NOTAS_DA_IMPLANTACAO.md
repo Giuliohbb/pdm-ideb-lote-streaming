@@ -1,5 +1,45 @@
 # Notas da implantação e validação
 
+## Trabalho 3 — implantação e validação de 30/11/2026
+
+O T3 reutiliza a API v2 e o modelo do Trabalho 2, sem retreinamento ou sobrescrita do artefato. Projeto `platinum-avenue-505512-t5`, região `us-central1`, dataset `trabalho_pdm` em `US`.
+
+- **n8n:** VM `n8n-ideb` (`e2-small`, Debian 12, zona `us-central1-a`), Docker n8n 2.46.4, volume persistente `vm_n8n_dados`, autenticação via metadata server. Conta de dono criada; seis workflows executados; 02/03/06 publicados. Painel por SSH sobre IAP, sem exposição pública, embora a VM tenha IP externo.
+- **Dataflow:** Flex Template construído e executado; job `2026-11-30_13_30_25-15992760489537240360`, estado final `JOB_STATE_DRAINED` às 18:44:13 de Brasília. Resultado: 1.963 predições de eventos distintos, 88 janelas, maior lote 50, p50 HTTP 79,29 ms.
+- **Consistência:** 1.825 versões atuais da gold comparadas diretamente com `ML.PREDICT`; diferença máxima 5,63847864398781e-7 e nenhuma acima de 0,001. A gold de predições tem 1.825 linhas `streaming_api` e 29.638 `lote_bqml`.
+- **Lote:** workflow 05 reexecutou silvers/gold e inferência; contagens de 2013/2015/2019 preservadas. Não executou treino do modelo.
+- **Atlas:** [serviço publicado](https://atlas-ideb-upzhdqc3wq-uc.a.run.app) com 29.638 escolas; preparação final `atlas-preparar-l9tfm` concluída. As duas cópias de `arquitetura_interativa.html` foram sincronizadas e seus links corrigidos; essa atualização local ainda precisa de nova implantação do Atlas.
+
+### Correções verificadas no ambiente real
+
+| Problema | Correção e comprovação |
+|---|---|
+| `LIMIT` com variável local no procedimento de DLQ | SQL dinâmico com `EXECUTE IMMEDIATE`, `LIMIT @limite` e `USING`; fluxo 06 executado com sucesso |
+| Cloud Build antigo não extraía as camadas da imagem Beam | canal de worker `2026.09` no script 30; build concluído |
+| Launcher Python 3.12 sem `setuptools` após instalação isolada | instalar `build`, `setuptools`, `wheel` e construir o pacote durante o build; lançamento real aprovado |
+| Lançamento Flex tentava usar bucket padrão sem permissões | `stagingLocation` explícito no workflow 04; início e drenagem validados |
+| `SQLITE_BUSY` na importação do n8n | parar serviço, importar/publicar com `compose run --rm -T --no-deps`, depois subir; seis workflows importados |
+| `UNIQUE constraint failed: tag_entity.name` | IDs determinísticos compartilhados das etiquetas no gerador e nos JSON |
+| stdin/TTY na execução remota | SSH com `-n` e CLI com `-T` |
+| Preview do Cloud Shell sem backend | encaminhamento SSH persistente sobre IAP com keepalive; painel e endpoints de prontidão voltaram a responder |
+| Restauração de `/etc/hosts` em teste Docker | escrever no arquivo existente com `cat`, preservando o bind mount; teste isolado aprovado |
+
+Build do Dataflow: `b3e88896-2284-47e4-8eae-675ef139ed66`, imagem `ideb-dataflow:3.0.0`, digest `sha256:7c78588311ae93e18fd896240e8373be8509bc6c0a1b678ab0661d9e19b0c451`.
+
+### Limites e estado ao encerrar
+
+A API real não foi derrubada. A DLQ teve dois erros publicados via Pub/Sub (JSON e contrato) e uma entrada controlada de indisponibilidade, posteriormente republicada e prevista. O total de 1.963 eventos inclui versões intermediárias; não representa escolas únicas. Discord não configurado; `JANELA_DEMO=nao` e `AUTO_REMEDIAR=nao`.
+
+Dataflow drenado, job contínuo da gold cancelado e VM do n8n mantida ligada por decisão da equipe. Os padrões de 01/04 foram restaurados (`pular_escolas=-1`, `acao=iniciar`). Um novo ensaio com o conjunto atual requer replay explícito (`pular_escolas=0`), sem necessidade de zerar tabelas. A atualização documental não fez deploy, commit ou push.
+
+Fontes: [relatório detalhado](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md), [índice dos arquivos](../evidencias/t3/LEIAME.md), [consultas](../evidencias/t3/consultas_validacao_gcp.sql), [registro de implantação n8n](../evidencias/t3/n8n_implantacao_2026-11-30.txt).
+
+---
+
+## Histórico do Trabalho 2 — modelo v2 e validações anteriores
+
+As seções abaixo preservam o diagnóstico e as contagens da validação do T2. A bronze de 69.078 registros e os demais totais históricos não são uma nova medição após o replay do T3. O ensaio cronometrado do T3 permanece pendente.
+
 ## Ambiente
 - Projeto: platinum-avenue-505512-t5
 - Dataset: trabalho_pdm

@@ -1,0 +1,822 @@
+
+==> Imagem do Flex Template (lançador e workers) via Cloud Build
+Creating temporary archive of 22 file(s) totalling 115.5 KiB before compression.
+Uploading tarball of [dataflow] to [gs://platinum-avenue-505512-t5_cloudbuild/source/1796073811.244657-2404599e7b714eba89d853929330563f.tgz]
+Created [https://cloudbuild.googleapis.com/v1/projects/platinum-avenue-505512-t5/locations/global/builds/b3e88896-2284-47e4-8eae-675ef139ed66].
+Logs are available at [ https://console.cloud.google.com/cloud-build/builds/b3e88896-2284-47e4-8eae-675ef139ed66?project=1071424267162 ].
+Waiting for build to complete. Polling interval: 1 second(s).
+----------------------------- REMOTE BUILD OUTPUT ------------------------------
+starting build "b3e88896-2284-47e4-8eae-675ef139ed66" using release 2026.09
+
+FETCHSOURCE
+Fetching storage object: gs://platinum-avenue-505512-t5_cloudbuild/source/1796073811.244657-2404599e7b714eba89d853929330563f.tgz#1796073811718810
+BUILD
+Already have image (with digest): gcr.io/cloud-builders/gcb-internal
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  97.28kB
+Step 1/10 : FROM python:3.12-slim
+3.12-slim: Pulling from library/python
+286d8c291daa: Pulling fs layer
+40748add9f4f: Pulling fs layer
+30cf67d7101c: Pulling fs layer
+e3e428093f5e: Pulling fs layer
+286d8c291daa: Download complete
+30cf67d7101c: Download complete
+e3e428093f5e: Download complete
+21a336b2ac9e: Download complete
+111e8faa2bc5: Download complete
+40748add9f4f: Download complete
+40748add9f4f: Pull complete
+30cf67d7101c: Pull complete
+e3e428093f5e: Pull complete
+286d8c291daa: Pull complete
+Digest: sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Status: Downloaded newer image for python:3.12-slim
+ 5b5fe805d367
+Step 2/10 : COPY --from=apache/beam_python3.12_sdk:2.77.0 /opt/apache/beam /opt/apache/beam
+2.77.0: Pulling from apache/beam_python3.12_sdk
+2c1ce468d9f3: Pulling fs layer
+4ec643e39d41: Pulling fs layer
+a98fd39ce986: Pulling fs layer
+267c47e78643: Pulling fs layer
+eb2fc6ca561b: Pulling fs layer
+94bdfa6da32a: Pulling fs layer
+c94d247adf98: Pulling fs layer
+2a2decc6bb19: Pulling fs layer
+d80293906fe5: Pulling fs layer
+f6f132bb9c33: Pulling fs layer
+927dcfadc8b6: Pulling fs layer
+eec95ef388a0: Pulling fs layer
+e9cfbf3d616b: Pulling fs layer
+6a92b433fdf3: Pulling fs layer
+eb2fc6ca561b: Download complete
+f6f132bb9c33: Download complete
+267c47e78643: Download complete
+c94d247adf98: Download complete
+2c1ce468d9f3: Download complete
+a98fd39ce986: Download complete
+2a2decc6bb19: Download complete
+927dcfadc8b6: Download complete
+6a92b433fdf3: Download complete
+94bdfa6da32a: Download complete
+eec95ef388a0: Download complete
+e9cfbf3d616b: Download complete
+e9cfbf3d616b: Pull complete
+4ec643e39d41: Download complete
+6a92b433fdf3: Pull complete
+eec95ef388a0: Pull complete
+d80293906fe5: Download complete
+4ec643e39d41: Pull complete
+a98fd39ce986: Pull complete
+927dcfadc8b6: Pull complete
+94bdfa6da32a: Pull complete
+eb2fc6ca561b: Pull complete
+267c47e78643: Pull complete
+c94d247adf98: Pull complete
+2a2decc6bb19: Pull complete
+d80293906fe5: Pull complete
+f6f132bb9c33: Pull complete
+2c1ce468d9f3: Pull complete
+Digest: sha256:359e2b669741f12a9b557793e9d47cf755e69f3ef714dc2831154d12bd27a662
+Status: Downloaded newer image for apache/beam_python3.12_sdk:2.77.0
+ 5c24ced8ca5e
+Step 3/10 : COPY --from=gcr.io/dataflow-templates-base/python312-template-launcher-base:latest /opt/google/dataflow/python_template_launcher /opt/google/dataflow/python_template_launcher
+latest: Pulling from dataflow-templates-base/python312-template-launcher-base
+e4f8f0b593d7: Pulling fs layer
+a906f32c485b: Pulling fs layer
+3de2e3d4a266: Pulling fs layer
+45c3f9886e9b: Pulling fs layer
+bd7435dde0b1: Pulling fs layer
+255136740f21: Pulling fs layer
+d8324ca4b4b6: Pulling fs layer
+1f01ce937e91: Pulling fs layer
+fbfdf65dbdac: Pulling fs layer
+5fc7cd787eef: Pulling fs layer
+2c8d4b81043a: Pulling fs layer
+8a0907e6769b: Pulling fs layer
+729045b16f44: Pulling fs layer
+ef98113eb7e4: Pulling fs layer
+2c1ce468d9f3: Pulling fs layer
+0931445cb881: Pulling fs layer
+894b0e1a66d6: Pulling fs layer
+b63795f2cb49: Pulling fs layer
+49b4da1c7f15: Pulling fs layer
+5eae60f84b8a: Pulling fs layer
+2c1ce468d9f3: Already exists
+e4f8f0b593d7: Download complete
+1f01ce937e91: Download complete
+45c3f9886e9b: Download complete
+2c8d4b81043a: Download complete
+5fc7cd787eef: Download complete
+ef98113eb7e4: Download complete
+0931445cb881: Download complete
+3de2e3d4a266: Download complete
+49b4da1c7f15: Download complete
+d8324ca4b4b6: Download complete
+a906f32c485b: Download complete
+729045b16f44: Download complete
+bd7435dde0b1: Download complete
+8a0907e6769b: Download complete
+894b0e1a66d6: Download complete
+b63795f2cb49: Download complete
+5eae60f84b8a: Download complete
+3de2e3d4a266: Pull complete
+45c3f9886e9b: Pull complete
+255136740f21: Download complete
+bd7435dde0b1: Pull complete
+fbfdf65dbdac: Download complete
+255136740f21: Pull complete
+d8324ca4b4b6: Pull complete
+8a0907e6769b: Pull complete
+2c8d4b81043a: Pull complete
+5fc7cd787eef: Pull complete
+a906f32c485b: Pull complete
+729045b16f44: Pull complete
+1f01ce937e91: Pull complete
+fbfdf65dbdac: Pull complete
+ef98113eb7e4: Pull complete
+2c1ce468d9f3: Pull complete
+894b0e1a66d6: Pull complete
+b63795f2cb49: Pull complete
+49b4da1c7f15: Pull complete
+0931445cb881: Pull complete
+5eae60f84b8a: Pull complete
+e4f8f0b593d7: Pull complete
+Digest: sha256:977e1f77d4e96df51e4fcfcb3d4436bfa7325a1afc5e9d29ecb6ca97f1c2ae3e
+Status: Downloaded newer image for gcr.io/dataflow-templates-base/python312-template-launcher-base:latest
+ b3e2c4062af5
+Step 4/10 : ARG WORKDIR=/template
+ Running in 7f6d6b32d257
+ Removed intermediate container 7f6d6b32d257
+ fae94da74006
+Step 5/10 : WORKDIR ${WORKDIR}
+ Running in a26e35af0467
+ Removed intermediate container a26e35af0467
+ 7db4dd4fffb6
+Step 6/10 : COPY requirements.txt setup.py main.py ./
+ 1986131f48ef
+Step 7/10 : COPY ideb_dataflow ./ideb_dataflow
+ 0ad89a745c4a
+Step 8/10 : RUN pip install --no-cache-dir build setuptools wheel     && pip install --no-cache-dir -r requirements.txt     && pip install --no-cache-dir .     && python -m build --no-isolation --sdist --outdir /tmp/ideb-sdist .     && rm -rf /tmp/ideb-sdist
+ Running in dcbf8ccc4e4c
+Collecting build
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting setuptools
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting wheel
+  Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting packaging>=24.0 (from build)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pyproject_hooks (from build)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 46.3 MB/s eta 0:00:00
+Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Installing collected packages: setuptools, pyproject_hooks, packaging, wheel, build
+Successfully installed build-1.6.1 packaging-26.4 pyproject_hooks-1.3.3 setuptools-84.2.1 wheel-0.48.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[0mCollecting apache-beam==2.77.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading apache_beam-2.77.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (24 kB)
+Collecting cryptography<51.0.0,>=39.0.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+Collecting fastavro<2,>=0.23.6 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading fastavro-1.13.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.3 kB)
+Collecting fasteners<1.0,>=0.3 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading fasteners-0.20-py3-none-any.whl.metadata (4.8 kB)
+Collecting grpcio!=1.48.0,!=1.59.*,!=1.60.*,!=1.61.*,!=1.62.0,!=1.62.1,!=1.66.*,!=1.67.*,!=1.68.*,!=1.69.*,!=1.70.*,<2,>=1.33.1 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
+Collecting httplib2<1.0.0,>=0.8 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading httplib2-0.32.1-py3-none-any.whl.metadata (2.2 kB)
+Collecting jsonpickle<5.0.0,>=3.0.4 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading jsonpickle-4.1.4-py3-none-any.whl.metadata (8.1 kB)
+Collecting numpy<2.5.0,>=1.14.3 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting objsize<0.8.0,>=0.6.1 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading objsize-0.7.1-py3-none-any.whl.metadata (12 kB)
+Requirement already satisfied: packaging>=22.0 in /usr/local/lib/python3.12/site-packages (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2)) (26.4)
+Collecting pillow<13,>=12.1.1 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pymongo<5.0.0,>=3.8.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pymongo-4.20.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting proto-plus<2,>=1.7.1 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading proto_plus-1.29.0-py3-none-any.whl.metadata (2.2 kB)
+Collecting protobuf!=4.0.*,!=4.21.*,!=4.22.0,!=4.23.*,!=4.24.*,<7.0.0.dev0,>=3.20.3 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.whl.metadata (593 bytes)
+Collecting python-dateutil<3,>=2.8.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting pytz>=2018.3 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+Collecting requests<3.0.0,>=2.32.4 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting sortedcontainers>=2.4.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+Collecting typing-extensions>=3.7.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting zstandard<1,>=0.18.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading zstandard-0.25.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+Collecting pyyaml<7.0.0,>=3.12 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting beartype<0.23.0,>=0.21.0 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading beartype-0.22.9-py3-none-any.whl.metadata (37 kB)
+Collecting pyarrow<26.0.0,>=14.0.1 (from apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pyarrow-25.0.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting cachetools<7,>=3.1.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading cachetools-6.2.6-py3-none-any.whl.metadata (5.6 kB)
+Collecting google-api-core<3,>=2.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_api_core-2.44.0-py3-none-any.whl.metadata (3.2 kB)
+Collecting google-apitools<0.5.32,>=0.5.31 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google-apitools-0.5.31.tar.gz (173 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting google-auth<3,>=2.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_auth-2.63.1-py3-none-any.whl.metadata (6.0 kB)
+Collecting google-auth-httplib2<0.3.0,>=0.1.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_auth_httplib2-0.2.1-py3-none-any.whl.metadata (3.0 kB)
+Collecting google-cloud-datastore<3,>=2.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_datastore-2.27.1-py3-none-any.whl.metadata (9.5 kB)
+Collecting google-cloud-pubsub<3,>=2.1.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_pubsub-2.44.0-py3-none-any.whl.metadata (14 kB)
+Collecting google-cloud-storage<4,>=2.18.2 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_storage-3.17.2-py3-none-any.whl.metadata (14 kB)
+Collecting google-cloud-resource-manager<2,>=1.12.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_resource_manager-1.19.0-py3-none-any.whl.metadata (9.7 kB)
+Collecting google-cloud-dataflow-client<0.14.0,>=0.13.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_dataflow_client-0.13.0-py3-none-any.whl.metadata (9.5 kB)
+Collecting google-cloud-bigquery<4,>=2.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_bigquery-3.47.0-py3-none-any.whl.metadata (8.5 kB)
+Collecting google-cloud-bigquery-storage<3,>=2.6.3 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_bigquery_storage-2.43.0-py3-none-any.whl.metadata (9.8 kB)
+Collecting google-cloud-core<3,>=2.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_core-2.8.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting google-cloud-bigtable<3,>=2.44.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_bigtable-2.50.2-py3-none-any.whl.metadata (10 kB)
+Collecting google-cloud-build<4,>=3.35.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_build-3.43.0-py3-none-any.whl.metadata (9.4 kB)
+Collecting google-cloud-spanner<4,>=3.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_spanner-3.72.1-py3-none-any.whl.metadata (16 kB)
+Collecting google-cloud-dlp<4,>=3.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_dlp-3.40.0-py3-none-any.whl.metadata (9.6 kB)
+Collecting google-cloud-kms<4,>=3.0.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_kms-3.19.0-py3-none-any.whl.metadata (9.6 kB)
+Collecting google-cloud-language<3,>=2.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_language-2.22.0-py3-none-any.whl.metadata (9.6 kB)
+Collecting google-cloud-secret-manager<3,>=2.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_secret_manager-2.32.0-py3-none-any.whl.metadata (9.6 kB)
+Collecting google-cloud-videointelligence<3,>=2.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_videointelligence-2.21.0-py3-none-any.whl.metadata (9.7 kB)
+Collecting google-cloud-vision<4,>=2 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_vision-3.16.0-py3-none-any.whl.metadata (9.5 kB)
+Collecting google-cloud-recommendations-ai<0.11.0,>=0.1.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_recommendations_ai-0.10.18-py3-none-any.whl.metadata (9.7 kB)
+Collecting google-cloud-aiplatform<2.0,>=1.26.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_aiplatform-1.165.1-py2.py3-none-any.whl.metadata (52 kB)
+Collecting cloud-sql-python-connector<2.0.0,>=1.18.2 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading cloud_sql_python_connector-1.24.1-py3-none-any.whl.metadata (35 kB)
+Collecting python-tds>=1.16.1 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading python_tds-1.17.1-py3-none-any.whl.metadata (804 bytes)
+Collecting pg8000>=1.31.5 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pg8000-1.31.7-py3-none-any.whl.metadata (87 kB)
+Collecting PyMySQL>=1.1.0 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pymysql-1.2.4-py3-none-any.whl.metadata (4.2 kB)
+Collecting keyrings.google-artifactregistry-auth (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading keyrings.google_artifactregistry_auth-1.1.2-py3-none-any.whl.metadata (4.6 kB)
+Collecting orjson<4,>=3.9.7 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+Collecting regex>=2020.6.8 (from apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading regex-2026.11.30-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+Collecting aiohttp (from cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Collecting dnspython>=2.0.0 (from cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading dnspython-2.9.2-py3-none-any.whl.metadata (5.8 kB)
+Collecting google-cloud-sql>=0.1.1 (from cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_sql-0.1.5-py3-none-any.whl.metadata (9.3 kB)
+Collecting cffi>=2.0.0 (from cryptography<51.0.0,>=39.0.0->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting googleapis-common-protos<2.0.0,>=1.69.2 (from google-api-core<3,>=2.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+Collecting opentelemetry-api<2.0.0,>=1.44.0 (from google-api-core<3,>=2.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+Collecting oauth2client>=1.4.12 (from google-apitools<0.5.32,>=0.5.31->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading oauth2client-4.1.3-py2.py3-none-any.whl.metadata (1.2 kB)
+Collecting six>=1.12.0 (from google-apitools<0.5.32,>=0.5.31->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting pyasn1-modules>=0.2.1 (from google-auth<3,>=2.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pyasn1_modules-0.4.2-py3-none-any.whl.metadata (3.5 kB)
+Collecting certifi>=2023.7.22 (from google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting google-genai<3.0.0,>=1.66.0 (from google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_genai-2.34.0-py3-none-any.whl.metadata (59 kB)
+Collecting pydantic<3 (from google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting docstring_parser<1 (from google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
+Collecting google-resumable-media<3.0.0,>=2.0.0 (from google-cloud-bigquery<4,>=2.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_resumable_media-2.11.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting google-cloud-monitoring<3.0.0dev,>=2.0.0 (from google-cloud-bigtable<3,>=2.44.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_cloud_monitoring-2.32.0-py3-none-any.whl.metadata (9.5 kB)
+Collecting grpc-google-iam-v1<1.0.0,>=0.14.2 (from google-cloud-bigtable<3,>=2.44.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading grpc_google_iam_v1-0.14.6-py3-none-any.whl.metadata (8.9 kB)
+Collecting google-crc32c<2.0.0,>=1.6.0 (from google-cloud-bigtable<3,>=2.44.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading google_crc32c-1.9.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
+Collecting opentelemetry-sdk<2.0.0dev,>=1.0.0 (from google-cloud-bigtable<3,>=2.44.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl.metadata (1.6 kB)
+Collecting grpcio-status<2.0.0,>=1.59.0 (from google-cloud-pubsub<3,>=2.1.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading grpcio_status-1.86.0-py3-none-any.whl.metadata (1.3 kB)
+Collecting grpc-interceptor>=0.15.4 (from google-cloud-spanner<4,>=3.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading grpc_interceptor-0.15.4-py3-none-any.whl.metadata (8.4 kB)
+Collecting sqlparse>=0.4.4 (from google-cloud-spanner<4,>=3.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting opentelemetry-semantic-conventions>=0.43b0 (from google-cloud-spanner<4,>=3.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl.metadata (2.4 kB)
+Collecting opentelemetry-resourcedetector-gcp>=1.8.0a0 (from google-cloud-spanner<4,>=3.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading opentelemetry_resourcedetector_gcp-1.14.0-py3-none-any.whl.metadata (2.1 kB)
+Collecting mmh3>=4.1.0 (from google-cloud-spanner<4,>=3.0.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading mmh3-5.3.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (13 kB)
+Collecting pyparsing<4,>=3.1 (from httplib2<1.0.0,>=0.8->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting scramp==1.5.0 (from pg8000>=1.31.5->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading scramp-1.5.0-py3-none-any.whl.metadata (34 kB)
+Collecting asn1crypto>=1.5.1 (from scramp==1.5.0->pg8000>=1.31.5->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading asn1crypto-1.5.1-py2.py3-none-any.whl.metadata (13 kB)
+Collecting charset_normalizer<4,>=2 (from requests<3.0.0,>=2.32.4->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests<3.0.0,>=2.32.4->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests<3.0.0,>=2.32.4->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting keyring (from keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading keyring-25.7.0-py3-none-any.whl.metadata (21 kB)
+Collecting pluggy (from keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography<51.0.0,>=39.0.0->apache-beam==2.77.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting anyio<5.0.0,>=4.8.0 (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpx<1.0.0,>=0.28.1 (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting tenacity<9.2.0,>=8.2.3 (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading tenacity-9.1.4-py3-none-any.whl.metadata (1.2 kB)
+Collecting websockets<18.0,>=13.0.0 (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+Collecting distro<2,>=1.7.0 (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting sniffio (from google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting pyasn1>=0.1.7 (from oauth2client>=1.4.12->google-apitools<0.5.32,>=0.5.31->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pyasn1-0.6.5-py3-none-any.whl.metadata (8.4 kB)
+Collecting rsa>=3.1.4 (from oauth2client>=1.4.12->google-apitools<0.5.32,>=0.5.31->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading rsa-4.9.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting aiohappyeyeballs>=2.5.0 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiosignal>=1.4.0 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Collecting attrs>=17.3.0 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting frozenlist>=1.1.1 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Collecting multidict<8.0,>=4.5 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting propcache>=0.2.0 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Collecting yarl<2.0,>=1.25.1 (from aiohttp->cloud-sql-python-connector<2.0.0,>=1.18.2->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+Collecting SecretStorage>=3.2 (from keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading secretstorage-3.5.0-py3-none-any.whl.metadata (4.0 kB)
+Collecting jeepney>=0.4.2 (from keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading jeepney-0.9.0-py3-none-any.whl.metadata (1.2 kB)
+Collecting jaraco.classes (from keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading jaraco.classes-3.4.0-py3-none-any.whl.metadata (2.6 kB)
+Collecting jaraco.functools (from keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading jaraco_functools-4.6.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting jaraco.context (from keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading jaraco_context-6.1.2-py3-none-any.whl.metadata (4.2 kB)
+Collecting httpcore==1.* (from httpx<1.0.0,>=0.28.1->google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0.0,>=0.28.1->google-genai<3.0.0,>=1.66.0->google-cloud-aiplatform<2.0,>=1.26.0->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting more-itertools (from jaraco.classes->keyring->keyrings.google-artifactregistry-auth->apache-beam[gcp]==2.77.0->-r requirements.txt (line 2))
+  Downloading more_itertools-11.2.1-py3-none-any.whl.metadata (42 kB)
+Downloading apache_beam-2.77.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (19.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 19.4/19.4 MB 105.5 MB/s eta 0:00:00
+Downloading beartype-0.22.9-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 493.6 MB/s eta 0:00:00
+Downloading cachetools-6.2.6-py3-none-any.whl (11 kB)
+Downloading cloud_sql_python_connector-1.24.1-py3-none-any.whl (70 kB)
+Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 215.1 MB/s eta 0:00:00
+Downloading fastavro-1.13.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.6/3.6 MB 131.4 MB/s eta 0:00:00
+Downloading fasteners-0.20-py3-none-any.whl (18 kB)
+Downloading google_api_core-2.44.0-py3-none-any.whl (225 kB)
+Downloading google_auth-2.63.1-py3-none-any.whl (271 kB)
+Downloading google_auth_httplib2-0.2.1-py3-none-any.whl (9.5 kB)
+Downloading google_cloud_aiplatform-1.165.1-py2.py3-none-any.whl (9.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.5/9.5 MB 152.1 MB/s eta 0:00:00
+Downloading google_cloud_bigquery-3.47.0-py3-none-any.whl (275 kB)
+Downloading google_cloud_bigquery_storage-2.43.0-py3-none-any.whl (310 kB)
+Downloading google_cloud_bigtable-2.50.2-py3-none-any.whl (577 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 577.4/577.4 kB 93.2 MB/s eta 0:00:00
+Downloading google_cloud_build-3.43.0-py3-none-any.whl (188 kB)
+Downloading google_cloud_core-2.8.0-py3-none-any.whl (31 kB)
+Downloading google_cloud_dataflow_client-0.13.0-py3-none-any.whl (291 kB)
+Downloading google_cloud_datastore-2.27.1-py3-none-any.whl (208 kB)
+Downloading google_cloud_dlp-3.40.0-py3-none-any.whl (232 kB)
+Downloading google_cloud_kms-3.19.0-py3-none-any.whl (352 kB)
+Downloading google_cloud_language-2.22.0-py3-none-any.whl (176 kB)
+Downloading google_cloud_pubsub-2.44.0-py3-none-any.whl (323 kB)
+Downloading google_cloud_recommendations_ai-0.10.18-py3-none-any.whl (212 kB)
+Downloading google_cloud_resource_manager-1.19.0-py3-none-any.whl (395 kB)
+Downloading google_cloud_secret_manager-2.32.0-py3-none-any.whl (230 kB)
+Downloading google_cloud_spanner-3.72.1-py3-none-any.whl (659 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 659.6/659.6 kB 49.7 MB/s eta 0:00:00
+Downloading google_cloud_storage-3.17.2-py3-none-any.whl (346 kB)
+Downloading google_cloud_videointelligence-2.21.0-py3-none-any.whl (290 kB)
+Downloading google_cloud_vision-3.16.0-py3-none-any.whl (540 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 540.1/540.1 kB 38.9 MB/s eta 0:00:00
+Downloading grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 65.3 MB/s eta 0:00:00
+Downloading httplib2-0.32.1-py3-none-any.whl (92 kB)
+Downloading jsonpickle-4.1.4-py3-none-any.whl (47 kB)
+Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.6/16.6 MB 66.7 MB/s eta 0:00:00
+Downloading objsize-0.7.1-py3-none-any.whl (11 kB)
+Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+Downloading pg8000-1.31.7-py3-none-any.whl (58 kB)
+Downloading scramp-1.5.0-py3-none-any.whl (20 kB)
+Downloading pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (6.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.9/6.9 MB 66.2 MB/s eta 0:00:00
+Downloading proto_plus-1.29.0-py3-none-any.whl (50 kB)
+Downloading protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.whl (323 kB)
+Downloading pyarrow-25.0.1-cp312-cp312-manylinux_2_28_x86_64.whl (50.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 MB 36.7 MB/s eta 0:00:00
+Downloading pymongo-4.20.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 35.3 MB/s eta 0:00:00
+Downloading pymysql-1.2.4-py3-none-any.whl (46 kB)
+Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Downloading python_tds-1.17.1-py3-none-any.whl (86 kB)
+Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 32.6 MB/s eta 0:00:00
+Downloading regex-2026.11.30-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (821 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 821.0/821.0 kB 35.5 MB/s eta 0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading zstandard-0.25.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 39.4 MB/s eta 0:00:00
+Downloading keyrings.google_artifactregistry_auth-1.1.2-py3-none-any.whl (10 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading dnspython-2.9.2-py3-none-any.whl (360 kB)
+Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Downloading google_cloud_monitoring-2.32.0-py3-none-any.whl (384 kB)
+Downloading google_cloud_sql-0.1.5-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 24.5 MB/s eta 0:00:00
+Downloading google_crc32c-1.9.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (36 kB)
+Downloading google_genai-2.34.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 38.4 MB/s eta 0:00:00
+Downloading google_resumable_media-2.11.0-py3-none-any.whl (81 kB)
+Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+Downloading grpc_google_iam_v1-0.14.6-py3-none-any.whl (33 kB)
+Downloading grpc_interceptor-0.15.4-py3-none-any.whl (20 kB)
+Downloading grpcio_status-1.86.0-py3-none-any.whl (15 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading mmh3-5.3.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (103 kB)
+Downloading oauth2client-4.1.3-py2.py3-none-any.whl (98 kB)
+Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+Downloading opentelemetry_resourcedetector_gcp-1.14.0-py3-none-any.whl (15 kB)
+Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl (141 kB)
+Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (206 kB)
+Downloading pyasn1_modules-0.4.2-py3-none-any.whl (181 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 40.3 MB/s eta 0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 41.3 MB/s eta 0:00:00
+Downloading keyring-25.7.0-py3-none-any.whl (39 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading asn1crypto-1.5.1-py2.py3-none-any.whl (105 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (242 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading jeepney-0.9.0-py3-none-any.whl (49 kB)
+Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (516 kB)
+Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (250 kB)
+Downloading pyasn1-0.6.5-py3-none-any.whl (84 kB)
+Downloading rsa-4.9.1-py3-none-any.whl (34 kB)
+Downloading secretstorage-3.5.0-py3-none-any.whl (15 kB)
+Downloading tenacity-9.1.4-py3-none-any.whl (28 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Downloading jaraco.classes-3.4.0-py3-none-any.whl (6.8 kB)
+Downloading jaraco_context-6.1.2-py3-none-any.whl (7.9 kB)
+Downloading jaraco_functools-4.6.0-py3-none-any.whl (11 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading more_itertools-11.2.1-py3-none-any.whl (74 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Building wheels for collected packages: google-apitools
+  Building wheel for google-apitools (setup.py): started
+  Building wheel for google-apitools (setup.py): finished with status 'done'
+  Created wheel for google-apitools: filename=google_apitools-0.5.31-py3-none-any.whl size=131077 sha256=e9ccbba6a1ef8d3309d541d19ad3344305ec0f5124628ed025f6af963a8ce6b7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-88ab_2ws/wheels/0c/dc/19/c0bf5a31bd534583e4b8a546b5cd77edc4b48be02727898d0a
+Successfully built google-apitools
+Installing collected packages: sortedcontainers, pytz, python-tds, asn1crypto, zstandard, websockets, urllib3, typing-extensions, tenacity, sqlparse, sniffio, six, scramp, regex, pyyaml, pyparsing, PyMySQL, pycparser, pyasn1, pyarrow, protobuf, propcache, pluggy, pillow, orjson, objsize, numpy, multidict, more-itertools, mmh3, jsonpickle, jeepney, jaraco.context, idna, h11, google-crc32c, frozenlist, fasteners, fastavro, docstring_parser, dnspython, distro, charset_normalizer, certifi, cachetools, beartype, attrs, annotated-types, aiohappyeyeballs, yarl, typing-inspection, rsa, requests, python-dateutil, pymongo, pydantic-core, pyasn1-modules, proto-plus, opentelemetry-api, jaraco.functools, jaraco.classes, httplib2, httpcore, grpcio, googleapis-common-protos, google-resumable-media, cffi, anyio, aiosignal, pydantic, pg8000, opentelemetry-semantic-conventions, oauth2client, httpx, grpcio-status, grpc-interceptor, cryptography, aiohttp, SecretStorage, opentelemetry-sdk, grpc-google-iam-v1, google-auth, google-apitools, apache-beam, opentelemetry-resourcedetector-gcp, keyring, google-auth-httplib2, google-api-core, keyrings.google-artifactregistry-auth, google-genai, google-cloud-core, google-cloud-vision, google-cloud-videointelligence, google-cloud-storage, google-cloud-sql, google-cloud-secret-manager, google-cloud-resource-manager, google-cloud-recommendations-ai, google-cloud-pubsub, google-cloud-monitoring, google-cloud-language, google-cloud-kms, google-cloud-dlp, google-cloud-datastore, google-cloud-dataflow-client, google-cloud-build, google-cloud-bigquery-storage, google-cloud-bigquery, google-cloud-spanner, google-cloud-bigtable, google-cloud-aiplatform, cloud-sql-python-connector
+Successfully installed PyMySQL-1.2.4 SecretStorage-3.5.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 annotated-types-0.8.0 anyio-4.16.0 apache-beam-2.77.0 asn1crypto-1.5.1 attrs-26.1.0 beartype-0.22.9 cachetools-6.2.6 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 cloud-sql-python-connector-1.24.1 cryptography-50.0.2 distro-1.9.0 dnspython-2.9.2 docstring_parser-0.18.0 fastavro-1.13.1 fasteners-0.20 frozenlist-1.8.0 google-api-core-2.44.0 google-apitools-0.5.31 google-auth-2.63.1 google-auth-httplib2-0.2.1 google-cloud-aiplatform-1.165.1 google-cloud-bigquery-3.47.0 google-cloud-bigquery-storage-2.43.0 google-cloud-bigtable-2.50.2 google-cloud-build-3.43.0 google-cloud-core-2.8.0 google-cloud-dataflow-client-0.13.0 google-cloud-datastore-2.27.1 google-cloud-dlp-3.40.0 google-cloud-kms-3.19.0 google-cloud-language-2.22.0 google-cloud-monitoring-2.32.0 google-cloud-pubsub-2.44.0 google-cloud-recommendations-ai-0.10.18 google-cloud-resource-manager-1.19.0 google-cloud-secret-manager-2.32.0 google-cloud-spanner-3.72.1 google-cloud-sql-0.1.5 google-cloud-storage-3.17.2 google-cloud-videointelligence-2.21.0 google-cloud-vision-3.16.0 google-crc32c-1.9.0 google-genai-2.34.0 google-resumable-media-2.11.0 googleapis-common-protos-1.76.0 grpc-google-iam-v1-0.14.6 grpc-interceptor-0.15.4 grpcio-1.86.0 grpcio-status-1.86.0 h11-0.16.0 httpcore-1.0.9 httplib2-0.32.1 httpx-0.29.0 idna-3.20 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 jsonpickle-4.1.4 keyring-25.7.0 keyrings.google-artifactregistry-auth-1.1.2 mmh3-5.3.1 more-itertools-11.2.1 multidict-7.2.1 numpy-2.4.6 oauth2client-4.1.3 objsize-0.7.1 opentelemetry-api-1.45.2 opentelemetry-resourcedetector-gcp-1.14.0 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 orjson-3.13.0 pg8000-1.31.7 pillow-12.3.0 pluggy-1.7.0 propcache-0.5.4 proto-plus-1.29.0 protobuf-6.33.6 pyarrow-25.0.1 pyasn1-0.6.5 pyasn1-modules-0.4.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pymongo-4.20.2 pyparsing-3.3.3 python-dateutil-2.9.0.post0 python-tds-1.17.1 pytz-2026.6 pyyaml-6.0.4 regex-2026.11.30 requests-2.34.2 rsa-4.9.1 scramp-1.5.0 six-1.17.0 sniffio-1.3.1 sortedcontainers-2.4.0 sqlparse-0.6.1 tenacity-9.1.4 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 websockets-17.4 yarl-1.25.1 zstandard-0.25.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[0mProcessing /template
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Building wheels for collected packages: ideb-dataflow
+  Building wheel for ideb-dataflow (setup.py): started
+  Building wheel for ideb-dataflow (setup.py): finished with status 'done'
+  Created wheel for ideb-dataflow: filename=ideb_dataflow-3.0.0-py3-none-any.whl size=12427 sha256=743ce5ed666d7401ab8b0d4abfb1e72baa79338c9330a5c39c7824bd292ef034
+  Stored in directory: /tmp/pip-ephem-wheel-cache-4v4ruwcq/wheels/90/e9/34/dd3cbe1c3f385a9093e37c7af3c780f2c45edb806cc3bedacd
+Successfully built ideb-dataflow
+Installing collected packages: ideb-dataflow
+Successfully installed ideb-dataflow-3.0.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[0m[91m* Getting build dependencies for sdist...
+[0mrunning egg_info
+writing ideb_dataflow.egg-info/PKG-INFO
+writing dependency_links to ideb_dataflow.egg-info/dependency_links.txt
+writing top-level names to ideb_dataflow.egg-info/top_level.txt
+reading manifest file 'ideb_dataflow.egg-info/SOURCES.txt'
+writing manifest file 'ideb_dataflow.egg-info/SOURCES.txt'
+[91m* Building sdist...
+[0mrunning sdist
+running egg_info
+writing ideb_dataflow.egg-info/PKG-INFO
+writing dependency_links to ideb_dataflow.egg-info/dependency_links.txt
+writing top-level names to ideb_dataflow.egg-info/top_level.txt
+reading manifest file 'ideb_dataflow.egg-info/SOURCES.txt'
+writing manifest file 'ideb_dataflow.egg-info/SOURCES.txt'
+[91mwarning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+[0mrunning check
+creating ideb_dataflow-3.0.0
+creating ideb_dataflow-3.0.0/ideb_dataflow
+creating ideb_dataflow-3.0.0/ideb_dataflow.egg-info
+copying files to ideb_dataflow-3.0.0...
+copying setup.py -> ideb_dataflow-3.0.0
+copying ideb_dataflow/__init__.py -> ideb_dataflow-3.0.0/ideb_dataflow
+copying ideb_dataflow/cliente_api.py -> ideb_dataflow-3.0.0/ideb_dataflow
+copying ideb_dataflow/contrato.py -> ideb_dataflow-3.0.0/ideb_dataflow
+copying ideb_dataflow/pipeline.py -> ideb_dataflow-3.0.0/ideb_dataflow
+copying ideb_dataflow/transformacoes.py -> ideb_dataflow-3.0.0/ideb_dataflow
+copying ideb_dataflow.egg-info/PKG-INFO -> ideb_dataflow-3.0.0/ideb_dataflow.egg-info
+copying ideb_dataflow.egg-info/SOURCES.txt -> ideb_dataflow-3.0.0/ideb_dataflow.egg-info
+copying ideb_dataflow.egg-info/dependency_links.txt -> ideb_dataflow-3.0.0/ideb_dataflow.egg-info
+copying ideb_dataflow.egg-info/top_level.txt -> ideb_dataflow-3.0.0/ideb_dataflow.egg-info
+Writing ideb_dataflow-3.0.0/setup.cfg
+Creating tar archive
+removing 'ideb_dataflow-3.0.0' (and everything under it)
+Successfully built ideb_dataflow-3.0.0.tar.gz
+ Removed intermediate container dcbf8ccc4e4c
+ bdc91db515b3
+Step 9/10 : ENV FLEX_TEMPLATE_PYTHON_PY_FILE="${WORKDIR}/main.py"     FLEX_TEMPLATE_PYTHON_SETUP_FILE="${WORKDIR}/setup.py"     PIP_NO_DEPS=True
+ Running in a8cfca91222c
+ Removed intermediate container a8cfca91222c
+ 9fa65b50550e
+Step 10/10 : ENTRYPOINT ["/opt/apache/beam/boot"]
+ Running in 4bcd67b1b26f
+ Removed intermediate container 4bcd67b1b26f
+ 7c78588311ae
+Successfully built 7c78588311ae
+Successfully tagged us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0
+PUSH
+Pushing us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0
+The push refers to repository [us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow]
+de0ea211651b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+e3e428093f5e: Waiting
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+de0ea211651b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+e3e428093f5e: Waiting
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+f02608cd21a7: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+de0ea211651b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+e3e428093f5e: Waiting
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+de0ea211651b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+e3e428093f5e: Waiting
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+e3e428093f5e: Waiting
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+b33febd09a5b: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+de0ea211651b: Waiting
+40748add9f4f: Layer already exists
+30cf67d7101c: Waiting
+de0ea211651b: Waiting
+30cf67d7101c: Waiting
+e3e428093f5e: Layer already exists
+71bc6b4e4b84: Waiting
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+b33febd09a5b: Waiting
+286d8c291daa: Waiting
+dee8c5c9c2d1: Waiting
+30cf67d7101c: Layer already exists
+18b501ddf991: Waiting
+f02608cd21a7: Waiting
+b33febd09a5b: Waiting
+286d8c291daa: Layer already exists
+de0ea211651b: Waiting
+dee8c5c9c2d1: Pushed
+f02608cd21a7: Pushed
+de0ea211651b: Pushed
+18b501ddf991: Pushed
+71bc6b4e4b84: Pushed
+b33febd09a5b: Pushed
+3.0.0: digest: sha256:7c78588311ae93e18fd896240e8373be8509bc6c0a1b678ab0661d9e19b0c451 size: 2509
+DONE
+--------------------------------------------------------------------------------
+ID: b3e88896-2284-47e4-8eae-675ef139ed66
+CREATE_TIME: 2026-11-30T21:23:31+00:00
+DURATION: 5M2S
+SOURCE: gs://platinum-avenue-505512-t5_cloudbuild/source/1796073811.244657-2404599e7b714eba89d853929330563f.tgz
+IMAGES: us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0
+STATUS: SUCCESS
+
+==> Especificação do template em gs://platinum-avenue-505512-t5-pdm-trabalho3/templates/ideb-predicao.json
+Successfully saved container spec in flex template file.
+Template File GCS Location: gs://platinum-avenue-505512-t5-pdm-trabalho3/templates/ideb-predicao.json
+Container Spec:
+
+{
+    "defaultEnvironment": {},
+    "image": "us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0",
+    "metadata": {
+        "description": "Trabalho 3 PDM/UFG. L\u00ea as escolas prontas do Pub/Sub, chama a API de predi\u00e7\u00e3o no Cloud Run em lotes, anexa a predi\u00e7\u00e3o ao evento e grava no BigQuery (silver, dead letter e m\u00e9tricas por janela).",
+        "name": "ideb-predicao",
+        "parameters": [
+            {
+                "helpText": "projects/PROJETO/subscriptions/sub-escolas-prontas-dataflow",
+                "isOptional": false,
+                "label": "Assinatura do Pub/Sub",
+                "name": "assinatura",
+                "regexes": [
+                    "^projects/[^/]+/subscriptions/[^/]+$"
+                ]
+            },
+            {
+                "helpText": "URL base do servi\u00e7o api-ideb no Cloud Run (sem barra no fim)",
+                "isOptional": false,
+                "label": "URL da API de predi\u00e7\u00e3o",
+                "name": "url_api",
+                "regexes": [
+                    "^https://.+[^/]$"
+                ]
+            },
+            {
+                "helpText": "PROJETO:DATASET.silver_predicoes_stream",
+                "isOptional": false,
+                "label": "Tabela de predi\u00e7\u00f5es",
+                "name": "tabela_predicoes"
+            },
+            {
+                "helpText": "PROJETO:DATASET.dlq_predicoes_stream",
+                "isOptional": false,
+                "label": "Tabela de dead letter",
+                "name": "tabela_dlq"
+            },
+            {
+                "helpText": "PROJETO:DATASET.gold_metricas_janela_stream",
+                "isOptional": false,
+                "label": "Tabela de m\u00e9tricas por janela",
+                "name": "tabela_janelas"
+            },
+            {
+                "helpText": "nenhuma (API p\u00fablica) ou id_token (API privada; a conta do Dataflow precisa de roles/run.invoker)",
+                "isOptional": true,
+                "label": "Autentica\u00e7\u00e3o na API",
+                "name": "api_autenticacao",
+                "regexes": [
+                    "^(nenhuma|id_token)$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 10",
+                "isOptional": true,
+                "label": "Tempo limite por chamada (s)",
+                "name": "api_timeout_s",
+                "regexes": [
+                    "^[0-9.]+$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 4 (429 e 5xx com espera exponencial)",
+                "isOptional": true,
+                "label": "Tentativas por chamada",
+                "name": "api_tentativas",
+                "regexes": [
+                    "^[0-9]+$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 50",
+                "isOptional": true,
+                "label": "Escolas por requisi\u00e7\u00e3o",
+                "name": "lote_tamanho",
+                "regexes": [
+                    "^[0-9]+$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 2",
+                "isOptional": true,
+                "label": "Espera m\u00e1xima para fechar um lote (s)",
+                "name": "lote_espera_s",
+                "regexes": [
+                    "^[0-9.]+$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 4",
+                "isOptional": true,
+                "label": "Chaves de paralelismo dos lotes",
+                "name": "fragmentos",
+                "regexes": [
+                    "^[0-9]+$"
+                ]
+            },
+            {
+                "helpText": "Padr\u00e3o 60",
+                "isOptional": true,
+                "label": "Tamanho da janela de m\u00e9tricas (s)",
+                "name": "janela_s",
+                "regexes": [
+                    "^[0-9]+$"
+                ]
+            },
+            {
+                "helpText": "Gravado em cada linha (rotulo_execucao)",
+                "isOptional": true,
+                "label": "R\u00f3tulo da execu\u00e7\u00e3o",
+                "name": "rotulo_execucao"
+            }
+        ]
+    },
+    "sdkInfo": {
+        "language": "PYTHON"
+    }
+}

@@ -241,7 +241,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ launchParameter: { jobName: $json.nome, containerSpecGcsPath: 'gs://' + $('Configuração').first().json.bucket + '/templates/ideb-predicao.json', parameters: { assinatura: 'projects/' + $('Configuração').first().json.projeto + '/subscriptions/sub-escolas-prontas-dataflow', url_api: $('Configuração').first().json.url_api, tabela_predicoes: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.silver_predicoes_stream', tabela_dlq: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.dlq_predicoes_stream', tabela_janelas: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.gold_metricas_janela_stream', rotulo_execucao: $json.nome, sdk_container_image: $('Configuração').first().json.imagem }, environment: { serviceAccountEmail: 'sa-dataflow-ideb@' + $('Configuração').first().json.projeto + '.iam.gserviceaccount.com', maxWorkers: 1, numWorkers: 1, machineType: 'n1-standard-2', enableStreamingEngine: true, tempLocation: 'gs://' + $('Configuração').first().json.bucket + '/tmp', additionalUserLabels: { projeto: 'pdm-ideb', trabalho: 't3' } } } }) }}"
+        "jsonBody": "={{ JSON.stringify({ launchParameter: { jobName: $json.nome, containerSpecGcsPath: 'gs://' + $('Configuração').first().json.bucket + '/templates/ideb-predicao.json', parameters: { assinatura: 'projects/' + $('Configuração').first().json.projeto + '/subscriptions/sub-escolas-prontas-dataflow', url_api: $('Configuração').first().json.url_api, tabela_predicoes: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.silver_predicoes_stream', tabela_dlq: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.dlq_predicoes_stream', tabela_janelas: $('Configuração').first().json.projeto + ':' + $('Configuração').first().json.dataset + '.gold_metricas_janela_stream', rotulo_execucao: $json.nome, sdk_container_image: $('Configuração').first().json.imagem }, environment: { serviceAccountEmail: 'sa-dataflow-ideb@' + $('Configuração').first().json.projeto + '.iam.gserviceaccount.com', maxWorkers: 1, numWorkers: 1, machineType: 'n1-standard-2', enableStreamingEngine: true, tempLocation: 'gs://' + $('Configuração').first().json.bucket + '/tmp', stagingLocation: 'gs://' + $('Configuração').first().json.bucket + '/staging', additionalUserLabels: { projeto: 'pdm-ideb', trabalho: 't3' } } } }) }}"
       },
       "id": "239f3339-7554-5c59-bf89-7c7c7bdadd21",
       "name": "Lançar Flex Template",
@@ -518,10 +518,12 @@
   "id": "ideb04CicloDataf",
   "tags": [
     {
-      "name": "trabalho3"
+      "name": "trabalho3",
+      "id": "2b3e321f9d3f56f5"
     },
     {
-      "name": "dataflow"
+      "name": "dataflow",
+      "id": "b0546aabc22450d0"
     }
   ]
 }

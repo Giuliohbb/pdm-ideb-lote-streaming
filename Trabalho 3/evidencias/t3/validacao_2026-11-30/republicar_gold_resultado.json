@@ -1,0 +1,222 @@
+[
+  {
+    "insertId": "fbmctje28p62",
+    "labels": {
+      "run.googleapis.com/execution_name": "gold-ideb-92zvv"
+    },
+    "logName": "projects/platinum-avenue-505512-t5/logs/cloudaudit.googleapis.com%2Fsystem_event",
+    "protoPayload": {
+      "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+      "methodName": "/Jobs.RunJob",
+      "resourceName": "namespaces/platinum-avenue-505512-t5/executions/gold-ideb-92zvv",
+      "response": {
+        "@type": "type.googleapis.com/google.cloud.run.v1.Execution",
+        "apiVersion": "run.googleapis.com/v1",
+        "kind": "Execution",
+        "metadata": {
+          "annotations": {
+            "run.googleapis.com/client-name": "gcloud",
+            "run.googleapis.com/client-version": "592.0.0",
+            "run.googleapis.com/creator": "christian.ramos@discente.ufg.br",
+            "run.googleapis.com/execution-environment": "gen2",
+            "run.googleapis.com/lastModifier": "christian.ramos@discente.ufg.br",
+            "run.googleapis.com/operation-id": "a6c7a167-509e-4325-bc57-9e446c1d0447"
+          },
+          "creationTimestamp": "2026-11-30T21:27:16.691450Z",
+          "generation": 1,
+          "labels": {
+            "client.knative.dev/nonce": "tuv_yam_xom",
+            "cloud.googleapis.com/location": "us-central1",
+            "run.googleapis.com/job": "gold-ideb",
+            "run.googleapis.com/jobGeneration": "2",
+            "run.googleapis.com/jobResourceVersion": "1796068203025805",
+            "run.googleapis.com/jobUid": "1b23c122-344f-4e34-8170-6b90a3ac8e41"
+          },
+          "name": "gold-ideb-92zvv",
+          "namespace": "1071424267162",
+          "ownerReferences": [
+            {
+              "apiVersion": "serving.knative.dev/v1",
+              "blockOwnerDeletion": true,
+              "controller": true,
+              "kind": "Job",
+              "name": "gold-ideb",
+              "uid": "1b23c122-344f-4e34-8170-6b90a3ac8e41"
+            }
+          ],
+          "resourceVersion": "AAZhhRScEgc",
+          "selfLink": "/apis/run.googleapis.com/v1/namespaces/1071424267162/executions/gold-ideb-92zvv",
+          "uid": "8bf69f58-c5bd-4e9a-823f-d4d49189a8e3"
+        },
+        "spec": {
+          "parallelism": 1,
+          "taskCount": 1,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "args": [
+                    "construir_gold.py",
+                    "--republicar"
+                  ],
+                  "command": [
+                    "python"
+                  ],
+                  "env": [
+                    {
+                      "name": "PROJETO",
+                      "value": "platinum-avenue-505512-t5"
+                    },
+                    {
+                      "name": "DATASET",
+                      "value": "trabalho_pdm"
+                    },
+                    {
+                      "name": "MODELO",
+                      "value": "modelo_ideb"
+                    },
+                    {
+                      "name": "ATRASO_SEGUNDOS",
+                      "value": "20"
+                    },
+                    {
+                      "name": "LOOP_SEGUNDOS",
+                      "value": "30"
+                    },
+                    {
+                      "name": "DURACAO_SEGUNDOS",
+                      "value": "3300"
+                    },
+                    {
+                      "name": "TOPICO_PRONTAS",
+                      "value": "ideb-escolas-prontas"
+                    },
+                    {
+                      "name": "PUBLICAR_DESDE_MINUTOS",
+                      "value": "0"
+                    }
+                  ],
+                  "image": "us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho2/pipeline-ideb@sha256:140f6c7f055ba5deaa7f9ff19b9d3a8d728d95733e1c52c58554edaf97086b85",
+                  "resources": {
+                    "limits": {
+                      "cpu": "1000m",
+                      "memory": "512Mi"
+                    }
+                  }
+                }
+              ],
+              "maxRetries": 0,
+              "serviceAccountName": "sa-gold-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com",
+              "timeoutSeconds": "3600"
+            }
+          }
+        },
+        "status": {
+          "completionTime": "2026-11-30T21:27:43.452835Z",
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-11-30T21:27:43.452835Z",
+              "message": "Execution completed successfully in 18.86s.",
+              "status": "True",
+              "type": "Completed"
+            },
+            {
+              "lastTransitionTime": "2026-11-30T21:27:22.766463Z",
+              "message": "Provisioned imported containers.",
+              "status": "True",
+              "type": "ResourcesAvailable"
+            },
+            {
+              "lastTransitionTime": "2026-11-30T21:27:34.163908Z",
+              "message": "Started deployed execution in 11.39s.",
+              "status": "True",
+              "type": "Started"
+            },
+            {
+              "lastTransitionTime": "2026-11-30T21:27:22.647522Z",
+              "message": "Imported container image in 5.96s.",
+              "status": "True",
+              "type": "ContainerReady"
+            },
+            {
+              "lastTransitionTime": "2026-11-30T21:27:44.580056Z",
+              "message": "System will retry after 00:00 from lastTransitionTime for attempt 0.",
+              "reason": "ImmediateRetry",
+              "severity": "Info",
+              "status": "True",
+              "type": "Retry"
+            }
+          ],
+          "logUri": "https://console.cloud.google.com/logs/viewer?project=platinum-avenue-505512-t5&advancedFilter=resource.type%3D%22cloud_run_job%22%0Aresource.labels.job_name%3D%22gold-ideb%22%0Aresource.labels.location%3D%22us-central1%22%0Alabels.%22run.googleapis.com/execution_name%22%3D%22gold-ideb-92zvv%22",
+          "observedGeneration": 1,
+          "startTime": "2026-11-30T21:27:24.585283Z",
+          "succeededCount": 1
+        }
+      },
+      "serviceName": "run.googleapis.com",
+      "status": {
+        "message": "Execution gold-ideb-92zvv has completed successfully."
+      }
+    },
+    "receiveTimestamp": "2026-11-30T21:27:44.740018437Z",
+    "resource": {
+      "labels": {
+        "job_name": "gold-ideb",
+        "location": "us-central1",
+        "project_id": "platinum-avenue-505512-t5"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-30T21:27:44.603614Z"
+  },
+  {
+    "insertId": "6b0dea4b0008245c98fa4a80",
+    "labels": {
+      "container_name": "worker",
+      "instanceId": "00e8a408bde8e070bc1979a9d7c8ed6707681e31165d9085e94d9506013112b7e15c56964eeee6f170f435552ddd798dd0a47ee5c346f6adec66e54a2397e1f054713bf9e9db11bb6ed702dc4aaad1ea544d19f5e96678fe23c73165",
+      "run.googleapis.com/execution_name": "gold-ideb-92zvv",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/platinum-avenue-505512-t5/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+    "receiveTimestamp": "2026-11-30T21:27:39.542361529Z",
+    "resource": {
+      "labels": {
+        "job_name": "gold-ideb",
+        "location": "us-central1",
+        "project_id": "platinum-avenue-505512-t5"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Container called exit(0).",
+    "timestamp": "2026-11-30T21:27:39.533547Z"
+  },
+  {
+    "insertId": "6b0dea4b000605ef16827575",
+    "jsonPayload": {
+      "escolas_publicadas": 1825,
+      "message": "republicacao concluida",
+      "topico": "ideb-escolas-prontas"
+    },
+    "labels": {
+      "instanceId": "00e8a408bde8e070bc1979a9d7c8ed6707681e31165d9085e94d9506013112b7e15c56964eeee6f170f435552ddd798dd0a47ee5c346f6adec66e54a2397e1f054713bf9e9db11bb6ed702dc4aaad1ea544d19f5e96678fe23c73165",
+      "run.googleapis.com/execution_name": "gold-ideb-92zvv",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/platinum-avenue-505512-t5/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-11-30T21:27:39.402523999Z",
+    "resource": {
+      "labels": {
+        "job_name": "gold-ideb",
+        "location": "us-central1",
+        "project_id": "platinum-avenue-505512-t5"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-30T21:27:39.394735Z"
+  }
+]

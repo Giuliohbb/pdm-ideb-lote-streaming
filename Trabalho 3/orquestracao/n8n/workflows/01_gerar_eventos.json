@@ -641,10 +641,12 @@
   "id": "ideb01GerarEvent",
   "tags": [
     {
-      "name": "trabalho3"
+      "name": "trabalho3",
+      "id": "2b3e321f9d3f56f5"
     },
     {
-      "name": "streaming"
+      "name": "streaming",
+      "id": "1c194fa5ef23512a"
     }
   ]
 }

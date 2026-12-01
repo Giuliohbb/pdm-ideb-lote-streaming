@@ -53,7 +53,7 @@ def main():
     # o build copia o mapa da arquitetura para dentro do Atlas (infra/t3/40_atlas.sh); o teste faz o mesmo
     destino = RAIZ / "web" / "arquitetura"
     destino.mkdir(exist_ok=True)
-    (destino / "index.html").write_bytes((RAIZ.parent / "docs" / "arquitetura" / "index.html").read_bytes())
+    (destino / "index.html").write_bytes((RAIZ.parent / "docs" / "arquitetura" / "arquitetura_interativa.html").read_bytes())
     os.environ.update({"ATLAS_ORIGEM": saida, "MODO_AO_VIVO": "simulado", "RECARGA_S": "3600"})
     from fastapi.testclient import TestClient
     from app.main import app

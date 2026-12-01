@@ -1,0 +1,8 @@
+Number of affected rows: 1
+
+
+Waiting on bqjob_r71dccc736a9b7fa5_000001a22e60ab22_1 ... (0s) Current status: RUNNING
+
+Waiting on bqjob_r71dccc736a9b7fa5_000001a22e60ab22_1 ... (1s) Current status: RUNNING
+
+Waiting on bqjob_r71dccc736a9b7fa5_000001a22e60ab22_1 ... (1s) Current status: DONE

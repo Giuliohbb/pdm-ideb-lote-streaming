@@ -46,7 +46,7 @@ class WF:
               "settings": {"executionOrder": "v1", "timezone": "America/Sao_Paulo", "saveManualExecutions": True,
                            "callerPolicy": "workflowsFromSameOwner"},
               "pinData": {}, "meta": {"templateCredsSetupCompleted": True}, "id": self.wid,
-              "tags": [{"name": t} for t in self.tags]}
+              "tags": [{"id": uuid.uuid5(NS, "tag:" + t).hex[:16], "name": t} for t in self.tags]}
         (OUT / arquivo).write_text(json.dumps(wf, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
@@ -405,6 +405,7 @@ http(wf, "Lançar Flex Template", "POST", "=https://dataflow.googleapis.com/v1b3
      "sdk_container_image: " + CFG + ".imagem }, "
      "environment: { serviceAccountEmail: 'sa-dataflow-ideb@' + " + CFG + ".projeto + '.iam.gserviceaccount.com', maxWorkers: 1, numWorkers: 1, "
      "machineType: 'n1-standard-2', enableStreamingEngine: true, tempLocation: 'gs://' + " + CFG + ".bucket + '/tmp', "
+     "stagingLocation: 'gs://' + " + CFG + ".bucket + '/staging', "
      "additionalUserLabels: { projeto: 'pdm-ideb', trabalho: 't3' } } } }) }}", nota="Flex Template gs://BUCKET/templates/ideb-predicao.json")
 se(wf, "Drenar?", "$json.acao === 'drenar'", [800, 100])
 http(wf, "Drenar job", "PUT", "=https://dataflow.googleapis.com/v1b3/projects/{{ " + CFG + ".projeto }}/locations/{{ "

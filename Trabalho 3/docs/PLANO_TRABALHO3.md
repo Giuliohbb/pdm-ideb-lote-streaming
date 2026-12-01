@@ -2,7 +2,9 @@
 
 **Entrega:** quarta-feira, 02/12/2026, até 23h59 (PDF com o link do GitHub + repositório)
 **Apresentação:** sexta-feira, 04/12/2026, no máximo 10 minutos, uma pessoa apresenta. Passou de 10 minutos, a nota de Apresentação é zero.
-**Situação em 23/11:** todo o código do Trabalho 3 está escrito e testado localmente, sem GCP. **Nada do Trabalho 3 foi implantado ainda.** Implantar, ensaiar, colher evidências e montar o PDF é o trabalho dos próximos dias, e é o que este documento organiza.
+**Situação validada em 30/11/2026:** Dataflow, Atlas e n8n implantados no GCP; os seis workflows foram executados e conferidos. O Dataflow produziu **1.963 predições de eventos distintos**, e a comparação das **1.825 versões atuais da gold** com `ML.PREDICT` não teve divergência acima de 0,001. A validação técnica está concluída para os cenários descritos no [relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md). Faltam finalizar a publicação do código e da atualização do HTML, capturar as telas, montar o PDF e ensaiar a apresentação. Discord e autorremediação real permanecem sem validação.
+
+Este é um registro datado, não um monitor em tempo real. Ao encerrar os testes, o Dataflow estava drenado, a execução contínua da gold havia sido cancelada e a VM do n8n permaneceu ligada por decisão da equipe. Consulte o [índice de evidências](../evidencias/t3/LEIAME.md) para os arquivos que sustentam os resultados.
 
 Este documento é para a equipe. Ele explica o que o professor pede, como cada pedido está sendo atendido, o que já está pronto, o que falta, e em que ordem fazer. Cada etapa tem os comandos, como conferir que deu certo e o que fazer se não der.
 
@@ -14,7 +16,7 @@ Este documento é para a equipe. Ele explica o que o professor pede, como cada p
 2. [Matriz: requisito, implementação, evidência](#2-matriz-requisito-implementação-evidência)
 3. [A arquitetura e as decisões que a sustentam](#3-a-arquitetura-e-as-decisões-que-a-sustentam)
 4. [O que está pronto e o que falta](#4-o-que-está-pronto-e-o-que-falta)
-5. [Como levar esta pasta para o repositório](#5-como-levar-esta-pasta-para-o-repositório)
+5. [Repositório e cópias de trabalho](#5-repositório-e-cópias-de-trabalho)
 6. [Etapas, passo a passo](#6-etapas-passo-a-passo)
 7. [Divisão do trabalho em quatro frentes](#7-divisão-do-trabalho-em-quatro-frentes)
 8. [Cronograma até a apresentação](#8-cronograma-até-a-apresentação)
@@ -65,8 +67,8 @@ Esta é a tabela que deve guiar o PDF e a fala. A coluna "evidência" diz o que 
 | R7 | Orquestrador | n8n 2.46.4 em Docker numa VM `e2-small`, acesso só por IAP, sem chave de conta de serviço | `orquestracao/`, `infra/t3/50_vm_n8n.sh` | a interface do n8n com os 6 workflows |
 | R8 | Workflows que disparam geradores | 01 executa o Cloud Run Job `produtor-ideb` com os argumentos; antes, garante a gold rodando e escolhe sozinho as próximas escolas | `01_gerar_eventos.json` | execução do 01 ao vivo |
 | R9 | Workflows que disparam jobs em lote | 02 (diário: `ML.PREDICT`, MERGE, checagens, job do Atlas) e 05 (pipeline do Trabalho 1 como procedimento, com laço de espera) | `02_lote_diario.json`, `05_lote_sob_demanda.json`, `sql/10` | execuções na lista do n8n; consulta 10 |
-| R10 | Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: `/saude` da API, serviços prontos, última execução de cada job, gold rodando, Dataflow ativo, checagens no BigQuery; histórico em `ops_saude_servicos`, alerta no Discord, autorremediação opcional | `03_saude_e_alertas.json` | consulta 9 e um alerta no Discord |
-| R11 | Rodar em produção e demonstrar ao vivo | tudo implantado por `infra/t3/`; roteiro de 10 minutos | `infra/t3/`, `docs/ROTEIRO_APRESENTACAO.md` | a própria apresentação |
+| R10 | Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: `/saude` da API, serviços prontos, última execução de cada job, gold rodando, Dataflow ativo, checagens no BigQuery; histórico em `ops_saude_servicos`; Discord e autorremediação opcionais, ainda não habilitados | `03_saude_e_alertas.json` | consulta 9 e registros reais de saúde; Discord pendente |
+| R11 | Rodar em produção e demonstrar ao vivo | implantação validada por `infra/t3/`; demonstração cronometrada ainda pendente | `infra/t3/`, `docs/ROTEIRO_APRESENTACAO.md` | a própria apresentação |
 | E1 | PDF com link do GitHub | a montar (seção 11) | | |
 | E2 | Pipelines | `lote/`, `pipeline/`, `dataflow/` | | |
 | E3 | API e contêiner | `api/` (do Trabalho 2, sem mudanças) | `api/Dockerfile` | |
@@ -83,7 +85,7 @@ Esta é a tabela que deve guiar o PDF e a fala. A coluna "evidência" diz o que 
 
 ![Arquitetura do Trabalho 3](img/arquitetura_t3.png)
 
-**Versão interativa: [docs/arquitetura/index.html](arquitetura/index.html).** Abra o arquivo no navegador (ou, depois da Etapa 3, em `URL_DO_ATLAS/arquitetura/`). Cada peça clicada mostra o que faz, os números, as ligações, os arquivos no repositório e um comando ou SQL para conferir. As cinco histórias guiadas percorrem o sistema passo a passo e o botão **Requisitos** acende no diagrama onde cada item da matriz da seção 2 é atendido. É a melhor forma de cada pessoa da equipe entender o todo antes de implantar, e é o slide de arquitetura da apresentação (seção 11). Quando servida pelo Atlas, a página lê `/api/estado` e pinta cada peça com o resultado da última verificação do workflow 03 do n8n (verde, amarelo ou vermelho).
+**Versão interativa: [docs/arquitetura/arquitetura_interativa.html](arquitetura/arquitetura_interativa.html).** Abra o arquivo no navegador (ou, depois da Etapa 3, em `URL_DO_ATLAS/arquitetura/`). Cada peça clicada mostra o que faz, os números, as ligações, os arquivos no repositório e um comando ou SQL para conferir. As cinco histórias guiadas percorrem o sistema passo a passo e o botão **Requisitos** acende no diagrama onde cada item da matriz da seção 2 é atendido. É uma forma de cada pessoa da equipe entender o sistema implantado, e é o slide de arquitetura da apresentação (seção 11). Quando servida pelo Atlas, a página lê `/api/estado` e pinta cada peça com o resultado da última verificação do workflow 03 do n8n (verde, amarelo ou vermelho).
 
 ### 3.1 O caminho de um evento, do começo ao fim
 
@@ -102,11 +104,11 @@ Esta é a tabela que deve guiar o PDF e a fala. A coluna "evidência" diz o que 
 
 **D3. Erros separados por tipo, com destino diferente.** Evento quebrado ou fora do contrato não é enviado à API (economiza chamada e não polui o log da API). Erro transitório (429, 5xx, tempo esgotado) recebe novas tentativas com espera exponencial; se persistir, o lote vai para a dead letter como `api_indisponivel` e o workflow 06 republica depois. Erro 4xx num lote é quase sempre uma escola com problema: o lote é dividido ao meio até isolá-la, e as outras 49 seguem. Nada se perde e nada trava o fluxo.
 
-**D4. Duas inferências do mesmo modelo, conferidas entre si.** O streaming usa a API (é o que o enunciado pede). O lote histórico usa `ML.PREDICT` no BigQuery (mais barato para 30 mil escolas de uma vez e sem tráfego HTTP). A view `vw_comparacao_api_bqml` compara as duas para as mesmas escolas e versões, e a checagem `divergencia_api_bqml_24h` do workflow 03 alerta se passarem de 0,001. No Trabalho 2 a diferença medida foi de no máximo 5e-7.
+**D4. Duas inferências do mesmo modelo, conferidas entre si.** O streaming usa a API (é o que o enunciado pede). O lote histórico usa `ML.PREDICT` no BigQuery (mais barato para 30 mil escolas de uma vez e sem tráfego HTTP). A view `vw_comparacao_api_bqml` compara as versões com correspondência na tabela de predições do T2; uma consulta direta a `ML.PREDICT` também conferiu as versões atuais da gold após o replay, e a checagem `divergencia_api_bqml_24h` do workflow 03 alerta se passarem de 0,001. No Trabalho 2 a diferença medida foi de no máximo 5e-7.
 
-**D5. n8n numa VM pequena, e não Airflow.** O Cloud Composer custa algumas centenas de dólares por mês e demora cerca de 25 minutos para subir. Rodar o n8n no Cloud Run também não serve: os agendamentos precisam de um processo sempre ligado e o banco SQLite do n8n se perderia a cada nova instância. Uma `e2-small` custa cerca de US$ 0,017 por hora, fica parada fora dos ensaios e mostra cada workflow como um desenho legível na tela. O enunciado aceita os dois orquestradores.
+**D5. n8n numa VM pequena.** O enunciado aceita n8n e Airflow. Escolhemos n8n em Docker numa VM para manter os agendamentos num processo contínuo e o SQLite num volume persistente, com workflows legíveis na apresentação. A VM `e2-small` foi mantida ligada por decisão da equipe em 30/11; as estimativas históricas de custo estão na seção 9.
 
-**D6. Sem chave de conta de serviço em lugar nenhum.** O n8n pede o token ao metadata server da VM (conta `sa-n8n-ideb`, escopo `cloud-platform`) e chama as APIs REST do Google com `Authorization: Bearer`. A interface do n8n não tem IP público: só o intervalo do IAP (35.235.240.0/20) chega na porta 5678. É um ponto de segurança fácil de explicar e que costuma impressionar.
+**D6. Sem chave de conta de serviço em lugar nenhum.** O n8n pede o token ao metadata server da VM (conta `sa-n8n-ideb`, escopo `cloud-platform`) e chama as APIs REST do Google com `Authorization: Bearer`. A VM tem IP externo, mas o painel do n8n não está aberto ao público: o acesso usado foi encaminhamento SSH sobre IAP. Isso é diferente de afirmar que a VM não tem IP público.
 
 **D7. O SQL dos workflows mora em procedimentos versionados.** Cada nó do BigQuery no n8n faz só `CALL trabalho_pdm.sp_...()`. O SQL fica em `sql/09` e `sql/10`, revisado como código, e o workflow fica curto e legível (critério de código). `sql/10` é gerado a partir dos próprios arquivos de `lote/`, então o lote continua com uma única fonte de verdade.
 
@@ -118,68 +120,66 @@ Esta é a tabela que deve guiar o PDF e a fala. A coluna "evidência" diz o que 
 
 Os eventos do fluxo continuam sendo **registros reais de 2019 com ruído e defeitos controlados, gravados como ano 2023**, com código próprio (UF + 99 + sequência). É a mesma descrição do Trabalho 2 e deve ser repetida sem variação. O Atlas mostra as **escolas reais de 2019** da gold histórica (cerca de 30 mil) com a predição em lote. O painel "Ao vivo" mostra as escolas do fluxo, que por terem código próprio aparecem perto da sede do município e não abrem o cartão de uma escola real.
 
-O fluxo tem **2.000 escolas**. O workflow 01 descobre sozinho a próxima escola ainda não enviada (consulta a maior `escola_seq` em `bronze_stream_eventos`), então cada execução manda escolas novas. Quando as 2.000 acabarem, o workflow para com uma mensagem clara e é hora de zerar as tabelas de streaming (Etapa 5). Reenviar escolas já enviadas não gera eventos novos, porque a gold não muda de versão com dado idêntico.
+O conjunto do produtor tem **2.000 escolas** e o avanço automático já está esgotado. O padrão do workflow 01, `pular_escolas=-1`, procura a próxima sequência ainda não enviada e para quando não há mais dados. Na validação de 30/11 foi usado **`pular_escolas=0` para repetir as primeiras 50 escolas**, sem zerar tabelas; depois o padrão foi restaurado.
+
+Uma republicação de dados idênticos não implica mudança da gold, mas o replay das bronzes com ruído pode gerar versões intermediárias durante a limpeza e os MERGEs. Foi o que ocorreu no teste: **1.963 eventos não significam 1.963 escolas únicas**. A gold final do streaming continuou com 1.825 escolas, e o Atlas histórico com 29.638 escolas reais de 2019.
 
 ---
 
 ## 4. O que está pronto e o que falta
 
-### 4.1 Pronto e testado localmente
+### 4.1 Implantação e validação real em 30/11/2026
 
-| Peça | Estado | Como foi testado |
+| Peça | Resultado confirmado | Evidência |
 |---|---|---|
-| Publicação das escolas prontas no job da gold | pronto | `testes/teste_publicacao_prontas.py`: 200 eventos no 1º ciclo, 0 nos seguintes, todos passam no contrato do Dataflow |
-| Dataflow `ideb-predicao` | pronto | `teste_pipeline_local.py` (12 verificações, 300 escolas + 5 defeituosas, 503 e 422 injetados, 21 chamadas para 305 eventos) e `teste_streaming_local.py` (TestStream, 3 janelas) |
-| Flex Template (Dockerfile, metadata.json) | escrito, **não construído** | só o GCP confirma (Etapa 2) |
-| SQL 07 a 11 | escrito, sintaxe conferida com um parser de BigQuery | **não executado no BigQuery real** (Etapa 1) |
-| 6 workflows do n8n | prontos | importados e executados num n8n 2.46.4 real contra um servidor falso das APIs do Google: 15 execuções, 49 verificações, caminhos de sucesso e de falha |
-| Atlas (serviço e job) | pronto | `teste_atlas_local.py` (19 verificações; reproduz a POC escola a escola) e a página aberta num navegador sem cabeça, em computador e celular |
-| Arquitetura interativa | pronta | aberta num navegador sem cabeça nos temas claro e escuro, no celular e servida pelo Atlas com `/api/estado` simulado |
-| Scripts de implantação `infra/t3/` | escritos, sintaxe conferida | **não executados** |
-| README com diagrama | pronto | |
-| PDF, evidências, ensaios | **a fazer** | |
+| Base GCP, SQL e publicação da gold | tabelas, views e procedimentos utilizados pelos fluxos funcionando; republicação inicial de 1.825 escolas | [relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md) |
+| Flex Template e Dataflow | build e lançamento reais; 1.963 eventos previstos, 88 janelas, lote máximo 50; p50 da chamada à API 79,29 ms; drenagem concluída | [métricas](../evidencias/t3/validacao_2026-11-30/dataflow_metricas_finais.json), [estado final](../evidencias/t3/validacao_2026-11-30/dataflow_estado_final.json) |
+| Consistência API × BQML | 1.825 versões atuais da gold comparadas; diferença máxima 5,63847864398781e-7, nenhuma acima de 0,001 | [comparação direta](../evidencias/t3/validacao_2026-11-30/comparacao_gold_atual.txt) |
+| Seis workflows n8n | todos executados no GCP; 02, 03 e 06 publicados com agenda; cinco checagens de qualidade aprovadas | [execuções](../evidencias/t3/validacao_2026-11-30/n8n_execucoes_real.json), [qualidade](../evidencias/t3/validacao_2026-11-30/qualidade_apos_dataflow.txt) |
+| Lote completo (05) | executado em 1 min 8,064 s; preservou 26.534 escolas em 2013, 28.826 em 2015 e 29.638 em 2019; modelo não retreinado | [antes](../evidencias/t3/validacao_2026-11-30/gold_lote_antes.txt), [depois](../evidencias/t3/validacao_2026-11-30/gold_lote_depois.txt) |
+| DLQ (06) | fila vazia e recuperação de um evento controlado; zero pendências reprocessáveis | [relatório e limites do teste](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md#consistência-e-tratamento-de-erros) |
+| Atlas | serviço publicado com 29.638 escolas; última preparação `atlas-preparar-l9tfm` concluída | [Atlas](https://atlas-ideb-upzhdqc3wq-uc.a.run.app), [estado do job](../evidencias/t3/validacao_2026-11-30/atlas_estado_final.json) |
+| Arquitetura interativa | cópias externa e interna idênticas, nome `arquitetura_interativa.html`, 42 referências apontando para arquivos em `Trabalho 3`; 19 verificações locais do Atlas aprovadas após a mudança | [HTML](arquitetura/arquitetura_interativa.html); atualização ainda não republicada no Cloud Run |
+| Documentação e evidências | relatório, consultas reproduzíveis e 19 arquivos de logs/resultados preservados; documentação atualizada | [índice](../evidencias/t3/LEIAME.md) |
 
-### 4.2 O que só o GCP real vai confirmar
+### 4.2 Testes locais, separados dos resultados do GCP
 
-Testes locais pegam a maior parte dos erros de lógica, mas estes pontos dependem do ambiente real. São os primeiros lugares para olhar se algo falhar:
+| Componente | Cobertura já validada |
+|---|---|
+| Publicação da gold | 200 eventos no primeiro ciclo e zero nos seguintes, contrato válido |
+| Dataflow em lote | 12 verificações; 300 predições e 5 eventos na DLQ; API falsa com 503 e 422; 21 chamadas |
+| Dataflow com TestStream | 90 predições em três janelas, oito chamadas |
+| n8n 2.46.4 com APIs falsas | 15 execuções, 49 verificações, incluindo alertas e autorremediação simulados |
+| Atlas com semente | 19 verificações, 3.106 escolas; rotas de saúde, estado e arquitetura |
 
-1. **Permissões (IAM).** `10_preparar.sh` concede os papéis que o desenho precisa (tabela na Etapa 1). Se uma chamada do n8n voltar 403, o corpo da resposta diz qual permissão faltou; conceda o papel e rode de novo.
-2. **Imagem do Flex Template.** O `dataflow/Dockerfile` copia o lançador de `gcr.io/dataflow-templates-base/python312-template-launcher-base` e o entrypoint de `apache/beam_python3.12_sdk:2.77.0`. Se o Cloud Build não achar alguma imagem, confira o nome na documentação "Flex Template base images" e ajuste a linha. Plano B na seção 10.
-3. **`CALL` pelo `jobs.query`.** O n8n lê o resultado do último `SELECT` de cada procedimento. Se o procedimento demorar mais que 120 s, a resposta volta com `jobComplete: false` e o workflow registra "falha"; para o lote pesado já usamos `jobs.insert` com laço (workflow 05).
-4. **Assinatura BigQuery do tópico novo.** A tabela `bronze_eventos_escolas_prontas` foi criada com o esquema que o Pub/Sub exige com `--write-metadata`. Se a criação da assinatura reclamar de esquema, compare com `bronze_stream_eventos` do Trabalho 2.
-5. **Tempo de partida do Dataflow.** Os workers de streaming levam de 3 a 5 minutos para começar a processar. Ligue antes.
+### 4.3 Limites e pendências
+
+- **Alertas externos:** `ALERTA_WEBHOOK_URL` vazio. O histórico de saúde no BigQuery foi validado; entrega ao Discord não foi testada.
+- **Autorremediação:** `JANELA_DEMO=nao` e `AUTO_REMEDIAR=nao`. A lógica foi testada com APIs falsas, não reiniciando recursos reais por falha.
+- **Falhas da API:** a API real não foi derrubada. O evento de DLQ `api_indisponivel` foi inserido como cenário controlado; republicação e predição posteriores foram reais. JSON inválido e contrato incompleto foram enviados pelo Pub/Sub real.
+- **Entrega:** revisar e publicar os arquivos no GitHub, decidir a tag, republicar a atualização do HTML no Atlas, capturar as telas, produzir PDF e vídeo de contingência e fazer o ensaio cronometrado. Os testes técnicos não comprovam que a apresentação cabe em nove minutos.
+- **Consultas:** os arquivos preservados comprovam as verificações registradas. Não há confirmação de execução e captura de toda a coleção de dez consultas de `sql/11_consultas_finais.sql`.
+- **Custos:** o lote completo leu 18.133.584.473 bytes. O saldo de créditos e o faturamento acumulado não foram reconferidos nesta revisão documental.
+
+As correções de SQL, build, importação do n8n e túnel estão nas [notas da implantação](NOTAS_DA_IMPLANTACAO.md).
 
 ---
 
-## 5. Como levar esta pasta para o repositório
+## 5. Repositório e cópias de trabalho
 
-Esta pasta é uma cópia do repositório `Giuliohbb/pdm-ideb-lote-streaming` (commit `93af16e`) com o Trabalho 3 por cima. Arquivos novos ou alterados:
+O Trabalho 3 já está dentro de `pdm-ideb-lote-streaming/Trabalho 3/`. Os comandos deste plano partem dessa pasta, não da raiz que contém os Trabalhos 2 e 3. Não é necessário clonar nem copiar novamente todo o pacote.
 
-- **novos:** `dataflow/`, `orquestracao/`, `atlas/`, `infra/t3/`, `produtor/Dockerfile`, `sql/07` a `sql/11`, `sql/gerar_procedimento_lote.py`, `testes/teste_publicacao_prontas.py`, `docs/PLANO_TRABALHO3.md`, `docs/ROTEIRO_APRESENTACAO.md`, `docs/img/`
-- **alterados:** `README.md` (seção do Trabalho 3 no topo), `.gitignore`, `pipeline/construir_gold.py` (publica as escolas prontas), `pipeline/requirements.txt` (cliente do Pub/Sub)
+O HTML canônico está em [docs/arquitetura/arquitetura_interativa.html](arquitetura/arquitetura_interativa.html). A pasta externa `PDM/Trabalho 3/` mantém uma cópia idêntica desse HTML e uma cópia deste plano com os links locais ajustados. Os links de código no HTML apontam para `blob/main/Trabalho%203/`. O build do Atlas copia esse arquivo para `atlas/web/arquitetura/index.html`, preservando a rota `/arquitetura/`.
 
-Uma pessoa faz isto, uma vez:
+As correções e evidências foram revisadas em 01/12; veja o [registro da revisão](../evidencias/t3/revisao_pre_commit_2026-12-01.md). Falta fazer commit e enviar ao GitHub; esta revisão não fez commit, push ou deploy. O HTML atualizado também precisa entrar numa nova implantação do Atlas. Só depois deve ser conferido o link público usado no PDF.
 
-```bash
-git clone https://github.com/Giuliohbb/pdm-ideb-lote-streaming.git
-cd pdm-ideb-lote-streaming
-git checkout -b trabalho3
-# descompacte o zip numa pasta ao lado e copie por cima (rsync preserva o .git do clone):
-rsync -a --exclude .git ../pdm_trabalho3/ ./
-git status            # deve listar só os arquivos da lista acima
-git add -A && git commit -m "Trabalho 3: Dataflow com chamada à API, orquestração n8n e Atlas"
-git push -u origin trabalho3
-```
-
-Depois do primeiro ensaio que der certo, abram um pull request para `main` e façam o merge. O link do PDF deve apontar para a `main`.
-
-**Combinem uma regra simples:** cada frente trabalha nas suas pastas (seção 7) e faz commits pequenos. Os JSON do n8n são o entregável: se alguém editar um workflow na interface, exporte e sobrescreva o JSON no mesmo dia.
+Os JSON do n8n e o gerador foram conferidos estruturalmente. Após os testes, os workflows 01 e 04 na VM voltaram a `pular_escolas=-1` e `acao=iniciar`. Alterações futuras na interface devem ser refletidas nos JSON e no gerador antes da entrega; não sobrescreva uma edição pela regeneração sem conferir o diff.
 
 ---
 
 ## 6. Etapas, passo a passo
 
-Todas as etapas com GCP rodam no **Cloud Shell**, na raiz do repositório, com o projeto `platinum-avenue-505512-t5` selecionado. As variáveis comuns estão em `infra/t3/variaveis.sh`. Para mudar algo sem editar o arquivo versionado, crie `infra/t3/variaveis.local.sh`.
+As etapas abaixo são um **guia de reprodução e operação**, não uma lista de implantações ainda pendentes. Base, Dataflow, Atlas e n8n já foram implantados e testados. Todas as etapas com GCP rodam no **Cloud Shell**, dentro de `pdm-ideb-lote-streaming/Trabalho 3/`, com o projeto `platinum-avenue-505512-t5` selecionado. As variáveis comuns estão em `infra/t3/variaveis.sh`. Para mudar algo sem editar o arquivo versionado, crie `infra/t3/variaveis.local.sh`.
 
 ### Etapa 0. Todos: rodar os testes locais (30 minutos, sem custo)
 
@@ -191,19 +191,20 @@ pip install "apache-beam[gcp]==2.77.0" fastapi uvicorn httpx pandas numpy google
 python dataflow/testes/teste_pipeline_local.py
 python dataflow/testes/teste_streaming_local.py
 python testes/teste_publicacao_prontas.py
-cd atlas && pip install -r requirements.txt && python -m testes.teste_atlas_local && cd ..
+cd atlas && pip install -r requirements-test.txt && python -m testes.teste_atlas_local && cd ..
 ```
 
-Opcional, para quem cuidar do n8n (Linux com root, Node 24):
+Opcional, para quem cuidar do n8n: teste isolado em Linux com root e n8n 2.46.4 já disponível no PATH (ou `N8N_BIN`). Na validação foi usada a imagem oficial do n8n em Docker; as APIs são simuladas, sem acesso ao projeto:
 
 ```bash
-npm install -g n8n@2.46.4
 sudo bash orquestracao/n8n/testes/rodar_testes.sh
 ```
 
 **Pronto quando:** todos os testes terminam com "ok" ou "tudo certo". Para ver o Atlas no navegador: `cd atlas && python -m preparar.preparar_atlas --fonte local --saida saida_local && ATLAS_ORIGEM=saida_local MODO_AO_VIVO=simulado uvicorn app.main:app --port 8080`.
 
 ### Etapa 1. Base comum no GCP (frente A, cerca de 40 minutos)
+
+**Concluída para o ambiente usado nos seis fluxos reais.** Os comandos seguintes servem para reprodução.
 
 **Pré-requisito:** o Trabalho 2 está implantado (tópico `ideb-bronze-eventos`, serviço `limpeza-ideb`, job `gold-ideb`, API `api-ideb`) e os dados do fluxo estão em `gs://platinum-avenue-505512-t5-pdm-trabalho2/dados` (`infra/salvar_bronzes_fluxo.sh`, do Trabalho 2). Confira com `gcloud storage ls gs://platinum-avenue-505512-t5-pdm-trabalho2/dados/`.
 
@@ -236,6 +237,8 @@ gcloud run jobs list --region us-central1     # deve aparecer produtor-ideb
 
 ### Etapa 2. Dataflow com chamada à API (frente A, cerca de 1 hora; é 35% da nota)
 
+**Concluída:** job `2026-11-30_13_30_25-15992760489537240360`, 1.963 eventos previstos, estado final `JOB_STATE_DRAINED` às 18:44:13 de Brasília. Os testes de erro deixaram registros identificados na DLQ; não se espera uma tabela vazia após essa validação.
+
 **2a. Construir o template (uma vez por versão do código):**
 
 ```bash
@@ -253,7 +256,7 @@ bash infra/t3/30_dataflow.sh status      # espere o estado Running
 
 Abra o job no console (Dataflow > Jobs > `ideb-predicao-...`) e espere o grafo mostrar os passos com workers ativos (de 3 a 5 minutos).
 
-**2c. Teste de carga controlado: republicar a gold de streaming.** A gold do Trabalho 2 já tem cerca de 1.825 escolas. Republicá-las é o melhor primeiro teste: gera uma rajada real sem depender do produtor nem da limpeza. (Faça isso antes de zerar as tabelas de streaming; com a gold vazia não há o que republicar.)
+**2c. Teste de carga controlado: republicar a gold de streaming.** A gold do Trabalho 2 já tem cerca de 1.825 escolas. Republicá-las é o melhor primeiro teste: gera uma rajada real sem depender do produtor nem da limpeza. (A republicação depende de a gold conter escolas; a validação preservou as tabelas existentes.)
 
 ```bash
 gcloud run jobs execute gold-ideb --region us-central1 --args=construir_gold.py,--republicar --wait
@@ -292,6 +295,8 @@ bash infra/t3/30_dataflow.sh drenar
 
 ### Etapa 3. Atlas, o produto (frente C, cerca de 40 minutos)
 
+**Implantado:** [Atlas no Cloud Run](https://atlas-ideb-upzhdqc3wq-uc.a.run.app), com 29.638 escolas. A atualização mais recente dos links do HTML passou nas 19 verificações locais e ainda precisa ser republicada.
+
 ```bash
 bash infra/t3/40_atlas.sh
 ```
@@ -302,7 +307,7 @@ O script roda `sp_predicoes_lote(2019)` (inferência em lote no BigQuery ML para
 - `curl -s $URL/saude` responde `"status": "ok"` com o número de escolas;
 - `$URL/arquitetura/` abre o mapa da arquitetura; com o n8n rodando, as peças ganham a bolinha de saúde (verde, amarela ou vermelha) da última verificação do workflow 03;
 - o mapa abre; busque um município, abra uma escola e passe pelas três abas;
-- o log do job deve mostrar "diferença máxima entre pesos e ML.PREDICT" na casa de 1e-6 (o job aborta se passar de 0,001, o que protege contra modelo trocado);
+- o log do job registra a "diferença máxima entre pesos e ML.PREDICT": em 30/11 foi aproximadamente 2,25e-13 (o job aborta se passar de 0,001, o que protege contra modelo trocado);
 - com o Dataflow ligado e alguma rajada recente, o botão **Ao vivo** mostra as escolas chegando.
 
 **Pronto quando:** o Atlas abre em computador e celular, as três abas funcionam e o painel ao vivo mostra dados reais.
@@ -313,15 +318,17 @@ O script roda `sp_predicoes_lote(2019)` (inferência em lote no BigQuery ML para
 
 ### Etapa 4. n8n na VM (frente B, cerca de 1 hora; é 25% da nota)
 
-**4a. Criar o webhook de alerta no Discord:** num canal da equipe, Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL.
+**Implantado e validado:** VM `n8n-ideb`, conta de dono criada, seis workflows executados e 02/03/06 publicados. O volume `vm_n8n_dados` persiste os dados. Não é necessário repetir a criação da VM ou da conta. As etapas 4a e 4e são opcionais e permanecem pendentes.
+
+**4a. Integração opcional, ainda não configurada — criar o webhook no Discord:** num canal da equipe, Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL.
 
 **4b. Criar a VM e subir o n8n:**
 
 ```bash
-ALERTA_WEBHOOK_URL='https://discord.com/api/webhooks/...' bash infra/t3/50_vm_n8n.sh
+ALERTA_WEBHOOK_URL='<URL_DO_WEBHOOK>' bash infra/t3/50_vm_n8n.sh
 ```
 
-O script cria a regra de firewall que só aceita o IAP, cria a VM `n8n-ideb` (`e2-small`, Debian 12, conta `sa-n8n-ideb`), instala o Docker, copia `orquestracao/n8n/` para a VM, gera o `.env` com os valores do projeto, sobe o n8n, importa os 6 workflows e publica os agendados (02, 03 e 06).
+Em uma instalação nova, o script cria a regra de firewall que só aceita o IAP, cria a VM `n8n-ideb` (`e2-small`, Debian 12, conta `sa-n8n-ideb`), instala o Docker, copia `orquestracao/n8n/` para a VM, gera o `.env` com os valores do projeto, sobe o n8n, importa os 6 workflows e publica os agendados (02, 03 e 06).
 
 **4c. Acessar a interface:**
 
@@ -329,40 +336,39 @@ O script cria a regra de firewall que só aceita o IAP, cria a VM `n8n-ideb` (`e
 bash infra/t3/50_vm_n8n.sh tunel     # deixe este terminal aberto
 ```
 
-Abra http://localhost:5678 e crie a conta de dono (e-mail e senha da equipe, ficam só na VM). Quem não tem o `gcloud` instalado no computador pode abrir o túnel no próprio Cloud Shell com `PORTA_LOCAL=8080 bash infra/t3/50_vm_n8n.sh tunel` e usar a "Visualização da Web" na porta 8080. **Testem isso antes**, porque é por onde a pessoa que apresenta vai entrar.
+Abra http://localhost:5678 e entre com a conta de dono já criada pelo usuário. Em uma instalação nova, crie a conta somente no primeiro acesso. Quem não tem o `gcloud` instalado no computador pode abrir o túnel no próprio Cloud Shell com `PORTA_LOCAL=8080 bash infra/t3/50_vm_n8n.sh tunel` e usar a "Visualização da Web" na porta 8080. O encaminhamento SSH sobre IAP precisa continuar aberto. Se a visualização mostrar que não há servidor na porta 8080, reabra o túnel e confira a prontidão do n8n. Fechar o túnel não desliga a VM nem os agendamentos. Testem o acesso no computador e na rede da apresentação.
 
-**4d. Executar cada workflow à mão uma vez**, nesta ordem, e olhar o resultado de cada nó:
+**4d. Validação manual dos seis workflows — já concluída em 30/11.** Para reproduzir, olhar o resultado de cada nó:
 
 1. **03 Saúde**: deve terminar com a maioria das linhas "ok". Com o Dataflow desligado e `JANELA_DEMO=nao`, o Dataflow aparece como "alerta", o que é esperado;
-2. **04 Ligar ou drenar** com `acao = iniciar`: confere no console que o job apareceu; depois rode com `drenar`;
+2. **04 Ligar ou drenar** com `acao = iniciar`: confere no console que o job apareceu; mantenha-o ativo para os testes 01/06 e use `drenar` apenas ao terminar;
 3. **02 Lote diário**: deve rodar o lote, o MERGE, as checagens e o job do Atlas;
-4. **01 Gerar eventos** com o Dataflow ligado: depois de 90 s, o nó "Resumo" mostra quantas predições chegaram;
+4. **01 Gerar eventos** com o Dataflow ligado e `pular_escolas=0` no conjunto atual: depois de 90 s, o nó "Resumo" mostra as predições nos cinco minutos anteriores. Esse total pode incluir eventos anteriores e não comprova, sozinho, a conclusão do produtor; confira também a execução do Cloud Run Job;
 5. **06 Reprocessar**: se a dead letter não tiver `api_indisponivel`, termina sem fazer nada (correto);
-6. **05 Lote sob demanda**: **só se a equipe quiser mostrar**; ele refaz as silvers e a gold do Trabalho 1 e lê tabelas grandes (a bronze de docentes tem cerca de 134 milhões de linhas). Rodem uma vez num horário tranquilo, para ter a execução registrada, e não na apresentação.
+6. **05 Lote sob demanda**: **só se a equipe quiser mostrar**; ele refaz as silvers e a gold do Trabalho 1 e lê tabelas grandes (a bronze de docentes tem cerca de 134 milhões de linhas). Essa execução já está registrada em 30/11 e pode ser mostrada sem refazer o lote na apresentação.
 
-**4e. Forçar um alerta para o print:** com `JANELA_DEMO=sim` no `.env` da VM e o Dataflow desligado, execute o 03: o Discord recebe a mensagem. Para mudar o `.env` na VM:
+**4e. Teste opcional de alerta externo, ainda pendente:** só depois de configurar um webhook válido, com `JANELA_DEMO=sim` no `.env` da VM e o Dataflow desligado, execute o 03: o Discord recebe a mensagem. Para mudar o `.env` na VM:
 
 ```bash
 gcloud compute ssh n8n-ideb --zone us-central1-a --tunnel-through-iap
 cd ~/orquestracao/n8n/vm && nano .env && sudo docker compose up -d --force-recreate
 ```
 
-**Pronto quando:** os 6 workflows aparecem na interface, os 3 agendados estão publicados, cada um rodou pelo menos uma vez com sucesso, `ops_execucoes` e `ops_saude_servicos` têm linhas (consultas 9 e 10) e um alerta chegou no Discord.
+**Pronto quando:** os 6 workflows aparecem na interface, os 3 agendados estão publicados, cada um rodou pelo menos uma vez com sucesso, `ops_execucoes` e `ops_saude_servicos` têm linhas (consultas 9 e 10). A entrega ao Discord é uma checagem adicional, ainda pendente; ela não deve ser apresentada como concluída.
 
 **Se der errado:**
-- os workflows não aparecem: importe de novo depois de criar a conta de dono (`sudo docker compose exec -T n8n n8n import:workflow --separate --input=/workflows`);
+- os workflows não aparecem: confira a importação e a conta de dono. Para reimportar, pare o serviço e use `docker compose run --rm -T --no-deps`, como documentado no [README da orquestração](../orquestracao/README.md). Importar com o servidor ativo causou `SQLITE_BUSY`;
 - um nó HTTP devolve 403: o corpo diz a permissão que faltou (seção 4.2, item 1);
 - o nó "Token GCP" falha: a VM precisa ter sido criada com `--scopes cloud-platform` e a conta `sa-n8n-ideb`;
 - editou um workflow agendado na interface: clique em "Publish", senão o agendamento continua na versão anterior.
 
 ### Etapa 5. Ensaio ponta a ponta (todos, 2 horas, duas vezes)
 
-**Preparação do ambiente (uma vez antes de cada ensaio geral):**
+**Pendente: ensaio cronometrado com a pessoa que apresenta.** A validação técnica de 30/11 já percorreu o caminho completo, mas não foi uma apresentação cronometrada.
 
-```bash
-bash infra/limpar_ambiente.sh zerar     # tabelas de streaming do T2 vazias: as 2.000 escolas voltam a ser novas
-bash infra/t3/90_desligar.sh zerar      # tabelas do T3 vazias
-```
+**Preparação usando o estado atual, sem limpar tabelas:** ligue o Dataflow com antecedência, confirme os workers, escolha `pular_escolas=0` no workflow 01 para repetir as primeiras 50 escolas e aqueça os serviços. Confirme a conclusão do produtor e as predições recentes antes de começar a contagem do tempo. A partida a frio pode ultrapassar a espera de 90 s do workflow.
+
+Zerar as tabelas é uma alternativa para criar um cenário novo, não um pré-requisito de ensaio. Isso elimina resultados existentes e exige uma decisão específica da equipe após preservar as evidências. Não foi feito durante esta validação.
 
 Depois, siga o roteiro de `docs/ROTEIRO_APRESENTACAO.md` com cronômetro, com a pessoa que vai apresentar. Anotem onde passou do tempo e o que travou.
 
@@ -370,23 +376,25 @@ Depois, siga o roteiro de `docs/ROTEIRO_APRESENTACAO.md` com cronômetro, com a 
 
 ### Etapa 6. Evidências e documentação (frente D, ao longo da semana)
 
-Salvem em `evidencias/t3/` (prints em PNG e saídas de consulta em TXT), com nomes que digam o que são:
+Já foram preservados 19 arquivos de resultados/logs, o relatório e as consultas reproduzíveis, descritos no [índice de evidências](../evidencias/t3/LEIAME.md). Faltam principalmente as capturas para o PDF. Salvem em `evidencias/t3/` os itens restantes:
 
 - grafo do Dataflow rodando e os contadores (`chamadas_api`, `tamanho_lote`, `latencia_chamada_ms`);
 - resultado das consultas 1, 3, 5, 6, 8, 9 e 10 de `sql/11`;
 - os 6 workflows abertos no n8n e a lista de execuções;
-- um alerta no Discord;
+- um alerta no Discord, apenas se a integração for configurada e testada;
 - o Atlas: Brasil, uma escola (abas "Por que" e "Plano") e o painel ao vivo com dados reais.
 
-Atualizem a seção do Trabalho 3 no README com os números reais (substituindo os dos testes locais) e com a URL do Atlas.
+O README já separa resultados reais e testes locais, com a URL do Atlas. Mantenham essa separação: os testes com falhas simuladas cobrem cenários diferentes da execução no GCP.
 
 ### Etapa 7. Congelar o código e entregar (todos)
 
-- Segunda, 30/11: último merge de código na `main`. Criem a tag `git tag t3-entrega && git push --tags`.
+- Pendente: revisar o diff e os arquivos de entrega, publicar na `main` e criar a tag `t3-entrega` após a revisão. Não houve commit, push ou criação de tag nesta atualização documental.
 - Terça, 01/12: PDF final (seção 11), com o link do repositório na capa.
 - Quarta, 02/12: entrega até as 20h (folga de 4 horas antes do prazo).
 
 ### Etapa 8. Depois de cada ensaio e depois da apresentação
+
+Em 30/11, o Dataflow foi drenado e o job contínuo da gold foi cancelado, mas **a VM do n8n foi mantida ligada**, conforme combinado. O comando de pausa completa abaixo também desliga essa VM: use quando a equipe decidir encerrar os agendamentos. Ele não descreve uma ação executada nesta revisão.
 
 ```bash
 bash infra/t3/90_desligar.sh pausar     # drena o Dataflow, para a VM, tira a instância quente do Atlas
@@ -414,35 +422,30 @@ Sugestão: quem apresenta fica com a frente D, porque é quem mais precisa enten
 
 ## 8. Cronograma até a apresentação
 
-| Dia | O que fazer | Frentes | Marco |
-|---|---|---|---|
-| seg 23/11 | distribuir o pacote; todos fazem a Etapa 0; definir responsáveis (seção 14); subir a branch `trabalho3` | todas | todos rodaram os testes |
-| ter 24/11 | Etapa 1; Etapa 2a | A | base no GCP e template construído |
-| qua 25/11 | Etapa 2b a 2f; Etapa 3 | A, C | Dataflow enriquecendo de verdade; Atlas no ar |
-| qui 26/11 | Etapa 4 | B | n8n com os 6 workflows e alerta no Discord |
-| sex 27/11 | **1º ensaio integrado** (Etapa 5); lista de problemas | todas | o fluxo inteiro rodou uma vez |
-| sáb 28 e dom 29/11 | correções; evidências (Etapa 6); rascunho do PDF | todas, D | rascunho do PDF |
-| seg 30/11 | **2º ensaio, cronometrado**; congelar o código (tag) | todas | roteiro em até 9 minutos |
-| ter 01/12 | PDF final; revisão do README; checklist da seção 13 | D | PDF pronto |
-| qua 02/12 | **entrega até as 20h** | D | entregue |
-| qui 03/12 | ensaio geral final, no computador e na rede que serão usados; preparar o plano B | todas | tudo testado na véspera |
-| sex 04/12 | apresentação | quem apresenta + 1 de apoio | |
+| Dia | Situação / atividade | Marco |
+|---|---|---|
+| seg 30/11 | concluído: implantação, seis workflows, Dataflow, consolidação, coleta dos logs e atualização documental | evidências técnicas preservadas; não equivale a ensaio cronometrado |
+| ter 01/12 | proposto: capturas, decisão sobre Discord, revisão/publicação do código e HTML, PDF e primeiro ensaio cronometrado | material revisado e roteiro ajustado |
+| qua 02/12 | proposto: conferir links e entregar até 20h, com folga para o prazo de 23h59 | confirmação da entrega |
+| qui 03/12 | proposto: ensaio no computador e na rede da apresentação, vídeo de contingência | roteiro de até nove minutos |
+| sex 04/12 | apresentação | demonstração ao vivo em até dez minutos |
+
+Os responsáveis e horários dos ensaios ainda precisam ser definidos. As datas acima não registram atividades futuras como concluídas.
 
 ---
 
 ## 9. Custos e como mantê-los baixos
 
-Preços de tabela em us-central1, consultados em 23/11/2026 (confiram na calculadora do Google se algo mudar):
+O plano original continha estimativas de tabela consultadas em 23/11: cerca de US$ 0,0168/h para a VM `e2-small` e US$ 0,17/h de worker Dataflow, mais Streaming Engine. Esses números são **referências históricas de planejamento**, não uma apuração da fatura, garantia de camada gratuita ou confirmação de saldo de créditos.
 
-| Recurso | Preço | Uso previsto | Estimativa |
-|---|---|---|---|
-| Dataflow, 1 worker `n1-standard-2` com Streaming Engine | US$ 0,069 por vCPU-hora, US$ 0,003557 por GB-hora de memória, disco de 30 GB, mais as unidades de computação do Streaming Engine (US$ 0,089 cada), cobradas pelo volume processado | ligado só nos ensaios e na apresentação, cerca de 10 horas no total | cerca de US$ 0,17 por hora de worker, mais o Streaming Engine; algo como US$ 2 a 4 no total |
-| VM `e2-small` do n8n | US$ 0,0168 por hora (cerca de US$ 12 por mês se ficar ligada) | ligada nos dias de trabalho, parada no resto | US$ 1 a 2 |
-| Cloud Run (limpeza, API, Atlas, jobs) | camada gratuita cobre o uso previsto | instância mínima só no dia da apresentação | centavos |
-| BigQuery | 1 TB de consulta gratuito por mês | o workflow 03 consulta algumas tabelas a cada 5 minutos; o painel ao vivo, a cada 5 s com a página aberta | dentro da camada gratuita, **se a VM ficar parada fora dos ensaios** |
-| Pub/Sub, Cloud Storage, Artifact Registry | | poucos GB | centavos |
+Estado observado ao encerrar a validação de 30/11:
 
-As duas regras que evitam surpresa: **drenar o Dataflow ao terminar** (`30_dataflow.sh drenar`) e **parar a VM** (`90_desligar.sh pausar`). Recomendo criar um alerta de orçamento de US$ 20 no projeto (Faturamento > Orçamentos e alertas).
+- Dataflow drenado; execução contínua da gold cancelada.
+- VM do n8n mantida ligada, com três workflows agendados. Fechar o Cloud Shell não interrompe essa cobrança nem as consultas dos agendamentos.
+- Lote completo executado uma vez na validação, com 18.133.584.473 bytes processados; não precisa ser reexecutado durante a apresentação.
+- BigQuery, Cloud Run, armazenamento e imagens podem continuar gerando consumo. O saldo de créditos e a fatura precisam ser consultados no faturamento antes de afirmar que os créditos cobrem todo o período.
+
+Drene o Dataflow ao terminar cada sessão e decida quando parar a VM. O script `90_desligar.sh pausar` para também o n8n; não o execute enquanto a equipe quiser manter os agendamentos. Um alerta de orçamento pode ajudar a acompanhar o consumo, mas não foi configurado nem validado nesta revisão.
 
 ---
 
@@ -450,14 +453,14 @@ As duas regras que evitam surpresa: **drenar o Dataflow ao terminar** (`30_dataf
 
 | Risco | Chance | Efeito | Prevenção | Plano B |
 |---|---|---|---|---|
-| O Flex Template não constrói (nome da imagem base, versão) | média | sem o workflow 04 | construir na terça, com folga | rodar o mesmo pipeline com `DataflowRunner` direto do Cloud Shell (comando no topo de `dataflow/main.py`); continua sendo Dataflow, e o 04 passa a só drenar |
+| O Flex Template não constrói (nome da imagem base, versão) | média | sem o workflow 04 | build já validado em 30/11; preservar a imagem testada | rodar o mesmo pipeline com `DataflowRunner` direto do Cloud Shell (comando no topo de `dataflow/main.py`); continua sendo Dataflow, e o 04 passa a só drenar |
 | Workers demoram para subir na hora | alta, se ligar em cima da hora | 3 a 5 minutos de tela parada | ligar pelo workflow 04 de 20 a 30 minutos antes | mostrar o job já ligado e contar que o 04 o ligou |
 | Partida a frio da API ou do Atlas | média | 10 a 20 s na primeira chamada | `--min-instances 1` na véspera | |
-| Fluxo esgotado (as 2.000 escolas já enviadas) | alta, depois de vários ensaios | o 01 para com mensagem | zerar antes do ensaio geral (Etapa 5) | `--republicar` na gold (Etapa 2c) gera uma rajada sem o produtor |
-| Rede da sala ou túnel IAP falhando | média | sem acesso ao n8n | testar o túnel na véspera, no computador e na rede do dia | gravação em vídeo da demonstração do ensaio de segunda; prints no PDF |
+| Fluxo esgotado (as 2.000 escolas já enviadas) | alta, depois de vários ensaios | o 01 para com mensagem | selecionar replay explícito com `pular_escolas=0` (Etapa 5) | `--republicar` na gold (Etapa 2c) gera uma rajada sem o produtor |
+| Rede da sala ou túnel IAP falhando | média | sem acesso ao n8n | testar o túnel na véspera, no computador e na rede do dia | vídeo do ensaio e prints no PDF (ambos ainda a produzir) |
 | Passar de 10 minutos | alta sem ensaio | zero em Apresentação | dois ensaios cronometrados; roteiro de 9 minutos | cortar as partes marcadas como "corta se atrasar" no roteiro |
 | Permissão faltando | média na primeira vez | 403 em algum nó | Etapa 4d completa antes do ensaio | ler o erro, conceder o papel |
-| Custo esquecido ligado | baixa | alguns dólares por dia | checklist de pausar depois de cada sessão | alerta de orçamento |
+| Custo esquecido ligado | baixa | alguns dólares por dia | drenar Dataflow; parar a VM quando os agendamentos não forem necessários | alerta de orçamento |
 | Alguém edita um workflow na interface e o JSON do repositório fica velho | média | entregável desatualizado | regra da seção 5 | exportar de novo antes da tag |
 
 **Gravem a demonstração do 2º ensaio** (gravador de tela, 9 minutos). Se tudo falhar no dia, a pessoa narra o vídeo. Não é o ideal, mas é muito melhor que uma tela de erro.
@@ -466,7 +469,7 @@ As duas regras que evitam surpresa: **drenar o Dataflow ao terminar** (`30_dataf
 
 ## 11. O PDF e a apresentação
 
-### 11.1 O PDF (até 10 slides, um por minuto)
+### 11.1 O PDF (sugestão: até 10 slides, um por minuto)
 
 1. **Capa:** título, equipe, disciplina, **link do GitHub**.
 2. **O problema e o que mudou:** do Trabalho 2 para o 3 em uma frase; o que o enunciado pedia.
@@ -474,14 +477,16 @@ As duas regras que evitam surpresa: **drenar o Dataflow ao terminar** (`30_dataf
 4. **Dataflow por dentro:** as etapas (validar, agrupar, chamar a API, anexar, gravar, dead letter) e os números reais (escolas por requisição, latência p50 e p95, chamadas por evento).
 5. **Tratamento de erros:** os quatro motivos da dead letter e o caminho de cada um; o reprocessamento pelo 06.
 6. **Orquestração:** os 6 workflows numa tabela e o print de um deles.
-7. **Saúde e alertas:** disponibilidade medida (consulta 9) e o alerta no Discord.
+7. **Saúde e alertas:** registros reais em `ops_saude_servicos` (consulta 9); incluir Discord somente após configurar e confirmar uma entrega real.
 8. **Integração com Silver/Gold:** `gold_predicoes_ideb` com as duas origens e a concordância API x BigQuery ML (consulta 5).
 9. **O produto:** o Atlas com o painel ao vivo.
 10. **Qualidade, limitações e próximos passos:** testes, sem chaves, o que é aproximado (dados do fluxo, posições, custos das ações).
 
+**Números já disponíveis para os slides:** 1.963 eventos previstos (não escolas únicas), 88 janelas, lote máximo de 50 e p50 de 79,29 ms da chamada à API; 1.825 versões atuais comparadas com BQML, diferença máxima 5,64e-7; 29.638 escolas no Atlas. A latência da chamada HTTP não é a latência total desde a bronze. Não preencher p95 ou contagem de chamadas com estimativas: extrair das consultas/contadores quando capturar as telas.
+
 ### 11.2 A apresentação
 
-O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APRESENTACAO.md](ROTEIRO_APRESENTACAO.md). A regra de ouro: **a demonstração ao vivo é a prova dos 60% da prática**, então ela vem cedo (a partir do minuto 2) e não depende de nada que possa demorar mais de 90 segundos.
+O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APRESENTACAO.md](ROTEIRO_APRESENTACAO.md). A regra de ouro: **a demonstração ao vivo é a prova dos 60% da prática**, então ela vem cedo (a partir do minuto 2) e exige aquecimento antes de começar: os 90 segundos de espera do workflow não garantem que um produtor iniciado a frio já terminou.
 
 ---
 
@@ -491,66 +496,79 @@ O roteiro minuto a minuto, com o que dizer e o que clicar, está em [ROTEIRO_APR
 
 **Quantas chamadas à API vocês fazem?** Uma para até 50 escolas. Numa rajada de 1.825 escolas o mínimo seria 37 chamadas; com os 4 fragmentos e a espera máxima de 2 s, o número real fica um pouco acima disso (consulta 3 mostra o valor medido).
 
-**E se a API cair?** Novas tentativas com espera exponencial para 429 e 5xx, respeitando `Retry-After`. Se continuar fora, o lote vai para a dead letter como `api_indisponivel` e o workflow 06 republica no tópico a cada 30 minutos. O 03 alerta no Discord na hora.
+**E se a API cair?** Novas tentativas com espera exponencial para 429 e 5xx, respeitando `Retry-After`. Se continuar fora, o lote vai para a dead letter como `api_indisponivel` e o workflow 06 republica no tópico a cada 30 minutos. O 03 verifica a saúde a cada cinco minutos e grava no BigQuery. O envio ao Discord depende de configurar o webhook, ainda vazio. As falhas HTTP foram testadas localmente; no GCP foi validada a recuperação de uma entrada controlada da DLQ.
 
 **E se uma escola vier com dado errado?** Se o erro é de formato, ela nem chega à API (contrato validado no Dataflow). Se a API recusar (422), o lote é dividido ao meio até isolar a escola; as outras seguem e ela vai para a dead letter com o detalhe do erro.
 
 **Exatamente uma vez?** Pelo menos uma vez, como o Pub/Sub. Cada evento tem `evento_id` e a view `vw_predicoes_dedup` resolve duplicatas.
 
-**Por que n8n e não Airflow?** O enunciado aceita os dois. O Composer custaria centenas de dólares por mês e 25 minutos para subir. O n8n numa VM de US$ 0,017 por hora faz o mesmo trabalho e cada workflow é legível na tela.
+**Por que n8n e não Airflow?** O enunciado aceita os dois. Para os seis fluxos deste trabalho, escolhemos n8n com execução contínua na VM, dados persistentes e interface visual que permite acompanhar cada etapa da demonstração.
 
 **Como o n8n se autentica no GCP?** Pelo metadata server da VM, com a conta `sa-n8n-ideb`. Não há chave JSON em lugar nenhum, e a interface só é acessível por túnel IAP.
 
-**A predição da API é a mesma do BigQuery ML?** Sim, a consulta 5 compara as duas para as mesmas escolas e versões; a diferença máxima fica abaixo de 0,001 (no Trabalho 2 foi 5e-7), e o workflow 03 alerta se passar disso.
+**A predição da API é a mesma do BigQuery ML?** A comparação direta das 1.825 versões atuais da gold em 30/11 teve diferença máxima de 5,63847864398781e-7, sem divergência acima de 0,001. A view teve 1.826 correspondências históricas, incluindo o evento de teste. Concordância entre implementações não é uma medida de acurácia contra o IDEB observado.
 
 **Os dados são reais?** São registros reais de 2019 com ruído e defeitos controlados, gravados como ano 2023. O Atlas mostra as escolas reais de 2019 da gold histórica.
 
-**Quanto custa?** Ligado, cerca de US$ 0,20 a 0,30 por hora, quase tudo do Dataflow. Desligado, centavos por dia.
+**Quanto custa?** As referências históricas estão na seção 9; o valor efetivo depende do tempo de execução e das consultas. O saldo de créditos não foi reconferido nesta revisão.
 
 ---
 
 ## 13. Checklists
 
+### Concluído e documentado em 30/11
+
+- [x] Seis workflows executados no GCP; 02, 03 e 06 publicados.
+- [x] Dataflow consumiu Pub/Sub, chamou a API e gravou predições/janelas no BigQuery.
+- [x] API × BQML conferidos nas 1.825 versões atuais; cinco checagens de qualidade aprovadas.
+- [x] DLQ de JSON/contrato e recuperação de evento controlado validadas; limites registrados.
+- [x] Lote completo executado e contagens históricas preservadas, sem retreinar modelo.
+- [x] Atlas publicado com 29.638 escolas e preparação final concluída.
+- [x] 19 arquivos de evidência, relatório e consultas reproduzíveis preservados.
+- [x] Parâmetros de 01/04 restaurados; gerador e seis JSON conferidos.
+- [x] HTML interno e externo iguais, nome e links corrigidos; rota testada localmente.
+- [x] README, plano, roteiro e documentação dos componentes atualizados.
+
 ### Antes de entregar (até 02/12, 20h)
 
-- [ ] `main` com todo o código do Trabalho 3 e a tag `t3-entrega`
-- [ ] JSON dos 6 workflows iguais aos que estão na VM (exportados depois da última edição)
-- [ ] README com a seção do Trabalho 3, o diagrama e os números reais
-- [ ] `evidencias/t3/` com os prints e as saídas da Etapa 6
-- [ ] nenhum arquivo `.env` real, chave ou URL de webhook no repositório (`git grep -n "discord.com/api/webhooks"` não acha nada)
-- [ ] PDF com o link do GitHub na capa, no máximo 10 slides
-- [ ] PDF entregue e confirmado
+- [x] Revisar as alterações antes do commit (01/12): código, arquivos de entrega, links e teste do Atlas.
+- [ ] Fazer commit e publicar na `main`; definir/criar a tag `t3-entrega`.
+- [ ] Republicar a atualização do HTML no Atlas e conferir os links públicos após o push.
+- [ ] Capturar Dataflow, workflows, consultas finais e telas do Atlas para o PDF.
+- [ ] Decidir sobre Discord; se incluído, configurar webhook e registrar entrega real.
+- [x] Conferir os arquivos candidatos ao commit em 01/12: nenhuma credencial real identificada; deixar o `.DS_Store` da raiz fora da seleção.
+- [ ] PDF com equipe, link do GitHub, arquitetura, resultados reais e limitações (sugestão: até dez slides).
+- [ ] PDF entregue e confirmação guardada.
 
 ### Véspera (03/12)
 
-- [ ] ensaio geral no computador e na rede do dia, com cronômetro
-- [ ] túnel do n8n testado nesse computador
-- [ ] `JANELA_DEMO=sim` e `AUTO_REMEDIAR=sim` no `.env` da VM
-- [ ] escolas novas disponíveis no fluxo (consulta: `SELECT MAX(SAFE_CAST(JSON_VALUE(attributes, '$.escola_seq') AS INT64)) FROM trabalho_pdm.bronze_stream_eventos` menor que 1.900)
-- [ ] vídeo do ensaio salvo localmente (plano B)
+- [ ] Ensaio cronometrado no computador e na rede do dia; roteiro em até nove minutos.
+- [ ] Túnel IAP e login no n8n testados nesse computador.
+- [ ] Definir `JANELA_DEMO` para o ensaio; autorremediação só se houver decisão e teste específicos.
+- [ ] Replay configurado explicitamente com `pular_escolas=0`, pois o avanço automático está esgotado.
+- [ ] Vídeo do ensaio salvo localmente e PDF disponível para contingência.
 
 ### Dia da apresentação, 30 minutos antes
 
-- [ ] `bash infra/t3/50_vm_n8n.sh ligar`, túnel aberto, n8n logado
-- [ ] workflow 04 com `iniciar`; job do Dataflow em Running
-- [ ] `gcloud run services update api-ideb --region us-central1 --min-instances 1`
-- [ ] `gcloud run services update atlas-ideb --region us-central1 --min-instances 1`
-- [ ] job da gold rodando (o 01 inicia se não estiver, mas é melhor já estar)
-- [ ] uma execução do 01 dez minutos antes, para aquecer tudo e já ter pontos no Atlas
-- [ ] abas abertas na ordem do roteiro: arquitetura interativa (`/arquitetura/`), n8n, console do Dataflow, BigQuery com as consultas, Atlas, Discord
+- [ ] Confirmar VM ligada, túnel aberto e n8n logado.
+- [ ] Workflow 04 em `iniciar`; Dataflow Running com workers processando.
+- [ ] API, Atlas, produtor e gold aquecidos; conferir conclusão do produtor.
+- [ ] Execução recente de 01 com resultados no BigQuery e no painel Ao vivo (última hora).
+- [ ] Abas do roteiro abertas; Discord somente se integrado e validado.
 
 ### Depois da apresentação
 
-- [ ] `bash infra/t3/90_desligar.sh pausar`
-- [ ] instância mínima da API de volta a 0
+- [ ] Drenar Dataflow e encerrar a execução contínua da gold após concluir o processamento.
+- [ ] Parar a VM quando a equipe não precisar mais dos agendamentos (`90_desligar.sh pausar`).
+- [ ] Se foram aumentadas, retornar as instâncias mínimas da API e do Atlas a zero.
 
 ---
 
 ## 14. Decisões que a equipe precisa tomar
 
-1. **Quem apresenta** (e quem fica de apoio, ao lado, para o plano B).
-2. **Responsáveis e revisores** de cada frente (seção 7).
-3. **API pública ou privada.** Hoje é pública (Trabalho 2, para o `/docs` e o `curl`). Privada é mais segura, mas exige `api_autenticacao=id_token` no Dataflow e um ajuste no nó `API /saude` do workflow 03 (token de identidade do metadata server). Minha recomendação: manter pública até a apresentação e citar a opção privada como próximo passo.
-4. **Mostrar ou não o workflow 05 ao vivo.** Recomendo mostrar só a execução registrada, por causa do tempo e do volume.
-5. **Canal do Discord** que recebe os alertas.
-6. **Horários dos dois ensaios integrados** (sexta 27/11 e segunda 30/11).
+1. Quem apresenta, quem fica de apoio e responsáveis/revisores da seção 7.
+2. Horários dos ensaios cronometrados antes da entrega e na véspera da apresentação.
+3. Se incluir Discord, qual canal receberá os alertas e quando testar a entrega. O monitoramento no BigQuery já foi validado.
+4. Se haverá autorremediação real na demonstração. Hoje está desabilitada; não é necessário habilitá-la para mostrar os seis workflows já testados.
+5. Mostrar o workflow 05 por sua execução registrada, evitando repetir a consulta pesada durante os dez minutos.
+6. Quando publicar o código/HTML e congelar a versão de entrega; quando desligar a VM após o período combinado.

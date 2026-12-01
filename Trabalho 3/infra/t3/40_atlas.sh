@@ -15,7 +15,7 @@ bq --location="$LOCAL_BQ" query --project_id="$PROJETO" --use_legacy_sql=false \
   "CALL \`${PROJETO}.${DATASET}.sp_predicoes_lote\`(2019)"
 
 passo "2/4 Imagem do Atlas (com o mapa interativo da arquitetura em /arquitetura)"
-mkdir -p atlas/web/arquitetura && cp docs/arquitetura/index.html atlas/web/arquitetura/index.html
+mkdir -p atlas/web/arquitetura && cp docs/arquitetura/arquitetura_interativa.html atlas/web/arquitetura/index.html
 gcloud builds submit atlas --tag "$IMAGEM_ATLAS"
 
 passo "3/4 Job atlas-preparar (e uma execução agora)"

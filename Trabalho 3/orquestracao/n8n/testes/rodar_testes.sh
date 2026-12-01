@@ -20,7 +20,11 @@ mkdir -p "$DADOS"
   -addext "subjectAltName=DNS:bigquery.googleapis.com,DNS:run.googleapis.com,DNS:dataflow.googleapis.com,DNS:pubsub.googleapis.com" 2>/dev/null
 
 cp /etc/hosts "$DADOS/hosts.original"
-restaurar() { cp "$DADOS/hosts.original" /etc/hosts; kill "${PID_MOCK:-0}" 2>/dev/null || true; }
+restaurar() {
+  # /etc/hosts é um bind mount no Docker; preserve o arquivo ao restaurar seu conteúdo.
+  cat "$DADOS/hosts.original" > /etc/hosts
+  if [ -n "${PID_MOCK:-}" ]; then kill "$PID_MOCK" 2>/dev/null || true; fi
+}
 trap restaurar EXIT
 echo "127.0.0.1 bigquery.googleapis.com run.googleapis.com dataflow.googleapis.com pubsub.googleapis.com metadata.google.internal" >> /etc/hosts
 

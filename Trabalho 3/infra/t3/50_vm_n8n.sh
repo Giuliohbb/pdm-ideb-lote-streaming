@@ -11,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/variaveis.sh"
 cd "$RAIZ"
 
 case "${1:-criar}" in
-  tunel) exec gcloud compute start-iap-tunnel "$VM_N8N" 5678 --local-host-port="localhost:${PORTA_LOCAL:-5678}" --zone "$ZONA" ;;
+  tunel) exec gcloud compute ssh "$VM_N8N" --zone "$ZONA" --tunnel-through-iap -- -n -N -L "127.0.0.1:${PORTA_LOCAL:-5678}:localhost:5678" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 ;;
   parar) exec gcloud compute instances stop "$VM_N8N" --zone "$ZONA" ;;
   ligar) exec gcloud compute instances start "$VM_N8N" --zone "$ZONA" ;;
   criar) ;;
@@ -56,22 +56,23 @@ ALERTA_WEBHOOK_URL=${ALERTA_WEBHOOK_URL:-}
 JANELA_DEMO=${JANELA_DEMO:-nao}
 AUTO_REMEDIAR=${AUTO_REMEDIAR:-nao}
 VARS
-gcloud compute ssh "$VM_N8N" --zone "$ZONA" --tunnel-through-iap --command "mkdir -p ~/orquestracao/n8n"
+gcloud compute ssh "$VM_N8N" --zone "$ZONA" --tunnel-through-iap --ssh-flag=-n --command "mkdir -p ~/orquestracao/n8n"
 gcloud compute scp --zone "$ZONA" --tunnel-through-iap --recurse \
   orquestracao/n8n/vm orquestracao/n8n/workflows "${VM_N8N}:~/orquestracao/n8n/"
 gcloud compute scp --zone "$ZONA" --tunnel-through-iap "$TMP_ENV" "${VM_N8N}:~/orquestracao/n8n/vm/.env"
 rm -f "$TMP_ENV"
 
 passo "4/5 Subindo o n8n e importando os workflows"
-gcloud compute ssh "$VM_N8N" --zone "$ZONA" --tunnel-through-iap --command '
+gcloud compute ssh "$VM_N8N" --zone "$ZONA" --tunnel-through-iap --ssh-flag=-n --command '
   set -e
   cd ~/orquestracao/n8n/vm
-  sudo docker compose up -d
-  sleep 15
-  sudo docker compose exec -T n8n n8n import:workflow --separate --input=/workflows
+  sudo docker compose pull n8n
+  # Migrações e importação com o serviço parado evitam concorrência no SQLite.
+  sudo docker compose stop n8n
+  sudo docker compose run --rm -T --no-deps n8n import:workflow --separate --input=/workflows
   # agendados: 02 (lote diário), 03 (saúde a cada 5 min) e 06 (dead letter a cada 30 min)
-  for ID in ideb02LoteDiario ideb03SaudeAlert ideb06Reprocessa; do sudo docker compose exec -T n8n n8n publish:workflow --id=$ID; done
-  sudo docker compose restart n8n'
+  for ID in ideb02LoteDiario ideb03SaudeAlert ideb06Reprocessa; do sudo docker compose run --rm -T --no-deps n8n publish:workflow --id=$ID; done
+  sudo docker compose up -d n8n'
 
 passo "5/5 Pronto"
 echo "Abra o túnel:  bash infra/t3/50_vm_n8n.sh tunel   e acesse http://localhost:5678"

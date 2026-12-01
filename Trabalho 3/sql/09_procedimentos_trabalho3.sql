@@ -109,12 +109,15 @@ END;
 -- Eventos da dead letter que podem ser reenviados (a API estava fora do ar), já em base64 para o Pub/Sub.
 CREATE OR REPLACE PROCEDURE `platinum-avenue-505512-t5.trabalho_pdm.sp_dlq_para_reprocessar`(limite INT64)
 BEGIN
+  -- LIMIT aceita parâmetro de consulta, mas não a variável local do procedimento.
+  EXECUTE IMMEDIATE """
   SELECT evento_id, TO_BASE64(CAST(payload AS BYTES)) AS data_b64, id_escola
   FROM `platinum-avenue-505512-t5.trabalho_pdm.vw_dlq_pendente`
   WHERE motivo = 'api_indisponivel' AND evento_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY evento_id ORDER BY registrado_em DESC) = 1
   ORDER BY evento_id
-  LIMIT limite;
+  LIMIT @limite
+  """ USING limite AS limite;
 END;
 
 CREATE OR REPLACE PROCEDURE `platinum-avenue-505512-t5.trabalho_pdm.sp_registrar_dlq_reprocessados`(ids ARRAY<STRING>, execucao STRING)

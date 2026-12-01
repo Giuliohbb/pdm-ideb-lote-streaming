@@ -1,0 +1,27 @@
+Waiting on bqjob_r29ab702f42e67815_000001a22e63c01b_1 ... (0s) Current status: RUNNING                                                                                      Waiting on bqjob_r29ab702f42e67815_000001a22e63c01b_1 ... (1s) Current status: RUNNING                                                                                      Waiting on bqjob_r29ab702f42e67815_000001a22e63c01b_1 ... (2s) Current status: RUNNING                                                                                      Waiting on bqjob_r29ab702f42e67815_000001a22e63c01b_1 ... (2s) Current status: DONE
+SELECT COUNT(*) AS comparacoes,MAX(diferenca) AS maior_diferenca,COUNTIF(diferenca>0.001) AS divergencias FROM trabalho_pdm.vw_comparacao_api_bqml; -- at [1:1]
++-------------+---------------------+--------------+
+| comparacoes |   maior_diferenca   | divergencias |
++-------------+---------------------+--------------+
+|        1826 | 5.63847864398781E-7 |            0 |
++-------------+---------------------+--------------+
+SELECT motivo,COUNT(*) AS eventos FROM trabalho_pdm.dlq_predicoes_stream GROUP BY motivo; -- at [1:149]
++------------------+---------+
+|      motivo      | eventos |
++------------------+---------+
+| contrato         |       1 |
+| api_indisponivel |       1 |
+| json_invalido    |       1 |
++------------------+---------+
+SELECT COUNT(*) AS janelas,SUM(escolas) AS escolas FROM trabalho_pdm.gold_metricas_janela_stream; -- at [1:239]
++---------+---------+
+| janelas | escolas |
++---------+---------+
+|      27 |    1800 |
++---------+---------+
+SELECT evento_id,execucao_n8n FROM trabalho_pdm.ops_dlq_reprocessados WHERE evento_id="validacao-t3-retry-20261130"; -- at [1:337]
++-----------------------------+--------------+
+|          evento_id          | execucao_n8n |
++-----------------------------+--------------+
+| validacao-t3-retry-20261130 | 15           |
++-----------------------------+--------------+

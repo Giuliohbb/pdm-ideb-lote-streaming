@@ -1,0 +1,152 @@
+{"severity":"INFO","time":"2026/11/30 21:19:11.458382","line":"python_template_launcher.go:40","message":"Started template launcher."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.458720","line":"python_template_launcher.go:44","message":"Initialize Python template."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.458748","line":"python_template.go:98","message":"Falling back to using template-container args from metadata: template-container-args"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461211","line":"python_template.go:108","message":"Validating template-container-args: {\"additionalBoolParameters\":[\"enable_streaming_engine\"],\"consoleLogsLocation\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/console_logs\",\"environment\":{\"additionalUserLabels\":{\"projeto\":\"pdm-ideb\",\"trabalho\":\"t3\"},\"region\":\"us-central1\",\"serviceAccountEmail\":\"sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com\",\"stagingLocation\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/staging\",\"tempLocation\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp\"},\"jobId\":\"2026-11-30_13_17_52-8911218155759440974\",\"jobName\":\"ideb-predicao-202611302117\",\"jobObjectLocation\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/job_object\",\"operationResultLocation\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/operation_result\",\"parameters\":{\"assinatura\":\"projects/platinum-avenue-505512-t5/subscriptions/sub-escolas-prontas-dataflow\",\"labels\":\"projeto=pdm-ideb,trabalho=t3\",\"machine_type\":\"n1-standard-2\",\"max_num_workers\":\"1\",\"num_workers\":\"1\",\"rotulo_execucao\":\"ideb-predicao-202611302117\",\"sdk_container_image\":\"us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0\",\"service_account_email\":\"sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com\",\"staging_location\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/staging\",\"tabela_dlq\":\"platinum-avenue-505512-t5:trabalho_pdm.dlq_predicoes_stream\",\"tabela_janelas\":\"platinum-avenue-505512-t5:trabalho_pdm.gold_metricas_janela_stream\",\"tabela_predicoes\":\"platinum-avenue-505512-t5:trabalho_pdm.silver_predicoes_stream\",\"temp_location\":\"gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp\",\"url_api\":\"https://api-ideb-upzhdqc3wq-uc.a.run.app\"},\"projectId\":\"platinum-avenue-505512-t5\",\"projectNumber\":\"1071424267162\"}"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461795","line":"python_template.go:117","message":"Extracting operation result location."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461849","line":"python_template.go:125","message":"Operation result location: gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/operation_result"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461888","line":"python_template.go:128","message":"Extracting console log location."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461917","line":"python_template.go:136","message":"Console logs location: gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/console_logs"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.461949","line":"python_template.go:139","message":"Extracting Python command specs."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462000","line":"python_template.go:148","message":"Generating launch args."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462329","line":"python_args.go:244","message":"Overriding temp_location with value: gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp (previous value: gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp)"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462384","line":"python_args.go:244","message":"Overriding staging_location with value: gs://platinum-avenue-505512-t5-pdm-trabalho3/staging (previous value: gs://platinum-avenue-505512-t5-pdm-trabalho3/staging)"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462428","line":"python_args.go:244","message":"Overriding service_account_email with value: sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com (previous value: sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com)"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462503","line":"launch.go:50","message":"Validating ExpectedFeatures."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462547","line":"launch.go:75","message":"Launching Python template."}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462587","line":"python_template.go:64","message":"Using launch args: [/template/main.py --setup_file=/template/setup.py --template_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/job_object --tabela_dlq=platinum-avenue-505512-t5:trabalho_pdm.dlq_predicoes_stream --url_api=https://api-ideb-upzhdqc3wq-uc.a.run.app --tabela_predicoes=platinum-avenue-505512-t5:trabalho_pdm.silver_predicoes_stream --service_account_email=sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com --labels=projeto=pdm-ideb,trabalho=t3 --rotulo_execucao=ideb-predicao-202611302117 --sdk_container_image=us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0 --project=platinum-avenue-505512-t5 --job_name=ideb-predicao-202611302117 --machine_type=n1-standard-2 --tabela_janelas=platinum-avenue-505512-t5:trabalho_pdm.gold_metricas_janela_stream --runner=DataflowRunner --region=us-central1 --temp_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp --staging_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/staging --assinatura=projects/platinum-avenue-505512-t5/subscriptions/sub-escolas-prontas-dataflow --max_num_workers=1 --num_workers=1 --enable_streaming_engine --labels=projeto=pdm-ideb --labels=trabalho=t3]"}
+{"severity":"INFO","time":"2026/11/30 21:19:11.462651","line":"exec.go:48","message":"Executing: python /template/main.py --setup_file=/template/setup.py --template_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/job_object --tabela_dlq=platinum-avenue-505512-t5:trabalho_pdm.dlq_predicoes_stream --url_api=https://api-ideb-upzhdqc3wq-uc.a.run.app --tabela_predicoes=platinum-avenue-505512-t5:trabalho_pdm.silver_predicoes_stream --service_account_email=sa-dataflow-ideb@platinum-avenue-505512-t5.iam.gserviceaccount.com --labels=projeto=pdm-ideb,trabalho=t3 --rotulo_execucao=ideb-predicao-202611302117 --sdk_container_image=us-central1-docker.pkg.dev/platinum-avenue-505512-t5/pdm-trabalho3/ideb-dataflow:3.0.0 --project=platinum-avenue-505512-t5 --job_name=ideb-predicao-202611302117 --machine_type=n1-standard-2 --tabela_janelas=platinum-avenue-505512-t5:trabalho_pdm.gold_metricas_janela_stream --runner=DataflowRunner --region=us-central1 --temp_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp --staging_location=gs://platinum-avenue-505512-t5-pdm-trabalho3/staging --assinatura=projects/platinum-avenue-505512-t5/subscriptions/sub-escolas-prontas-dataflow --max_num_workers=1 --num_workers=1 --enable_streaming_engine --labels=projeto=pdm-ideb --labels=trabalho=t3"}
+{"severity":"INFO","time":"2026/11/30 21:19:13.181227","line":"exec.go:76","message":"INFO:root:Runner defaulting to pickling library: cloudpickle."}
+{"severity":"INFO","time":"2026/11/30 21:19:13.265798","line":"exec.go:76","message":"WARNING:apache_beam.options.pipeline_options:Bucket gs://platinum-avenue-505512-t5-pdm-trabalho3/tmp used as temp_location has soft-delete policy enabled. To avoid being billed for unnecessary storage costs, turn off the soft delete feature on buckets that your Dataflow jobs use for temporary and staging storage. For more information, see https://cloud.google.com/storage/docs/use-soft-delete#remove-soft-delete-policy."}
+{"severity":"INFO","time":"2026/11/30 21:19:13.344902","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"PubsubMessage\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.376022","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"dict\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.376134","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"int\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.376173","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"tuple[int, dict]\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.397058","line":"exec.go:76","message":"WARNING:apache_beam.transforms.core:Key coder FastPrimitivesCoder for transform \u003cParDo(PTransform) label=[ParDo(_GroupIntoBatchesDoFn)]\u003e with stateful DoFn may not be deterministic. This may cause incorrect behavior for complex key types. Consider adding an input type hint for this transform."}
+{"severity":"INFO","time":"2026/11/30 21:19:13.405073","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"Iterable\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.406998","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"Iterable\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.408047","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"Iterable\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.408965","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"Iterable\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.409235","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"Iterable\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.410381","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"dict\""}
+{"severity":"INFO","time":"2026/11/30 21:19:13.410445","line":"exec.go:76","message":"INFO:apache_beam.typehints.native_type_compatibility:Converting string literal type hint to Any: \"dict\""}
+{"severity":"INFO","time":"2026/11/30 21:19:14.233515","line":"exec.go:76","message":"INFO:apache_beam.runners.portability.stager:Executing command: ['/usr/local/bin/python', '-m', 'build', '--no-isolation', '--sdist', '--outdir', '/tmp/tmpyk69_6uk', '/template']"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.250234","line":"exec.go:76","message":"/usr/local/bin/python: No module named build.__main__; 'build' is a package and cannot be directly executed"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.254678","line":"exec.go:76","message":"INFO:apache_beam.runners.portability.stager:Executing command: ['/usr/local/bin/python', 'setup.py', 'sdist', '--dist-dir', '/tmp/tmpyk69_6uk']"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.271101","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.271198","line":"exec.go:76","message":"  File \"/template/setup.py\", line 5, in \u003cmodule\u003e"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.271238","line":"exec.go:76","message":"    import setuptools"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.271261","line":"exec.go:76","message":"ModuleNotFoundError: No module named 'setuptools'"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276312","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276398","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276432","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276560","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276602","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276866","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276912","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.276940","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277226","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277267","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-m', 'build', '--no-isolation', '--sdist', '--outdir', '/tmp/tmpyk69_6uk', '/template']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277297","line":"exec.go:76","message":"The above exception was the direct cause of the following exception:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277320","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277340","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/runners/portability/stager.py\", line 876, in _build_setup_package"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277731","line":"exec.go:76","message":"    processes.check_output(build_setup_args)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277779","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 99, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277957","line":"exec.go:76","message":"    raise RuntimeError(\"Full trace: {}, \\"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.277995","line":"exec.go:76","message":"RuntimeError: Full trace: Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278019","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278062","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278084","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278105","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278129","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278152","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278185","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278209","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278232","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-m', 'build', '--no-isolation', '--sdist', '--outdir', '/tmp/tmpyk69_6uk', '/template']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278260","line":"exec.go:76","message":",            output of the failed child process b'' "}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278283","line":"exec.go:76","message":"During handling of the above exception, another exception occurred:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278313","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278336","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278364","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278385","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278406","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278445","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278506","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278533","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278851","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278887","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', 'setup.py', 'sdist', '--dist-dir', '/tmp/tmpyk69_6uk']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278922","line":"exec.go:76","message":"The above exception was the direct cause of the following exception:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278945","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.278965","line":"exec.go:76","message":"  File \"/template/main.py\", line 27, in \u003cmodule\u003e"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279015","line":"exec.go:76","message":"    executar()"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279047","line":"exec.go:76","message":"  File \"/template/ideb_dataflow/pipeline.py\", line 134, in executar"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279224","line":"exec.go:76","message":"    with beam.Pipeline(options=opcoes) as p:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279255","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/pipeline.py\", line 652, in __exit__"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279661","line":"exec.go:76","message":"    self.result = self.run()"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279708","line":"exec.go:76","message":"                  ^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.279732","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/pipeline.py\", line 563, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280041","line":"exec.go:76","message":"    return self._run_internal(test_runner_api)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280081","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280105","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/pipeline.py\", line 605, in _run_internal"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280443","line":"exec.go:76","message":"    self._options).run(False)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280506","line":"exec.go:76","message":"                   ^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280532","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/pipeline.py\", line 563, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280841","line":"exec.go:76","message":"    return self._run_internal(test_runner_api)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280885","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.280910","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/pipeline.py\", line 629, in _run_internal"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281240","line":"exec.go:76","message":"    return self.runner.run_pipeline(self, self._options)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281278","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281303","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/runners/dataflow/dataflow_runner.py\", line 418, in run_pipeline"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281616","line":"exec.go:76","message":"    artifacts = environments.python_sdk_dependencies(options)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281660","line":"exec.go:76","message":"                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.281691","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/transforms/environments.py\", line 932, in python_sdk_dependencies"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282066","line":"exec.go:76","message":"    return stager.Stager.create_job_resources("}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282100","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282128","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/runners/portability/stager.py\", line 310, in create_job_resources"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282379","line":"exec.go:76","message":"    tarball_file = Stager._build_setup_package("}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282417","line":"exec.go:76","message":"                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282440","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/runners/portability/stager.py\", line 887, in _build_setup_package"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282842","line":"exec.go:76","message":"    processes.check_output(build_setup_args)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.282880","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 99, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283057","line":"exec.go:76","message":"    raise RuntimeError(\"Full trace: {}, \\"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283087","line":"exec.go:76","message":"RuntimeError: Full trace: Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283107","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283144","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283175","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283196","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283218","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283239","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283259","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283286","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283317","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-m', 'build', '--no-isolation', '--sdist', '--outdir', '/tmp/tmpyk69_6uk', '/template']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283358","line":"exec.go:76","message":"The above exception was the direct cause of the following exception:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283385","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283419","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/runners/portability/stager.py\", line 876, in _build_setup_package"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283453","line":"exec.go:76","message":"    processes.check_output(build_setup_args)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283503","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 99, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283534","line":"exec.go:76","message":"    raise RuntimeError(\"Full trace: {}, \\"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283562","line":"exec.go:76","message":"RuntimeError: Full trace: Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283588","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283618","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283644","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283666","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283696","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283723","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283750","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283778","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283803","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-m', 'build', '--no-isolation', '--sdist', '--outdir', '/tmp/tmpyk69_6uk', '/template']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283884","line":"exec.go:76","message":",            output of the failed child process b'' "}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283912","line":"exec.go:76","message":"During handling of the above exception, another exception occurred:"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283941","line":"exec.go:76","message":"Traceback (most recent call last):"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.283966","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/site-packages/apache_beam/utils/processes.py\", line 89, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284000","line":"exec.go:76","message":"    out = subprocess.check_output(*args, **kwargs)"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284028","line":"exec.go:76","message":"          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284063","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 466, in check_output"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284091","line":"exec.go:76","message":"    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284125","line":"exec.go:76","message":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284152","line":"exec.go:76","message":"  File \"/usr/local/lib/python3.12/subprocess.py\", line 571, in run"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284189","line":"exec.go:76","message":"    raise CalledProcessError(retcode, process.args,"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284216","line":"exec.go:76","message":"subprocess.CalledProcessError: Command '['/usr/local/bin/python', 'setup.py', 'sdist', '--dist-dir', '/tmp/tmpyk69_6uk']' returned non-zero exit status 1."}
+{"severity":"INFO","time":"2026/11/30 21:19:14.284253","line":"exec.go:76","message":",            output of the failed child process b'' "}
+{"severity":"INFO","time":"2026/11/30 21:19:14.616713","line":"exec.go:62","message":"python failed with exit status 1"}
+{"severity":"ERROR","time":"2026/11/30 21:19:14.616845","line":"launch.go:80","message":"Error: Template launch failed: exit status 1"}
+{"severity":"INFO","time":"2026/11/30 21:19:14.616888","line":"launch.go:102","message":"Uploading console logs to GCS location: gs://platinum-avenue-505512-t5-pdm-trabalho3/staging/template_launches/2026-11-30_13_17_52-8911218155759440974/console_logs"}

@@ -505,10 +505,12 @@
   "id": "ideb02LoteDiario",
   "tags": [
     {
-      "name": "trabalho3"
+      "name": "trabalho3",
+      "id": "2b3e321f9d3f56f5"
     },
     {
-      "name": "lote"
+      "name": "lote",
+      "id": "1edcaa967714567f"
     }
   ]
 }

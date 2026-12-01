@@ -12,9 +12,33 @@
 
 # Trabalho 3: tempo real enriquecido, orquestração e produto
 
-**Plano de execução da equipe:** [docs/PLANO_TRABALHO3.md](docs/PLANO_TRABALHO3.md) · **Roteiro dos 10 minutos:** [docs/ROTEIRO_APRESENTACAO.md](docs/ROTEIRO_APRESENTACAO.md) · **Arquitetura interativa:** [docs/arquitetura/index.html](docs/arquitetura/index.html) (abra no navegador; em produção, `/arquitetura/` no Atlas)
+**Plano de execução da equipe:** [docs/PLANO_TRABALHO3.md](docs/PLANO_TRABALHO3.md) · **Roteiro dos 10 minutos:** [docs/ROTEIRO_APRESENTACAO.md](docs/ROTEIRO_APRESENTACAO.md) · **Arquitetura interativa:** [docs/arquitetura/arquitetura_interativa.html](docs/arquitetura/arquitetura_interativa.html) (abra no navegador; em produção, `/arquitetura/` no Atlas)
 
-O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um orquestrador. Quando uma escola fica completa na gold de streaming, o job `gold-ideb` publica um evento `escola_pronta` no Pub/Sub. Um job do **Dataflow** consome esses eventos, valida o contrato, agrupa até 50 escolas por requisição, chama a **API de predição no Cloud Run** (`POST /predicao`), anexa a predição ao evento e grava na silver `silver_predicoes_stream`; o que falha vai para uma dead letter com o motivo. Procedimentos no BigQuery consolidam a predição do streaming e a do lote (`ML.PREDICT`) na gold `gold_predicoes_ideb`. O **n8n** dispara o gerador de eventos e os jobs em lote, liga e drena o Dataflow, reprocessa a dead letter e verifica a saúde dos serviços e jobs a cada 5 minutos, com alerta no Discord. O **Atlas do IDEB previsto**, no Cloud Run, é o front-end: mostra o mapa das escolas com o IDEB previsto, a explicação do modelo, um plano de melhoria e, ao vivo, as escolas que acabaram de ser enriquecidas.
+### Estado validado em 30/11/2026
+
+A implantação no GCP e os seis workflows do n8n foram validados. O [relatório técnico](evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md) reúne os cenários, correções e limites; o [índice de evidências](evidencias/t3/LEIAME.md) aponta para os 19 arquivos preservados e as consultas reproduzíveis.
+
+| Verificação real | Resultado |
+|---|---|
+| Dataflow → API → BigQuery | 1.963 predições de eventos distintos, contabilizadas em 88 janelas por UF; lote máximo 50; p50 da chamada à API 79,29 ms |
+| API × `ML.PREDICT` sobre a gold atual | 1.825 versões atuais comparadas; nenhuma diferença acima de 0,001; maior diferença 5,63847864398781e-7 |
+| n8n | seis workflows executados; 02/03/06 publicados e agendados; cinco checagens de qualidade aprovadas |
+| Lote completo | concluído; contagens preservadas: 26.534 escolas em 2013, 28.826 em 2015, 29.638 em 2019; sem retreinar o modelo |
+| Gold de predições | 1.825 linhas `streaming_api` e 29.638 `lote_bqml` |
+| DLQ | JSON inválido e contrato incompleto roteados corretamente; recuperação real de um evento inserido como simulação de indisponibilidade; zero pendências reprocessáveis |
+| Atlas | publicado com 29.638 escolas reais de 2019; preparação final concluída |
+
+**Acessos:** [Atlas](https://atlas-ideb-upzhdqc3wq-uc.a.run.app) · [Arquitetura no Atlas](https://atlas-ideb-upzhdqc3wq-uc.a.run.app/arquitetura/) · [API e contrato](https://api-ideb-upzhdqc3wq-uc.a.run.app/docs). O n8n usa túnel IAP; veja [como acessar](orquestracao/README.md#acessar-o-n8n-já-instalado).
+
+**Como interpretar:** as 1.963 predições incluem versões intermediárias do replay, não 1.963 escolas únicas. Os 79,29 ms medem a chamada à API, não o percurso completo desde a bronze. A comparação API × BQML mede concordância entre implementações, não acurácia contra o IDEB observado. A API real não foi derrubada; falhas HTTP transitórias foram cobertas nos testes locais.
+
+**Estado ao encerrar a validação:** Dataflow drenado às 18:44:13 de Brasília; execução contínua da gold cancelada; VM `n8n-ideb` mantida ligada, com volume persistente e agendamentos. O avanço automático das 2.000 escolas já se esgotou; para repetir a demonstração, use `pular_escolas=0` explicitamente no workflow 01. O teste não zerou tabelas.
+
+**Pendências:** capturas para o PDF, PDF de entrega, ensaio cronometrado e vídeo de contingência, revisão/publicação das alterações no GitHub e nova implantação do HTML corrigido no Atlas. `ALERTA_WEBHOOK_URL` está vazio e `JANELA_DEMO`/`AUTO_REMEDIAR` estão em `nao`: envio ao Discord e autorremediação real não foram validados. As cópias local e externa do HTML estão iguais; seus links públicos dependem da publicação dos arquivos na `main`.
+
+### Funcionamento e requisitos
+
+O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um orquestrador. Quando uma escola fica completa na gold de streaming, o job `gold-ideb` publica um evento `escola_pronta` no Pub/Sub. Um job do **Dataflow** consome esses eventos, valida o contrato, agrupa até 50 escolas por requisição, chama a **API de predição no Cloud Run** (`POST /predicao`), anexa a predição ao evento e grava na silver `silver_predicoes_stream`; o que falha vai para uma dead letter com o motivo. Procedimentos no BigQuery consolidam a predição do streaming e a do lote (`ML.PREDICT`) na gold `gold_predicoes_ideb`. O **n8n** dispara o gerador de eventos e os jobs em lote, liga e drena o Dataflow, reprocessa a dead letter e verifica a saúde dos serviços e jobs a cada 5 minutos, com suporte a alerta no Discord (webhook ainda não configurado). O **Atlas do IDEB previsto**, no Cloud Run, é o front-end: mostra o mapa das escolas com o IDEB previsto, a explicação do modelo, um plano de melhoria e, ao vivo, as escolas que acabaram de ser enriquecidas.
 
 | Requisito do enunciado | Como atendemos | Onde está |
 |---|---|---|
@@ -25,7 +49,7 @@ O Trabalho 3 liga as peças das fases anteriores num fluxo só e o coloca sob um
 | Integra com as camadas Silver/Gold | silver de predições → `gold_predicoes_ideb` (streaming e lote), views de consistência API x BigQuery ML | `sql/08`, `sql/09` |
 | Orquestrador (n8n ou Airflow) | n8n 2.46.4 numa VM `e2-small`, sem chave de conta de serviço, acesso por IAP | `orquestracao/`, `infra/t3/50_vm_n8n.sh` |
 | Workflows que disparam geradores e jobs em lote | 01 (produtor como Cloud Run Job), 02 (lote diário: ML.PREDICT, MERGE, Atlas), 05 (pipeline do Trabalho 1 como procedimento) | `orquestracao/n8n/workflows/` |
-| Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: API, serviços, jobs, Dataflow e checagens de qualidade, com histórico e alerta | `orquestracao/n8n/workflows/03_saude_e_alertas.json` |
+| Monitorar a saúde dos serviços e jobs do Cloud Run | 03 a cada 5 minutos: API, serviços, jobs, Dataflow e checagens de qualidade, com histórico; envio externo opcional ainda não configurado | `orquestracao/n8n/workflows/03_saude_e_alertas.json` |
 | SQL do medalhão e consultas finais | tabelas, views, procedimentos e 10 consultas comentadas para a demonstração | `sql/07` a `sql/11` |
 | README com diagrama | esta seção | `docs/img/arquitetura_t3.png` |
 
@@ -84,7 +108,7 @@ flowchart LR
 
 Versão em imagem para os slides: [docs/img/arquitetura_t3.png](docs/img/arquitetura_t3.png).
 
-**Arquitetura interativa.** [docs/arquitetura/index.html](docs/arquitetura/index.html) é o mesmo sistema num mapa clicável, um arquivo só, sem dependências: cada uma das 29 peças abre um painel com o que ela faz, os números, as ligações, os arquivos no repositório e um comando ou SQL para conferir. Cinco histórias guiadas percorrem o sistema passo a passo (o caminho de uma escola, o tratamento de erros, a orquestração, lote e streaming com o mesmo modelo, e o produto), e o botão **Requisitos** acende no diagrama onde cada item do enunciado é atendido. O modo **Apresentar** (tecla F) deixa só o diagrama e a legenda do passo, com as setas do teclado para avançar. Servida pelo Atlas em `/arquitetura/`, a página também mostra em cada peça o resultado da última verificação de saúde do n8n e o volume do fluxo da última hora.
+**Arquitetura interativa.** [docs/arquitetura/arquitetura_interativa.html](docs/arquitetura/arquitetura_interativa.html) é o mesmo sistema num mapa clicável, um arquivo só, sem dependências: cada uma das 29 peças abre um painel com o que ela faz, os números, as ligações, os arquivos no repositório e um comando ou SQL para conferir. Cinco histórias guiadas percorrem o sistema passo a passo (o caminho de uma escola, o tratamento de erros, a orquestração, lote e streaming com o mesmo modelo, e o produto), e o botão **Requisitos** acende no diagrama onde cada item do enunciado é atendido. O modo **Apresentar** (tecla F) deixa só o diagrama e a legenda do passo, com as setas do teclado para avançar. Servida pelo Atlas em `/arquitetura/`, a página também mostra em cada peça o resultado da última verificação de saúde do n8n e o volume do fluxo da última hora.
 
 ### O que o Trabalho 3 acrescenta ao repositório
 
@@ -94,7 +118,7 @@ Versão em imagem para os slides: [docs/img/arquitetura_t3.png](docs/img/arquite
 │   └── testes/                      API falsa, teste em lote (PrismRunner) e teste em modo streaming (TestStream)
 ├── orquestracao/
 │   ├── README.md                    os 6 workflows, variáveis e como testar
-│   └── n8n/workflows/*.json         ENTREGÁVEL: workflows exportados do n8n
+│   └── n8n/workflows/*.json         ENTREGÁVEL: seis workflows gerados, importados e validados
 │       n8n/vm/                      docker-compose e .env.exemplo da VM
 │       n8n/testes/                  servidor falso das APIs do Google e 49 verificações dos workflows
 ├── atlas/                           produto: serviço web + job de preparação (uma imagem)
@@ -102,7 +126,7 @@ Versão em imagem para os slides: [docs/img/arquitetura_t3.png](docs/img/arquite
 ├── pipeline/construir_gold.py       passa a publicar o evento escola_pronta (--topico-prontas)
 ├── sql/07 a 11                      tabelas, views, procedimentos, lote como procedimento e consultas finais
 ├── infra/t3/                        10 base comum · 30 Dataflow · 40 Atlas · 50 n8n · 90 pausar, zerar ou remover
-├── docs/arquitetura/index.html      arquitetura interativa (também servida pelo Atlas em /arquitetura/)
+├── docs/arquitetura/arquitetura_interativa.html      arquitetura interativa (também servida pelo Atlas em /arquitetura/)
 └── docs/PLANO_TRABALHO3.md          o plano de execução, passo a passo
 ```
 

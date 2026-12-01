@@ -1,0 +1,59 @@
+Waiting on bqjob_r30a9c598d18e4328_000001a22e647f20_1 ... (0s) Current status: RUNNING                                                                                      Waiting on bqjob_r30a9c598d18e4328_000001a22e647f20_1 ... (0s) Current status: DONE
+WITH
+  gold_sem_predicao AS (
+    -- versões da gold de streaming que ficaram prontas há mais de 10 min e não têm predição da API
+    SELECT COUNT(*) AS n
+    FROM `platinum-avenue-505512-t5.trabalho_pdm.gold_ideb_features_stream` AS g
+    LEFT JOIN `platinum-avenue-505512-t5.trabalho_pdm.vw_predicoes_dedup` AS p
+      ON p.id_escola = g.id_escola AND p.ano = g.ano AND p.versao_gold = g.versao
+    WHERE p.evento_id IS NULL AND g.atualizado_em < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 10 MINUTE)
+  ),
+  ultima_hora AS (
+    SELECT
+      (SELECT COUNT(*) FROM `platinum-avenue-505512-t5.trabalho_pdm.silver_predicoes_stream`
+        WHERE processado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)) AS pred,
+      (SELECT COUNT(*) FROM `platinum-avenue-505512-t5.trabalho_pdm.dlq_predicoes_stream`
+        WHERE registrado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)) AS dlq
+  ),
+  divergencia AS (
+    SELECT IFNULL(MAX(diferenca), 0) AS d
+    FROM `platinum-avenue-505512-t5.trabalho_pdm.vw_comparacao_api_bqml`
+    WHERE processado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+  ),
+  dlq_reprocessavel AS (
+    SELECT COUNT(*) AS n FROM `platinum-avenue-505512-t5.trabalho_pdm.vw_dlq_pendente` WHERE motivo = 'api_indisponivel'
+  ),
+  gold_nula AS (
+    SELECT COUNT(*) AS n FROM `platinum-avenue-505512-t5.trabalho_pdm.gold_predicoes_ideb` WHERE ideb_previsto IS NULL
+  )
+  SELECT 'versoes_gold_sem_predicao' AS checagem, CAST(n AS FLOAT64) AS valor, 0.0 AS limite,
+         IF(n > 0, 'alerta', 'ok') AS status,
+         'escolas prontas ha mais de 10 min sem predicao da API (Dataflow parado ou atrasado?)' AS explicacao
+  FROM gold_sem_predicao
+  UNION ALL
+  SELECT 'taxa_dead_letter_1h', ROUND(SAFE_DIVIDE(dlq, pred + dlq), 4), 0.05,
+         IF(SAFE_DIVIDE(dlq, pred + dlq) > 0.05, 'alerta', 'ok'), 'fracao dos eventos da ultima hora que foram para a dead letter'
+  FROM ultima_hora
+  UNION ALL
+  SELECT 'divergencia_api_bqml_24h', ROUND(d, 6), 0.001, IF(d > 0.001, 'alerta', 'ok'),
+         'maior diferenca entre a predicao da API e o ML.PREDICT para a mesma escola e versao'
+  FROM divergencia
+  UNION ALL
+  SELECT 'dlq_reprocessavel_pendente', CAST(n AS FLOAT64), 0.0, IF(n > 0, 'alerta', 'ok'),
+         'eventos que falharam por indisponibilidade da API e aguardam o workflow 06'
+  FROM dlq_reprocessavel
+  UNION ALL
+  SELECT 'gold_predicoes_sem_valor', CAST(n AS FLOAT64), 0.0, IF(n > 0, 'alerta', 'ok'),
+         'linhas da gold de predicoes sem ideb_previsto'
+  FROM gold_nula;
+-- at platinum-avenue-505512-t5.trabalho_pdm.sp_checagens_qualidade[2:3]
+-- at [1:1]
++----------------------------+--------+--------+--------+--------------------------------------------------------------------------------------+
+|          checagem          | valor  | limite | status |                                      explicacao                                      |
++----------------------------+--------+--------+--------+--------------------------------------------------------------------------------------+
+| versoes_gold_sem_predicao  |    0.0 |    0.0 | ok     | escolas prontas ha mais de 10 min sem predicao da API (Dataflow parado ou atrasado?) |
+| taxa_dead_letter_1h        | 0.0016 |   0.05 | ok     | fracao dos eventos da ultima hora que foram para a dead letter                       |
+| divergencia_api_bqml_24h   | 1.0E-6 |  0.001 | ok     | maior diferenca entre a predicao da API e o ML.PREDICT para a mesma escola e versao  |
+| dlq_reprocessavel_pendente |    0.0 |    0.0 | ok     | eventos que falharam por indisponibilidade da API e aguardam o workflow 06           |
+| gold_predicoes_sem_valor   |    0.0 |    0.0 | ok     | linhas da gold de predicoes sem ideb_previsto                                        |
++----------------------------+--------+--------+--------+--------------------------------------------------------------------------------------+

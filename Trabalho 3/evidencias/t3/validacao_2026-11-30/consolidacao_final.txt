@@ -1,0 +1,14 @@
+Waiting on bqjob_r2630810f61602600_000001a22e687692_1 ... (0s) Current status: RUNNING                                                                                      Waiting on bqjob_r2630810f61602600_000001a22e687692_1 ... (0s) Current status: DONE
+SELECT COUNT(*) AS comparacoes,MAX(diferenca) AS maior_diferenca,COUNTIF(diferenca>0.001) AS divergencias FROM trabalho_pdm.vw_comparacao_api_bqml; -- at [1:1]
++-------------+---------------------+--------------+
+| comparacoes |   maior_diferenca   | divergencias |
++-------------+---------------------+--------------+
+|        1826 | 5.63847864398781E-7 |            0 |
++-------------+---------------------+--------------+
+SELECT origem,COUNT(*) AS escolas FROM trabalho_pdm.gold_predicoes_ideb GROUP BY origem; -- at [1:149]
++---------------+---------+
+|    origem     | escolas |
++---------------+---------+
+| streaming_api |    1825 |
+| lote_bqml     |   29638 |
++---------------+---------+

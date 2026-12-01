@@ -19,7 +19,8 @@ ativos() {
 case "${1:-}" in
   construir)
     passo "Imagem do Flex Template (lançador e workers) via Cloud Build"
-    gcloud builds submit dataflow --tag "$IMAGEM_DATAFLOW" --timeout=1800
+    # Beam 2.77 usa camadas zstd; o worker legacy (Docker 20) não consegue extraí-las.
+    gcloud builds submit dataflow --tag "$IMAGEM_DATAFLOW" --timeout=1800 --worker-release=2026.09
     passo "Especificação do template em ${TEMPLATE}"
     gcloud dataflow flex-template build "$TEMPLATE" --image "$IMAGEM_DATAFLOW" \
       --sdk-language PYTHON --metadata-file dataflow/metadata.json

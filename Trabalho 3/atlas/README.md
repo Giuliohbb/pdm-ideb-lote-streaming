@@ -1,5 +1,15 @@
 # Atlas do IDEB previsto (produto do Trabalho 3)
 
+## Implantação validada em 30/11/2026
+
+**Serviço:** [Atlas do IDEB previsto](https://atlas-ideb-upzhdqc3wq-uc.a.run.app) · [Arquitetura](https://atlas-ideb-upzhdqc3wq-uc.a.run.app/arquitetura/).
+
+O Atlas foi publicado com **29.638 escolas reais de 2019**. A preparação final `atlas-preparar-l9tfm` terminou com sucesso às 21:43:22 UTC (18:43:22 de Brasília). Na validação dos dados, a diferença máxima entre o recálculo com os pesos e `ML.PREDICT` foi aproximadamente 2,25e-13. Essa conferência é distinta da comparação entre a API TensorFlow e BQML no streaming. [Evidências e relatório](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md).
+
+O painel **Ao vivo** mostra a última hora de eventos. Depois de drenar o Dataflow e passar essa janela, deixar de mostrar pontos recentes é esperado; o mapa histórico permanece disponível.
+
+**HTML corrigido localmente:** a fonte agora se chama `docs/arquitetura/arquitetura_interativa.html`, com cópia externa idêntica e links para `Trabalho%203/` no GitHub. `infra/t3/40_atlas.sh` copia a fonte para `web/arquitetura/index.html` durante o build, mantendo `/arquitetura/`. As 19 verificações locais passaram após a renomeação, incluindo essa rota. **A atualização dos links ainda não foi republicada no Cloud Run**; é necessário publicar os arquivos na `main` e implantar a nova imagem para conferir o caminho público completo.
+
 A POC do mapa virou um serviço de verdade, que é o front-end do requisito "salvar no BigQuery ou disponibilizar para um front-end": o Dataflow grava no BigQuery e o Atlas mostra, a cada 5 segundos, as escolas que acabaram de ser enriquecidas pela API.
 
 ```
@@ -19,17 +29,19 @@ atlas/
 3. Grava `atlas.json` (o que o mapa precisa para abrir) e `atlas_detalhes.json` (contribuições e ações de cada escola) em `gs://BUCKET/atlas/`.
 4. O serviço `atlas-ideb` carrega os dois arquivos na partida e confere a cada 5 minutos se há versão nova, sem precisar de novo deploy. O detalhe de uma escola só é baixado quando ela é aberta, o que mantém a abertura rápida com cerca de 30 mil escolas.
 5. O botão **Ao vivo** consulta `/api/ao-vivo`, que lê `vw_predicoes_ao_vivo` (última hora de `silver_predicoes_stream`). A resposta é reaproveitada por 5 segundos entre visitantes, para não gerar uma consulta por pessoa.
-6. O link **Como funciona** abre `/arquitetura/`, o mapa interativo da arquitetura (`docs/arquitetura/index.html`, copiado para `web/arquitetura/` no build). Servido pelo Atlas, o mapa lê `/api/estado` a cada 10 segundos e mostra em cada peça o resultado da última verificação do workflow 03 do n8n e o volume do fluxo da última hora.
+6. O link **Como funciona** abre `/arquitetura/`, o mapa interativo da arquitetura (`docs/arquitetura/arquitetura_interativa.html`, copiado para `web/arquitetura/` no build). Servido pelo Atlas, o mapa lê `/api/estado` a cada 10 segundos e mostra em cada peça o resultado da última verificação do workflow 03 do n8n e o volume do fluxo da última hora.
 
 ## Rodar localmente
 
 ```bash
 cd atlas
-pip install -r requirements.txt
+pip install -r requirements-test.txt
 python -m testes.teste_atlas_local                                          # 19 verificações
 python -m preparar.preparar_atlas --fonte local --saida saida_local          # 3.106 escolas da semente
 ATLAS_ORIGEM=saida_local MODO_AO_VIVO=simulado uvicorn app.main:app --port 8080
 ```
+
+O teste foi repetido em 01/12/2026 em Python 3.12, com as dependências de `requirements-test.txt`: 19 verificações aprovadas. Esse arquivo acrescenta `httpx` para o cliente de testes; a imagem de produção continua usando `requirements.txt`.
 
 `MODO_AO_VIVO=simulado` sorteia escolas do próprio atlas como se estivessem chegando, para ensaiar a interface sem GCP. Em produção o modo é `bigquery`.
 

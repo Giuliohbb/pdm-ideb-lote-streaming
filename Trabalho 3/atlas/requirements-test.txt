@@ -1,0 +1,3 @@
+# Dependências do serviço/job e do cliente usado pelo teste local.
+-r requirements.txt
+httpx>=0.27,<1

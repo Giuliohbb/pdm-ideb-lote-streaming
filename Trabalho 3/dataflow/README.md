@@ -1,5 +1,25 @@
 # Dataflow `ideb-predicao`: escolas prontas enriquecidas pela API
 
+## Validação real em 30/11/2026
+
+O Flex Template foi construído e executado no projeto `platinum-avenue-505512-t5`, região `us-central1`. O job `2026-11-30_13_30_25-15992760489537240360` (`ideb-predicao-202611302130`) chegou a **JOB_STATE_DRAINED**, às 18:44:13 de Brasília, após o processamento.
+
+| Medida observada | Resultado |
+|---|---:|
+| Predições / eventos distintos | 1.963 / 1.963 |
+| Janelas por UF / soma dos eventos nas janelas | 88 / 1.963 |
+| Maior lote | 50 |
+| Mediana da chamada à API | 79,29 ms |
+| Versões atuais da gold comparadas diretamente com `ML.PREDICT` | 1.825 |
+| Divergências acima de 0,001 | 0 |
+| Maior diferença absoluta API × BQML | 5,63847864398781e-7 |
+
+As predições incluem versões intermediárias geradas no replay, não escolas únicas. A view de comparação teve 1.826 correspondências históricas; a comparação direta acima conferiu separadamente a gold atual. A latência HTTP não representa a latência ponta a ponta.
+
+Dois eventos publicados intencionalmente no Pub/Sub foram classificados como `json_invalido` e `contrato`. Um terceiro evento foi inserido na DLQ como simulação explícita de `api_indisponivel`; o workflow 06 republicou esse evento, e o Dataflow gerou a predição. A API real não sofreu interrupção provocada; os testes de novas tentativas e isolamento por 422 usaram API falsa localmente.
+
+Evidências: [relatório completo](../evidencias/t3/validacao_fluxos_dataflow_2026-11-30.md), [métricas finais](../evidencias/t3/validacao_2026-11-30/dataflow_metricas_finais.json), [comparação atual](../evidencias/t3/validacao_2026-11-30/comparacao_gold_atual.txt) e [consultas reproduzíveis](../evidencias/t3/consultas_validacao_gcp.sql).
+
 Pipeline Apache Beam 2.77.0 (Python) que atende o núcleo do Trabalho 3: consome eventos do Pub/Sub, faz chamadas HTTP à API de predição no Cloud Run durante o processamento, anexa o resultado ao payload e grava no BigQuery.
 
 ## O que entra e o que sai
@@ -41,6 +61,8 @@ Os testes usam o PrismRunner (o DirectRunner antigo não aceita o temporizador d
 ## Flex Template
 
 `Dockerfile` monta uma imagem só, que serve de lançador do template e de contêiner dos workers (com as dependências já instaladas). `metadata.json` declara os parâmetros.
+
+Correções verificadas no GCP: Cloud Build com canal de worker `2026.09` conforme o script de construção, compatível com as camadas da imagem Beam; instalação explícita de `build`, `setuptools` e `wheel` no launcher Python 3.12 e criação do pacote durante o build; `stagingLocation` explícito no lançamento pelo workflow 04. O primeiro lançamento que falhou está preservado como diagnóstico, e o estado final bem-sucedido deve ser usado para comprovar a execução. Veja as [notas da implantação](../docs/NOTAS_DA_IMPLANTACAO.md).
 
 ```bash
 bash infra/t3/30_dataflow.sh construir   # Cloud Build + gcloud dataflow flex-template build

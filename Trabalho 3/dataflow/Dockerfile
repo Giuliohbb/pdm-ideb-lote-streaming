@@ -12,7 +12,13 @@ ARG WORKDIR=/template
 WORKDIR ${WORKDIR}
 COPY requirements.txt setup.py main.py ./
 COPY ideb_dataflow ./ideb_dataflow
-RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir .
+# O launcher executa o build do setup.py em runtime; o ambiente isolado do pip
+# não mantém essas ferramentas instaladas no Python 3.12.
+RUN pip install --no-cache-dir build setuptools wheel \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir . \
+    && python -m build --no-isolation --sdist --outdir /tmp/ideb-sdist . \
+    && rm -rf /tmp/ideb-sdist
 
 ENV FLEX_TEMPLATE_PYTHON_PY_FILE="${WORKDIR}/main.py" \
     FLEX_TEMPLATE_PYTHON_SETUP_FILE="${WORKDIR}/setup.py" \
