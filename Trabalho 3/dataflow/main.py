@@ -7,7 +7,7 @@ Testes locais (sem GCP), com a API falsa dos testes:
 Execução local com um arquivo de eventos (um JSON por linha, como os publicados pelo job da gold):
     python main.py --entrada_arquivo eventos.jsonl --url_api http://127.0.0.1:8765 --saida_dir /tmp/saida
 
-Flex Template (como o n8n lança): ver infra/t3/30_dataflow.sh e dataflow/README.md.
+Flex Template (como o n8n lança): ver infra/t3/30_dataflow.sh e a seção do Dataflow no README da raiz.
 
 Execução direta no Dataflow (sem template):
     python main.py --runner DataflowRunner --project P --region us-central1 \

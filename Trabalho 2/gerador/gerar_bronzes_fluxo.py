@@ -16,7 +16,7 @@ Como funciona
    rede e localização são mantidos (preservam a distribuição regional e socioeconômica).
 4. Gera o corpo docente linha a linha (grão docente x turma), reproduzindo as proporções reais
    da escola (superior, licenciatura, pós, efetivos, matemática, português).
-5. Injeta os DEFEITOS do catálogo (docs/CATALOGO_DEFEITOS.md) sobre uma cópia suja e registra cada
+5. Injeta os DEFEITOS do catálogo (ver o catálogo de defeitos no README da raiz) sobre uma cópia suja e registra cada
    um no manifesto. Os defeitos são a sujeira que o pipeline de limpeza precisa resolver ao vivo.
 6. Calcula o GABARITO: a gold que um pipeline correto deve produzir a partir dos dados sujos,
    usando uma implementação de referência das regras da fase 1 escrita aqui, em pandas,

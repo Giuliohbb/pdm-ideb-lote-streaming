@@ -50,7 +50,7 @@ MIN_PARES = 25
 GANHO_MINIMO = 0.005
 
 # Catálogo de ações do plano de melhoria: id, rótulo, custo relativo (1 a 4), grupo, depende do município.
-# Custos são provisórios até a integração com SimCAQ/FNDE (ver docs/PLANO_TRABALHO3.md).
+# Custos são provisórios até a integração com SimCAQ/FNDE.
 ACOES = [
     ("energia", "Ligar a escola à rede pública de energia", 3, "Infraestrutura urbana", True),
     ("multimidia", "Equipar salas com projetor ou TV multimídia", 1, "Equipamentos", False),
