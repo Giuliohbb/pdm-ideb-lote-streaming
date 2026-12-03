@@ -172,7 +172,7 @@ def alerta(wf, pos):
         "sendBody": True, "specifyBody": "json",
         "jsonBody": "={{ ({ number: $env.WHATSAPP_DESTINATARIO, text: $json.texto, linkPreview: true }) }}",
         "options": {}}, pos, id=WHATSAPP_IDS[wf.wid],
-        credentials={"httpHeaderAuth": {"name": "EVO - IGOR"}})
+        credentials={"httpHeaderAuth": {"name": "Evolution API"}})
 
 
 JS_BQ_LINHAS = r"""
