@@ -127,7 +127,12 @@ repo = Repositorio(ORIGEM)
 class AoVivo:
     SQL = """
       SELECT evento_id, id_escola, sigla_uf, municipio, rede, ideb_real, ideb_previsto, modelo_versao,
-             latencia_chamada_ms, tamanho_lote, segundos_desde_gold, processado_em, latitude, longitude
+             latencia_chamada_ms, tamanho_lote, segundos_desde_gold, processado_em, latitude, longitude,
+             -- totais da janela inteira: as funções analíticas são calculadas antes do LIMIT,
+             -- então a contagem não fica presa ao número de itens devolvidos para o mapa
+             COUNT(*) OVER () AS _total,
+             COUNTIF(processado_em >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 MINUTE)) OVER () AS _ultimo_minuto,
+             PERCENTILE_CONT(latencia_chamada_ms, 0.5) OVER () AS _p50
       FROM `{projeto}.{dataset}.vw_predicoes_ao_vivo`
       WHERE processado_em >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL @minutos MINUTE)
       ORDER BY processado_em DESC
@@ -145,19 +150,20 @@ class AoVivo:
             self._cli = bigquery.Client(project=PROJETO or None)
         return self._cli
 
-    def _bigquery(self, minutos: int, limite: int) -> list[dict]:
+    def _bigquery(self, minutos: int, limite: int) -> tuple[list[dict], dict]:
         from google.cloud import bigquery
 
         cfg = bigquery.QueryJobConfig(query_parameters=[
             bigquery.ScalarQueryParameter("minutos", "INT64", minutos),
             bigquery.ScalarQueryParameter("limite", "INT64", limite)])
         linhas = self._cliente().query(self.SQL.format(projeto=PROJETO, dataset=DATASET), job_config=cfg).result(timeout=20)
-        itens = []
+        itens, resumo = [], {}
         for r in linhas:
             d = dict(r.items())
+            resumo = {"total": d.pop("_total"), "ultimo_minuto": d.pop("_ultimo_minuto"), "p50": d.pop("_p50")}
             d["processado_em"] = d["processado_em"].isoformat()
             itens.append(d)
-        return itens
+        return itens, resumo
 
     def _simulado(self, minutos: int, limite: int) -> list[dict]:
         """Ensaio sem GCP: algumas escolas do próprio atlas 'chegando' a cada poucos segundos."""
@@ -186,18 +192,22 @@ class AoVivo:
             hit = self.cache.get(chave)
             if hit and time.time() - hit[0] < CACHE_AO_VIVO_S:
                 return hit[1]
+        resumo: dict = {}
         if MODO_AO_VIVO == "desligado":
             itens, fonte = [], "desligado"
         elif MODO_AO_VIVO == "simulado":
             itens, fonte = self._simulado(minutos, limite), "simulado"
         else:
-            itens, fonte = self._bigquery(minutos, limite), "bigquery"
+            (itens, resumo), fonte = self._bigquery(minutos, limite), "bigquery"
         um_min = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
         lat = sorted(i["latencia_chamada_ms"] for i in itens if i.get("latencia_chamada_ms") is not None)
+        p50 = resumo.get("p50")
+        # total, último minuto e mediana vêm da janela inteira (BigQuery); os itens são só os mais recentes, até `limite`
         resp = {"fonte": fonte, "consultado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "janela_minutos": minutos, "total": len(itens),
-                "ultimo_minuto": sum(1 for i in itens if i["processado_em"] >= um_min),
-                "latencia_api_p50_ms": lat[len(lat) // 2] if lat else None, "itens": itens}
+                "janela_minutos": minutos, "total": resumo.get("total", len(itens)),
+                "ultimo_minuto": resumo.get("ultimo_minuto", sum(1 for i in itens if i["processado_em"] >= um_min)),
+                "latencia_api_p50_ms": round(p50, 1) if p50 is not None else (lat[len(lat) // 2] if lat else None),
+                "itens_exibidos": len(itens), "itens": itens}
         with self.trava:
             self.cache[chave] = (time.time(), resp)
         return resp
@@ -219,8 +229,8 @@ class EstadoSistema:
     SQL_FLUXO = """
       WITH p AS (
         SELECT processado_em, latencia_chamada_ms, tamanho_lote
-        FROM `{p}.{d}.silver_predicoes_stream`
-        WHERE processado_em > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 60 MINUTE)
+        FROM `{p}.{d}.vw_predicoes_dedup`
+        WHERE processado_em >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 60 MINUTE)
       )
       SELECT
         (SELECT COUNT(*) FROM p) AS predicoes_1h,
