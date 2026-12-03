@@ -1,7 +1,7 @@
 # Previsão do IDEB: lote, streaming, API e orquestração no GCP
 
 **Disciplina:** Processamento de Dados Massivos (UFG)
-**Equipe:** Christian de Sousa Ramos, Igor Garbin Manzan Mazo, Giulio Henrique Borges Basso e Wallisson Policarpo Teodoro
+**Equipe:** Christian de Sousa Ramos, Giulio Henrique Borges Basso, Igor Garbin Manzan Mazo e Wallisson Policarpo Teodoro
 **Projeto GCP:** `platinum-avenue-505512-t5` · **Região:** `us-central1` · **Dataset:** `trabalho_pdm`
 
 | Acesso | Endereço |
