@@ -267,7 +267,23 @@ Implantação e execução real em 30/11/2026, com nova demonstração em 01/12/
 
 ### Evidências
 
-Os arquivos brutos da validação estão em [`Trabalho 3/evidencias/t3/validacao_2026-11-30/`](Trabalho%203/evidencias/t3/validacao_2026-11-30/) (estado e métricas do Dataflow, comparação com a gold, execuções do n8n, checagens de qualidade, contagens do lote antes e depois) e as consultas para reproduzi-los em [`consultas_validacao_gcp.sql`](Trabalho%203/evidencias/t3/consultas_validacao_gcp.sql). As evidências do T2 estão em [`Trabalho 3/evidencias/`](Trabalho%203/evidencias/).
+As saídas brutas da validação de 30/11 estão em [`Trabalho 3/evidencias/t3/validacao_2026-11-30/`](Trabalho%203/evidencias/t3/validacao_2026-11-30/) e as consultas para reproduzi-las em [`consultas_validacao_gcp.sql`](Trabalho%203/evidencias/t3/consultas_validacao_gcp.sql). As evidências do T2 estão em [`Trabalho 3/evidencias/`](Trabalho%203/evidencias/).
+
+| Arquivo | O que comprova |
+|---|---|
+| `dataflow_estado_final.json` | job `ideb-predicao` terminou em `JOB_STATE_DRAINED` |
+| `dataflow_metricas_finais.json` | 1.963 predições, 88 janelas, lote máximo 50, mediana da chamada à API 79 ms |
+| `comparacao_gold_atual.txt` | 1.825 versões atuais da gold comparadas com `ML.PREDICT`, zero diferenças acima de 0,001 |
+| `consolidacao_final.txt` | view `vw_comparacao_api_bqml` (1.826 comparações) e gold de predições por origem |
+| `produtor_resultado.log` | replay de 50 escolas: 1.745 mensagens publicadas, zero falhas |
+| `republicar_gold_resultado.json` | execução que republicou as 1.825 escolas da gold como eventos `escola_pronta` |
+| `teste_dlq_insercao.log` | inserção do evento controlado de `api_indisponivel` reprocessado pelo workflow 06 |
+| `n8n_execucoes_real.json` | trilha de `ops_execucoes` com cada etapa dos workflows, inclusive a falha inicial corrigida no workflow 04 |
+| `n8n_saude_real.txt` | registros do workflow 03 em `ops_saude_servicos` |
+| `qualidade_apos_dataflow.txt` | as cinco checagens de qualidade após o processamento |
+| `gold_lote_antes.txt`, `gold_lote_depois.txt` | contagens por ano antes e depois do workflow 05, preservadas |
+| `atlas_estado_final.json` | execução final do job `atlas-preparar` concluída com sucesso |
+| `gold_encerramento.log` | cancelamento da execução contínua da gold ao fim do teste |
 
 | Captura | Conteúdo |
 |---|---|

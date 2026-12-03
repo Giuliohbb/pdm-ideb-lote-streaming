@@ -414,7 +414,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "name": "EVO - IGOR"
+          "name": "Evolution API"
         }
       }
     },
